@@ -367,3 +367,42 @@ def test_minh_hoa_single_result_and_missing_weight_types(ca: CaBenh) -> None:
     ca.sinh_hieu = [x for x in ca.sinh_hieu if x.loai != "chieu_cao"]
     grid = _run(ca, "cockcroft_gault").bo_du_lieu[1]
     assert {row["loai_can_nang"] for row in grid.dong} == {"thuc_te"}
+
+
+def test_crcl_prompt_paths_drop_unwanted_precision(
+    ca: CaBenh, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.agent import nodes
+    from app.config.settings import CaseContextSettings
+    from app.llm.case_context import _format_calc_line
+    from app.orchestration.ask import NguCanhCa
+
+    exact = 15.998755241090146
+    result = cockcroft_gault(60, "nam", 80, 1, "mg/dL", "thuc_te", 170).model_copy(
+        update={"ket_qua": exact}
+    )
+    monkeypatch.setattr("app.agent.tools.tinh_chi_so.cockcroft_gault", lambda *a, **k: result)
+    tool_result = _run(ca, "cockcroft_gault")
+    assert "kết quả: 16 mL/min" in tool_result.noi_dung
+    gateway_result = _gateway().goi("tinh_chi_so", {"cong_thuc": "cockcroft_gault"}, _ctx(ca))
+    assert "gia_tri: 15,998755" in gateway_result.noi_dung
+    ids = RecordIdMap()
+    original_context = _format_calc_line(result, ids)
+    assert "cockcroft_gault: 16.0 " in original_context
+    active = KetQuaThamDinh(ca_id=ca.ca_id, chi_so=[result], phat_hien=[], thoi_gian_ms=0)
+    context = NguCanhCa(
+        active_result=active, van_ban_ca=original_context, ids=ids, anh_xa={},
+        allowed_record_ids=set(), allowed_calc_ids=set(), allowed_numbers=[],
+        priority_chunk_ids=set(),
+    )
+    monkeypatch.setattr(nodes, "chuan_bi_ngu_canh_ca", lambda *a, **k: context)
+    ctx = SimpleNamespace(ca=ca, ket_qua_luat=None, ai_result=None, nhan_dinh_id=None)
+    node = nodes.ChuanBiNguCanh(
+        CaseContextSettings(max_chars=20000, notes_latest_n=2), lambda: None  # type: ignore[arg-type]
+    )
+    prepared = node({"ctx": ctx, "session": None})["ngu_canh"].van_ban_ca  # type: ignore[typeddict-item]
+    assert "cockcroft_gault: 16 mL/min" in prepared
+    for text in (tool_result.noi_dung, gateway_result.noi_dung, prepared):
+        assert "16.0" not in text
+        assert str(exact) not in text
+    assert tool_result.bo_du_lieu[0].dong[0]["gia_tri"] == exact

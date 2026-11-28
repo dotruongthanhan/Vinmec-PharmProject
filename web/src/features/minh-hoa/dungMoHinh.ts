@@ -365,10 +365,10 @@ export function dinhDangGiaTri(value: GiaTriO, dinhDang?: DinhDangSo): string {
       return String(Math.round(value))
     }
     if (dinhDang === '0.0') {
-      return value.toFixed(1).replace('.', ',')
+      return value.toFixed(1).replace(/\.0$/, '').replace('.', ',')
     }
     if (dinhDang === '0.00') {
-      return value.toFixed(2).replace('.', ',')
+      return value.toFixed(2).replace(/\.?0+$/, '').replace('.', ',')
     }
     if (Number.isInteger(value)) {
       return String(value)
@@ -1034,7 +1034,7 @@ export function dungMoHinh(
           nguon: dacTa.nguon,
         })
       })
-      if (!daThemChuGiaiDai) {
+      if (lop.ma_hoa.mau && !daThemChuGiaiDai) {
         daThemChuGiaiDai = true
         const cotMau = lop.ma_hoa.mau ? timCot(ds, lop.ma_hoa.mau.cot) : undefined
         chuGiai.push(

@@ -16,6 +16,7 @@ from app.agent.tools.policy import ChinhSachCongCu
 from app.agent.tools.registry import DanhMucCongCu
 from app.agent.tools.ve_bieu_do import VeBieuDo
 from app.config.settings import TracerSettings
+from app.core.progress import TienTrinh, tien_trinh_hien_tai
 from app.deid.known import GiaTriDinhDanh
 from app.deid.session import DeidSession
 from app.tracing import Tracer
@@ -43,7 +44,7 @@ class DataTool(Tool):
                         CotDuLieu(ten="x", kieu="dinh_luong"),
                         CotDuLieu(ten="chu", kieu="danh_muc"),
                     ],
-                    dong=[{"x": 1.0, "chu": "Bệnh nhân Giả Lập Sao, 0912345678"}],
+                    dong=[{"x": 15.998755241090146, "chu": "Bệnh nhân Giả Lập Sao, 0912345678"}],
                     can_cu=["tinh:x"],
                 )
             ],
@@ -150,6 +151,9 @@ def test_dataset_summary_includes_its_evidence_code() -> None:
     result = ToolGateway(registry, policy, 1).goi("data_test", {}, ctx)
     assert "ds-1:" in result.noi_dung
     assert "căn cứ cho nguon: tinh:x" in result.noi_dung
+    assert "15,998755" in result.noi_dung
+    assert "15.998755241090146" not in result.noi_dung
+    assert "16.0" not in result.noi_dung
 
 
 @pytest.mark.parametrize("kind", ["ds", "cot", "so"])
@@ -291,3 +295,18 @@ def test_duplicate_datasets_with_different_ids_are_same_figure() -> None:
     assert result.trang_thai == "ok"
     assert "mh-1" in result.noi_dung
     assert len(gateway.minh_hoa) == 1
+
+
+def test_rejected_spec_then_success_has_no_error_progress() -> None:
+    gateway, ctx = setup_gateway()
+    tracker = TienTrinh()
+    token = tien_trinh_hien_tai.set(tracker)
+    try:
+        bad = spec()
+        bad["lop"][0]["ma_hoa"]["x"]["cot"] = "khong_co"
+        assert gateway.goi("ve_bieu_do", {"dac_ta": bad}, ctx).trang_thai == "tu_choi"
+        assert gateway.goi("ve_bieu_do", {"dac_ta": spec()}, ctx).trang_thai == "ok"
+    finally:
+        tien_trinh_hien_tai.reset(token)
+    assert all(step.trang_thai != "loi" for step in tracker.chup())
+    assert any("Đặc tả cần sửa" in (step.chi_tiet or "") for step in tracker.chup())

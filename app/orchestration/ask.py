@@ -1060,7 +1060,8 @@ def _kiem_chung_tra_loi_noi_bo(
 def _remove_masked_phrases(text: str) -> str:
     """Bỏ token không thể khôi phục cùng nhãn định danh đứng trước."""
     text = re.sub(
-        r"(?:Mã (?:y lệnh|chi tiết y lệnh|ca|người bệnh)\s*)?\[[A-Z]+_\d+\]",
+        r"(?:(?:Mã (?:y lệnh|chi tiết y lệnh|ca|người bệnh)|Ca)"
+        r"[ \t]*:?[ \t]*)?\[[A-Z]+_\d+\]",
         "",
         text,
         flags=re.IGNORECASE,
@@ -1858,7 +1859,7 @@ class CaseAsker:
         results: dict[str, KetQuaThamDinh],
     ) -> str:
         """Dựng bảng tóm tắt các ca bệnh cho chế độ hỏi đáp chung."""
-        summary_lines = [f"TỔNG QUAN HÀNG ĐỢI Y LỆNH ({len(cases)} ca bệnh đang có trên hệ thống):"]
+        summary_lines = [f"Danh sách y lệnh chờ duyệt, {len(cases)} ca", ""]
         for ca in cases:
             kq = results.get(ca.ca_id) or run_case(ca, self._get_renal_rules())
             if ca.nguoi_benh.gioi_tinh == "nam":
@@ -1890,7 +1891,7 @@ class CaseAsker:
             else:
                 findings_str = "Đạt (không có cảnh báo cần xem)"
             summary_lines.append(
-                f"- Ca {ca.ca_id} (Mã y lệnh {ca.y_lenh_cho_duyet.y_lenh_id}): "
+                f"- Mã ca: {ca.ca_id} (Mã y lệnh {ca.y_lenh_cho_duyet.y_lenh_id}): "
                 f"{gioi} {tuoi_text}, Khoa {ca.y_lenh_cho_duyet.khoa_ke_don}, "
                 f"Chẩn đoán: {cd_chinh} | Thuốc kê: {drugs_str} | "
                 f"Chỉ số: {metrics_str or 'chưa đủ'} | Kết quả bộ luật: {findings_str}"
@@ -2308,9 +2309,7 @@ class CaseAsker:
                     else:
                         dropped_citations += 1
                 allowed_case_ids = {
-                    ca.ca_id
-                    for ca in cases
-                    if re.fullmatch(r"(?:HS|DEMO)-[A-Za-z0-9]+", ca.ca_id, re.IGNORECASE)
+                    ca.ca_id for ca in cases if not ca.ca_id.upper().startswith("NB-")
                 }
                 allowed_order_ids = {
                     code

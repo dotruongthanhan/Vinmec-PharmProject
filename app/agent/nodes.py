@@ -26,7 +26,7 @@ from app.core.progress import ghi_buoc, tien_trinh_hien_tai
 from app.core.types import ChatMessage
 from app.deid.scrubber import TOKEN_PATTERN, DeidError, restore_text
 from app.deid.session import DeidSession
-from app.llm.case_context import open_deid_session
+from app.llm.case_context import format_num, open_deid_session
 from app.llm.prompt_loader import load_prompt
 from app.orchestration.ask import (
     ERROR_MESSAGE,
@@ -288,6 +288,14 @@ class ChuanBiNguCanh:
             state["session"],
             self._case_settings,
             self._renal_rules_getter,
+        )
+        ngu_canh = replace(
+            ngu_canh,
+            van_ban_ca=re.sub(
+                r"(?m)^(- cockcroft_gault: )(-?\d+\.\d+)(?= )",
+                lambda match: match.group(1) + format_num(float(match.group(2))),
+                ngu_canh.van_ban_ca,
+            ),
         )
         ghi_buoc(
             "xong",

@@ -177,3 +177,72 @@ def test_ask_global_with_none_dose_does_not_fail() -> None:
     assert len(fake_llm.calls) == 1
     user_prompt = fake_llm.calls[0]["messages"][1].content
     assert "liều chưa ghi" in user_prompt
+
+
+def _case_for_global_test() -> CaBenh:
+    return _make_case_with_lines(
+        [
+            ChiTietYLenh(
+                chi_tiet_y_lenh_id="CT-NONE-01",
+                thuoc_id="T-PARA-SIRO",
+                bat_dau=NOW,
+                trang_thai_dong="pending",
+            )
+        ]
+    )
+
+
+def test_global_context_header_and_case_labels_in_actual_prompt() -> None:
+    cases = [
+        _case_for_global_test().model_copy(update={"ca_id": f"TEST-CASE-{i:02}"})
+        for i in range(1, 14)
+    ]
+    llm = FakeLLM([{"pham_vi": "trong", "tra_loi": "Xin chào.", "trich_dan": []}])
+    asker = _make_asker(llm)
+
+    asker.ask_global(cases, {}, "xin chao, day la test tu dev")
+
+    user_message = llm.calls[0]["messages"][1].content
+    context = user_message.split("<<<DU_LIEU_BENH_AN\n", 1)[1].split("\nDU_LIEU_BENH_AN>>>", 1)[0]
+    lines = context.splitlines()
+    print("\n".join(lines[:15]))
+    assert lines[0] == "Danh sách y lệnh chờ duyệt, 13 ca"
+    assert all("[MA_" not in line for line in lines[:2])
+    assert len(lines) >= 15
+    assert all(line.startswith("- Mã ca: [MA_") for line in lines[2:])
+    assert all(case.ca_id not in context for case in cases)
+
+
+def test_global_restores_arbitrary_scoped_case_id_and_removes_orphan_labels() -> None:
+    case = _case_for_global_test().model_copy(update={"ca_id": "TEST-CLAUDE-02"})
+    llm = FakeLLM(
+        [
+            {
+                "pham_vi": "trong",
+                "tra_loi": (
+                    "Mã ca: [MA_1], Mã y lệnh [MA_2]. "
+                    "Ca : [MA_999]; Mã ca : [MA_998]; "
+                    "[TEN_1] [SDT_1] [MA_3]"
+                ),
+                "trich_dan": [],
+            }
+        ]
+    )
+    result = _make_asker(llm).ask_global(
+        [case], {}, "Những ca nào? Giả Lập Sao, 0900000000, NB-TEST"
+    )
+    assert result.trang_thai == "ok"
+    assert "TEST-CLAUDE-02" in result.noi_dung
+    assert "YL-NONE-01" in result.noi_dung
+    for removed in ("Ca :", "Mã ca :", "Giả Lập Sao", "0900000000", "NB-TEST", "[MA_"):
+        assert removed not in result.noi_dung
+
+
+def test_global_does_not_restore_patient_id_even_if_used_as_case_id() -> None:
+    case = _case_for_global_test().model_copy(update={"ca_id": "NB-TEST"})
+    llm = FakeLLM([{"pham_vi": "trong", "tra_loi": "Mã ca : [MA_1]", "trich_dan": []}])
+
+    result = _make_asker(llm).ask_global([case], {}, "Xin chào")
+
+    assert "NB-TEST" not in result.noi_dung
+    assert "Mã ca" not in result.noi_dung

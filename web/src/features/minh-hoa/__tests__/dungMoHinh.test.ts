@@ -314,3 +314,66 @@ it('đặt năm mốc tham chiếu đúng thang thời gian và nhãn không gia
     expect(Math.abs(marks[i].xNhan - marks[j].xNhan) >= 20 || Math.abs(marks[i].yNhan - marks[j].yNhan) >= 14).toBe(true)
   }
 })
+
+
+it('bỏ số không thừa sau khi làm tròn', () => {
+  expect(dinhDangGiaTri(15.998755241090146, '0.0')).toBe('16')
+  expect(dinhDangGiaTri(15.5, '0.0')).toBe('15,5')
+  expect(dinhDangGiaTri(15.5, '0.00')).toBe('15,5')
+})
+
+it('dải không mã hóa màu không tạo chú giải và nhãn không mất chữ', () => {
+  const dacTa = {
+    phien_ban: 'mh-1', tieu_de: 'Thang liều',
+    lop: [{ dau: 'dai', du_lieu: 'ds-1', ma_hoa: { x_tu: { cot: 'tu' }, x_den: { cot: 'den' }, nhan: { cot: 'nhan' } } }],
+    nguon: [],
+  } as unknown as DacTaMinhHoa
+  const label = 'Một nửa liều khuyến cáo, mỗi 12 giờ'
+  const ds = [{ ma: 'ds-1', cot: [{ ten: 'tu', kieu: 'dinh_luong', don_vi: null }, { ten: 'den', kieu: 'dinh_luong', don_vi: null }, { ten: 'nhan', kieu: 'danh_muc', don_vi: null }, { ten: 'can_chinh', kieu: 'logic', don_vi: null }], dong: [{ tu: 0, den: 10, nhan: label, can_chinh: true }, { tu: 10, den: 25, nhan: label, can_chinh: true }, { tu: 25, den: 50, nhan: label, can_chinh: false }, { tu: 50, den: 80, nhan: label, can_chinh: false }] }] as BoDuLieu[]
+  const model = dungMoHinh(dacTa, ds, {})
+  expect(model.chuGiai).toEqual([])
+  const html = renderToStaticMarkup(createElement(VeSvg, { moHinh: model }))
+  const parts = [...html.matchAll(/<tspan[^>]*>(.*?)<\/tspan>/g)].map((m) => m[1].trim())
+  expect(parts.length).toBeGreaterThan(1)
+  expect(parts.join(' ')).toBe(Array(4).fill(label).join(' '))
+})
+
+
+it('s? CrCl của ca v? giờ ??nh d?ng ??nh d?ng th?ng nh?t', () => {
+  const value = 15.998755241090146
+  const ds: BoDuLieu[] = [
+    { ma: 'ds-1', cot: [
+      { ten: 'bien_ve_tu', kieu: 'dinh_luong', don_vi: null }, { ten: 'bien_ve_den', kieu: 'dinh_luong', don_vi: null },
+      { ten: 'khuyen_cao', kieu: 'danh_muc', don_vi: null }, { ten: 'can_chinh', kieu: 'logic', don_vi: null, nhan_dung: 'Cần chỉnh liều', nhan_sai: 'Không cần chỉnh' },
+      { ten: 'bao_gom_tu', kieu: 'logic', don_vi: null }, { ten: 'bao_gom_den', kieu: 'logic', don_vi: null },
+    ], dong: [
+      { bien_ve_tu: null, bien_ve_den: 10, khuyen_cao: 'Một nửa liều khuyến cáo, mỗi 24 giờ', can_chinh: true, bao_gom_tu: false, bao_gom_den: true },
+      { bien_ve_tu: 10, bien_ve_den: 25, khuyen_cao: 'Một nửa liều khuyến cáo, mỗi 12 giờ', can_chinh: true, bao_gom_tu: false, bao_gom_den: true },
+      { bien_ve_tu: 25, bien_ve_den: 50, khuyen_cao: 'Liều khuyến cáo, mỗi 12 giờ', can_chinh: false, bao_gom_tu: false, bao_gom_den: true },
+      { bien_ve_tu: 50, bien_ve_den: null, khuyen_cao: 'Liều khuyến cáo, mỗi 8 giờ', can_chinh: false, bao_gom_tu: false, bao_gom_den: false },
+    ] },
+    { ma: 'ds-2', cot: [{ ten: 'gia_tri', kieu: 'dinh_luong', don_vi: 'mL/min' }], dong: [{ gia_tri: value }] },
+    { ma: 'ds-4', cot: [{ ten: 'creatinin', kieu: 'dinh_luong', don_vi: null }, { ten: 'loai_can_nang', kieu: 'danh_muc', don_vi: null }, { ten: 'crcl', kieu: 'dinh_luong', don_vi: 'mL/min' }], dong: [{ creatinin: 212, loai_can_nang: 'thuc_te', crcl: value }] },
+  ]
+  const khoang = { ds: 'ds-1', cot: 'khuyen_cao', tu: 'bien_ve_tu', den: 'bien_ve_den', bao_gom_tu: 'bao_gom_tu', bao_gom_den: 'bao_gom_den', gia_tri: { ds: 'ds-4', cot: 'crcl', theo_tham_so: true } }
+  const dacTa: DacTaMinhHoa = {
+    phien_ban: 'mh-1', tieu_de: 'Thang liều', nguon: [],
+    lop: [
+      { dau: 'dai', du_lieu: 'ds-1', ma_hoa: { x_tu: { cot: 'bien_ve_tu' }, x_den: { cot: 'bien_ve_den' }, nhan: { cot: 'khuyen_cao' } } },
+      { dau: 'diem', du_lieu: 'ds-4', loc: [{ cot: 'creatinin', bang_tham_so: 'cr' }, { cot: 'loai_can_nang', bang_tham_so: 'cn' }], ma_hoa: { x: { cot: 'crcl' } } },
+      { dau: 'diem', du_lieu: 'ds-2', ma_hoa: { x: { cot: 'gia_tri' }, nhan: { chu: 'CrCl của ca' } } },
+    ],
+    phu_de: [{ chu: 'CrCl của ca: ' }, { o: { ds: 'ds-2', cot: 'gia_tri', dong: 0, dinh_dang: '0.0' } }, { o_theo_khoang: khoang }],
+    so_hien: [{ nhan: 'CrCl', o: { ds: 'ds-4', cot: 'crcl', theo_tham_so: true, dinh_dang: '0.0' } }, { nhan: 'Liều', o_theo_khoang: khoang }],
+  }
+  const model = dungMoHinh(dacTa, ds, { cr: 212, cn: 'thuc_te' })
+  expect(model.chuGiai).toEqual([])
+  const colored: DacTaMinhHoa = { ...dacTa, lop: [{ ...dacTa.lop[0], ma_hoa: { ...dacTa.lop[0].ma_hoa, mau: { cot: 'can_chinh' } } }, ...dacTa.lop.slice(1)] }
+  expect(dungMoHinh(colored, ds, { cr: 212, cn: 'thuc_te' }).chuGiai.map(x => x.nhan)).toEqual(['Cần chỉnh liều', 'Không cần chỉnh'])
+  expect(model.phuDe).toContain('CrCl của ca: 16')
+  expect(model.phuDe).toContain('Một nửa liều khuyến cáo, mỗi 12 giờ')
+  expect(model.soHien.map(x => x.giaTri)).toEqual(['16', 'Một nửa liều khuyến cáo, mỗi 12 giờ'])
+  const points = model.phanTu.filter((p): p is PhanTuDiem => p.loai === 'diem')
+  expect(points).toHaveLength(2)
+  for (const p of points) { expect(p.giaTriChu).toBe('16'); expect(p.moTa).toContain('16'); expect(p.moTa).not.toContain('16,0') }
+})

@@ -134,7 +134,7 @@ export function BangDuLieuGoc({ boDuLieu }: { boDuLieu: readonly BoDuLieu[] }) {
                         isNumeric ? 'text-right font-mono tabular-nums whitespace-nowrap' : 'text-left',
                       )}
                     >
-                      {typeof val === 'boolean' ? (val ? (col.nhan_dung ?? (col.ten === 'can_chinh' ? 'Cần chỉnh liều' : 'Có')) : (col.nhan_sai ?? (col.ten === 'can_chinh' ? 'Không cần chỉnh' : 'Không'))) : col.kieu === 'thoi_gian' && typeof val === 'string' ? dinhDangNgayDayDu(val) : dinhDangGiaTri(val, isNumeric && typeof val === 'number' && !Number.isInteger(val) ? '0.00' : undefined)}
+                      {typeof val === 'boolean' ? (val ? (col.nhan_dung ?? (col.ten === 'can_chinh' ? 'Cần chỉnh liều' : 'Có')) : (col.nhan_sai ?? (col.ten === 'can_chinh' ? 'Không cần chỉnh' : 'Không'))) : col.kieu === 'thoi_gian' && typeof val === 'string' ? dinhDangNgayDayDu(val) : dinhDangGiaTri(val, isNumeric && typeof val === 'number' && !Number.isInteger(val) ? (col.ten.toLowerCase().includes('crcl') || (col.ten === 'gia_tri' && col.don_vi === 'mL/min') ? '0.0' : '0.00') : undefined)}
                     </td>
                   )
                 })}
