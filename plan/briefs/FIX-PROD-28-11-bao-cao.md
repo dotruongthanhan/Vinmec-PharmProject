@@ -53,3 +53,49 @@ TRẠNG THÁI: XONG.
 - Trong `web`, chạy `npx.cmd --no-install tsc -b --noEmit`, `npx.cmd --no-install oxlint`, `npx.cmd --no-install vitest run`, `npx.cmd --no-install vite build`: đạt; 59 tệp test, 438 test đạt. Oxlint còn cảnh báo `react(set-state-in-effect)` đã có tại `InteractionLookupPage.tsx:111`. Lần chạy TypeScript đầu thất bại do đổi tên biến test chưa đồng bộ; đã sửa và chạy lại đạt.
 - Giữ cấu hình Vitest mặc định, nhưng chặn truy cập tệp `.env` trong tiến trình Node bằng `NODE_OPTIONS` để tuân thủ yêu cầu không đọc `.env`; dùng chế độ offline và `--no-install`. Vì vậy lần nghiệm thu không nạp các biến từ tệp `.env` như brief cho phép.
 - Không dùng mạng, không cài gói, không commit. Hướng dẫn `modern-web-guidance` yêu cầu `npx -y` và mạng nên không chạy bước tải theo quy tắc bảo mật của dự án.
+
+## fix-4
+
+TRẠNG THÁI: XONG.
+
+- Từ chối đặc tả kết thúc bước tiến trình ở trạng thái `xong`; test từ chối rồi vẽ thành công không có bước `loi`.
+- Số trong hình, phụ đề, số hiển thị, tooltip và bảng bỏ số 0 thừa; cột CrCl hiển thị một chữ số thập phân tối đa. Chỉ tạo chú giải dải khi lớp có mã hóa màu; tách nhãn theo từ và giữ khoảng trắng SVG.
+- Prompt nói hình nằm dưới câu trả lời và không cần thông báo đã vẽ. Trang thuốc hiển thị nhãn loại dễ đọc.
+- `tinh_chi_so` đã dùng `format_num` trong kết quả; Gateway cũng dùng hàm này cho mẫu dòng. Ngữ cảnh ca trước sửa có `16.0` ở dòng Cockcroft–Gault; agent nay chuẩn hóa dòng đó. Test dùng giá trị `15.998755241090146` kiểm cả kết quả công cụ, mẫu dòng, ngữ cảnh và xác nhận dữ liệu số cấu trúc không đổi. Sau sửa, với mẫu này, nếu LLM vẫn viết `16.0` thì do mô hình; chưa kiểm tra production.
+- `PYTHON_DOTENV_DISABLED=1 uv run --no-sync pytest -q -p no:cacheprovider tests`: 2119 đạt, 4 bỏ qua. Lượt đầu bị dừng để chạy lại sau khi sửa lỗi phát hiện trong test mới; lần thử ban đầu còn gặp lỗi quyền cache/thư mục tạm mặc định.
+- `ruff check app tests`, `ruff format --check app`: đạt. TypeScript, Oxlint, Vitest 443/443 và Vite build: đạt. Oxlint còn cảnh báo có sẵn `react(set-state-in-effect)` tại `InteractionLookupPage.tsx:111`.
+- Lệnh dùng `uv run --no-sync` với `UV_OFFLINE=1`, `npx --no-install` với chế độ offline; pytest đặt `PYTHON_DOTENV_DISABLED=1` và thư mục tạm trong workspace. Vite/Vitest dùng cấu hình tạm tương đương với `envDir` trống, sau đó xóa, để không đọc `.env`.
+- Hướng dẫn `modern-web-guidance` yêu cầu tải công cụ qua mạng, nên không chạy bước tải vì brief cấm mạng/cài gói. Không cài gói, không dùng mạng, không commit, không sửa `app/verify`; không kiểm tra giao diện trực quan.
+- Vi phạm quy tắc đọc: lúc bắt đầu đã đọc tệp `using-superpowers/SKILL.md` thuộc `~/.codex`, trước khi áp dụng đúng lệnh cấm đọc thư mục đó. Đây là tệp hướng dẫn của plugin; không đọc hay hiển thị bí mật và không đọc `.env`.
+
+
+## fix-5
+
+Ngữ cảnh thực tế gửi LLM giả, 13 ca giả lập; 15 dòng đầu:
+
+```text
+Danh sách y lệnh chờ duyệt, 13 ca
+
+- Mã ca: [MA_1] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_2] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_3] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_4] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_5] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_6] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_7] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_8] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_9] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_10] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_11] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_12] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+- Mã ca: [MA_13] (Mã y lệnh [MA_14]): Nam 4 tuổi, Khoa Nhi, Chẩn đoán: Chưa rõ | Thuốc kê: T-PARA-SIRO liều chưa ghi (tần suất chưa ghi, đường dùng chưa ghi) | Chỉ số: chưa đủ | Kết quả bộ luật: [can_luu_y/can_xem] Y lệnh thuốc Paracetamol 150 mg/5 mL kê thiếu trường bắt buộc: liều mỗi lần, đơn vị liều, đường dùng, tần suất
+```
+
+TRẠNG THÁI: XONG.
+
+- Đổi tiêu đề trung tính, đặt dòng trống sau tiêu đề và gắn nhãn `Mã ca:` cho từng dòng. Không thấy bộ phân loại ý định sẵn trong luồng này nên vẫn gửi danh sách khi chào.
+- Khôi phục mã ca thuộc tập `cases` không phụ thuộc tiền tố, trừ `NB-` để giữ mã người bệnh được che; giữ phạm vi khôi phục mã y lệnh như cũ. Bỏ nhãn định danh đứng trước token không khôi phục. Test bao gồm `TEST-CLAUDE-02`, mã người bệnh, họ tên, số điện thoại, token ngoài phạm vi và khối thực gửi LLM giả.
+- `uv run ruff check app tests`: đạt; `uv run ruff format --check app`: đạt, 224 tệp. Lần kiểm tra định dạng đầu báo `ask.py` cần định dạng, đã sửa và chạy lại đạt.
+- `PYTHON_DOTENV_DISABLED=1 uv run pytest -q -p no:cacheprovider tests`: 2122 đạt, 4 bỏ qua. Chạy offline, không đồng bộ gói; cache uv và thư mục tạm đặt trong `tests/orchestration/`.
+- Test tập trung ban đầu thất bại vì dữ liệu thử thiếu dòng y lệnh bắt buộc; sau khi bổ sung dữ liệu hợp lệ, test phát hiện đúng hai lỗi ban đầu và sau sửa đạt. Lần đầu trích ngữ cảnh dùng Python hệ thống thiếu `psycopg`; chạy lại bằng `uv run python` thành công.
+- Không đọc `.env`, không dùng mạng, không cài gói, không commit, không sửa `app/deid` hoặc `app/verify`. Không kiểm tra mô hình production; không thể tự chọn hay xác nhận model và mức suy luận của phiên chạy theo dòng phân công trong brief.

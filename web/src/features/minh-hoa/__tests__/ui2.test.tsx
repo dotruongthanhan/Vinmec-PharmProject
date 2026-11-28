@@ -56,3 +56,13 @@ describe('UI2', () => {
     expect(labels.join('')).not.toContain('ds-')
   })
 })
+
+
+it('bảng hiển thị CrCl làm tròn, không thêm số không', () => {
+  const data: BoDuLieu[] = [{ ma: 'ds-2', cot: [{ ten: 'gia_tri', kieu: 'dinh_luong', don_vi: 'mL/min' }, { ten: 'khac', kieu: 'dinh_luong', don_vi: null }], dong: [{ gia_tri: 15.998755241090146, khac: 15.56 }, { gia_tri: 15.5, khac: 20.5 }] }]
+  const html = renderToStaticMarkup(<BangDuLieuGoc boDuLieu={data} />)
+  expect(html).toContain('>16</td>')
+  expect(html).toContain('>15,5</td>')
+  expect(html).toContain('>15,56</td>')
+  expect(html).not.toContain('16,0')
+})

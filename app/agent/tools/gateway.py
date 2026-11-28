@@ -642,7 +642,11 @@ class ToolGateway:
                         reason += "; dùng tham chiếu `o` hoặc `o_theo_khoang`"
                     tool_span.dat_trang_thai("tu_choi")
                     tool_span.dat_thuoc_tinh(ly_do_tu_choi=outcome.ly_do.split(":", 1)[0])
-                    ghi_buoc("loi", ma_buoc, ly_do="Đặc tả không hợp lệ")
+                    ghi_buoc(
+                        "xong",
+                        ma_buoc,
+                        chi_tiet="Đặc tả cần sửa, đã gửi lại danh sách cột cho trợ lý",
+                    )
                     self._audit(ten, ctx, "tu_choi:dac_ta_khong_hop_le", 0, _elapsed_ms())
                     return KetQuaCongCu(
                         trang_thai="tu_choi", ma_loi="dac_ta_khong_hop_le", noi_dung=reason

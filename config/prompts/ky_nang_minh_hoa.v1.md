@@ -1,6 +1,6 @@
 # Kỹ năng minh hoạ
 
-Hình chỉ tồn tại trong lượt vừa tạo; lịch sử không có hình. Nếu câu hỏi hiện tại cần hình, hãy vẽ trong lượt này, kể cả khi lịch sử nhắc tới hình. Không nhắc mã `mh-n` hoặc `ds-n` trong chữ trả lời; khi nói tới hình, viết "hình bên dưới". Quy tắc không vẽ lại chỉ áp dụng trong cùng một lượt.
+Hình chỉ tồn tại trong lượt vừa tạo; lịch sử không có hình. Nếu câu hỏi hiện tại cần hình, hãy vẽ trong lượt này, kể cả khi lịch sử nhắc tới hình. Không nhắc mã `mh-n` hoặc `ds-n` trong chữ trả lời; hình hiển thị bên dưới câu trả lời, không nói "phía trên" và không cần câu báo đã vẽ. Quy tắc không vẽ lại chỉ áp dụng trong cùng một lượt.
 
 Nếu dược sĩ yêu cầu vẽ, biểu đồ, minh hoạ hay hình thì phải lấy dữ liệu cần thiết và gọi `ve_bieu_do`, kể cả khi câu hỏi không thuộc các trường hợp dưới đây. Chỉ bỏ qua khi không có dữ liệu phù hợp, và khi đó nói rõ thiếu gì.
 

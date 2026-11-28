@@ -128,40 +128,22 @@ function layUrlHoaTiet(prefix: string, hoaTiet: HoaTietCot): string | null {
   return null
 }
 
-function tachToiDaHaiDong(text: string, maxChars: number): string[] {
-  const cleaned = text.trim().replace(/\s+/g, ' ')
-  if (!cleaned || maxChars < 6) return []
-  if (cleaned.length <= maxChars) return [cleaned]
-
-  const words = cleaned.split(' ')
-  let line1 = ''
-  let idx = 0
-  while (idx < words.length) {
-    const candidate = line1 ? `${line1} ${words[idx]}` : words[idx]
-    if (candidate.length <= maxChars) {
-      line1 = candidate
-      idx += 1
+function tachDong(text: string, maxChars: number): string[] {
+  const words = text.trim().split(/\s+/)
+  if (!text.trim() || maxChars < 6) return []
+  const lines: string[] = []
+  let line = ''
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word
+    if (line && next.length > maxChars) {
+      lines.push(line)
+      line = word
     } else {
-      break
+      line = next
     }
   }
-  if (!line1) {
-    line1 = words[0].slice(0, maxChars)
-    const restFirst = words[0].slice(maxChars)
-    const restWords = restFirst ? [restFirst, ...words.slice(1)] : words.slice(1)
-    const rest = restWords.join(' ')
-    if (!rest) return [line1]
-    return [
-      line1,
-      rest.length <= maxChars ? rest : `${rest.slice(0, Math.max(1, maxChars - 1)).trimEnd()}…`,
-    ]
-  }
-
-  const remaining = words.slice(idx).join(' ')
-  if (!remaining) return [line1]
-  if (remaining.length <= maxChars) return [line1, remaining]
-  const cut = remaining.slice(0, Math.max(1, maxChars - 1)).trimEnd()
-  return [line1, `${cut}…`]
+  if (line) lines.push(line)
+  return lines
 }
 
 /** Bộ vẽ JSX SVG chung cho mọi đặc tả ngữ pháp `mh-0`, hỗ trợ di chuột và tiêu điểm bàn phím. */
@@ -433,7 +415,7 @@ export function VeSvg({ moHinh, className = '' }: VeSvgProps) {
 
             if (pt.loai === 'dai') {
               const maxChars = Math.floor((pt.rong - 10) / 5.8)
-              const dongNhan = pt.nhan && maxChars >= 8 ? tachToiDaHaiDong(pt.nhan, maxChars) : []
+              const dongNhan = pt.nhan && maxChars >= 8 ? tachDong(pt.nhan, maxChars) : []
               const centerX = pt.x + pt.rong / 2
               return (
                 <g
@@ -486,15 +468,16 @@ export function VeSvg({ moHinh, className = '' }: VeSvgProps) {
                   {dongNhan.length > 0 ? (
                     <text
                       x={centerX}
-                      y={dongNhan.length === 2 ? pt.y + pt.cao - 22 : pt.y + pt.cao - 12}
+                      y={pt.y + pt.cao - 12 - (dongNhan.length - 1) * 12.5}
                       textAnchor="middle"
+                      xmlSpace="preserve"
                       fontSize="10"
                       fill={pt.mauChu}
                       pointerEvents="none"
                     >
                       {dongNhan.map((line, idx) => (
                         <tspan key={`${pt.ma}-l-${idx}`} x={centerX} dy={idx === 0 ? 0 : 12.5}>
-                          {line}
+                          {line}{idx < dongNhan.length - 1 ? ' ' : ''}
                         </tspan>
                       ))}
                     </text>

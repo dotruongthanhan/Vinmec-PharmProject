@@ -9,3 +9,8 @@ export function sourceLabel(text: string): string {
     SOURCE_LABELS[name.toLowerCase()] ?? 'Kho dữ liệu tra cứu',
   )
 }
+
+/** Đổi loại bản ghi sang nhãn dễ đọc. */
+export function drugTypeLabel(value: string): string {
+  return ({ thuoc: 'Thuốc', hoat_chat: 'Hoạt chất', biet_duoc: 'Biệt dược', che_pham: 'Chế phẩm' } as Record<string, string>)[value] ?? value
+}

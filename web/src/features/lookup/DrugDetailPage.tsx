@@ -8,7 +8,7 @@ import { LookupWorkspace } from '@/app/LookupWorkspace'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { sourceLabel } from '@/features/lookup/sourceLabels'
+import { drugTypeLabel, sourceLabel } from '@/features/lookup/sourceLabels'
 import { ErrorState } from '@/features/states/StateViews'
 import { cn } from '@/lib/cn'
 import { approvalLabel, fdaSectionLabel, ruleGroupLabel } from '@/lib/lookup'
@@ -126,7 +126,7 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
           <dt className="text-fg-subtle">DDInter</dt>
           <dd className="font-mono text-xs text-fg">{id.ddinter_id ?? '—'}</dd>
           <dt className="text-fg-subtle">Loại</dt>
-          <dd className="text-fg">{id.loai}</dd>
+          <dd className="text-fg">{drugTypeLabel(id.loai)}</dd>
           <dt className="text-fg-subtle">Nguồn</dt>
           <dd className="text-fg">{sourceLabel(id.nguon)}</dd>
         </dl>
