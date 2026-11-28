@@ -32,6 +32,7 @@ from app.domain.models import CaBenh, ChiTietYLenh
 from app.llm.case_context import (
     RecordIdMap,
     build_case_bundle,
+    format_num,
     open_deid_session,
 )
 from app.llm.prompt_loader import load_prompt
@@ -658,7 +659,7 @@ def _format_global_order_line(line: ChiTietYLenh) -> str:
     name = line.ten_tu_do or line.thuoc_id or line.chi_tiet_y_lenh_id
     unit = (line.don_vi_lieu or "").strip()
     if line.lieu_moi_lan is not None:
-        dose_num = f"{line.lieu_moi_lan:g}".replace(".", ",")
+        dose_num = format_num(line.lieu_moi_lan)
         dose_part = f"{dose_num} {unit}" if unit else f"{dose_num} (đơn vị chưa ghi)"
     elif unit:
         dose_part = f"liều chưa ghi ({unit})"
@@ -1056,6 +1057,19 @@ def _kiem_chung_tra_loi_noi_bo(
     )
 
 
+def _remove_masked_phrases(text: str) -> str:
+    """Bỏ token không thể khôi phục cùng nhãn định danh đứng trước."""
+    text = re.sub(
+        r"(?:Mã (?:y lệnh|chi tiết y lệnh|ca|người bệnh)\s*)?\[[A-Z]+_\d+\]",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r",\s*(?=[.,!?]|$)", "", text)
+    return text.strip()
+
+
 def tra_loi_trung_thuc(
     *,
     llm: LLMClient,
@@ -1201,7 +1215,7 @@ def tra_loi_trung_thuc(
                 return fallback()
         try:
             content = scrub_preserving_tokens(result.noi_dung)
-            content = _DEID_TOKEN_RE.sub("[đã che]", content)
+            content = _remove_masked_phrases(content)
         except DeidError:
             return fallback()
         if count:
@@ -1864,8 +1878,7 @@ class CaseAsker:
                 _format_global_order_line(line) for line in ca.y_lenh_cho_duyet.chi_tiet
             )
             metrics_str = ", ".join(
-                f"{cs.cong_thuc}={f'{cs.ket_qua:.1f}'.rstrip('0').rstrip('.').replace('.', ',')} "
-                f"{cs.don_vi}"
+                f"{cs.cong_thuc}={format_num(cs.ket_qua)} {cs.don_vi}"
                 for cs in kq.chi_so
                 if cs.ket_qua is not None
             )
@@ -1981,7 +1994,11 @@ class CaseAsker:
             session = DeidSession(
                 GiaTriDinhDanh(loai="MA", gia_tri=code)
                 for ca in cases
-                for code in (ca.ca_id, ca.y_lenh_cho_duyet.y_lenh_id)
+                for code in (
+                    ca.ca_id,
+                    ca.y_lenh_cho_duyet.y_lenh_id,
+                    *(line.chi_tiet_y_lenh_id for line in ca.y_lenh_cho_duyet.chi_tiet),
+                )
                 if code
             )
             vet = vet_hien_tai.get()
@@ -2295,11 +2312,24 @@ class CaseAsker:
                     for ca in cases
                     if re.fullmatch(r"(?:HS|DEMO)-[A-Za-z0-9]+", ca.ca_id, re.IGNORECASE)
                 }
+                allowed_order_ids = {
+                    code
+                    for ca in cases
+                    for code in (
+                        ca.y_lenh_cho_duyet.y_lenh_id,
+                        *(line.chi_tiet_y_lenh_id for line in ca.y_lenh_cho_duyet.chi_tiet),
+                    )
+                    if re.fullmatch(r"(?:YL|CT)-[A-Za-z0-9_-]+", code, re.IGNORECASE)
+                }
                 restored = restore_text(
                     reply_text,
-                    {token: value for token, value in anh_xa.items() if value in allowed_case_ids},
+                    {
+                        token: value
+                        for token, value in anh_xa.items()
+                        if value in allowed_case_ids | allowed_order_ids
+                    },
                 )
-                restored = re.sub(r"\[MA_\d+\]", "[đã che]", restored)
+                restored = _remove_masked_phrases(restored)
                 status: Literal["ok", "ngoai_pham_vi"] = (
                     "ngoai_pham_vi" if parsed.pham_vi == "ngoai" else "ok"
                 )

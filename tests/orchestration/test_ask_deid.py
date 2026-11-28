@@ -165,7 +165,7 @@ def test_global_question_masks_case_codes_in_summary_and_restores_them_in_reply(
         assert case.y_lenh_cho_duyet.y_lenh_id not in prompt
     assert "Trần Văn Bình" not in prompt
     assert result.trang_thai == "ok"
-    assert result.noi_dung == "Ca DEMO-02 cần xem lại liều; BS [TEN_1] quan tâm."
+    assert result.noi_dung == "Ca DEMO-02 cần xem lại liều; BS quan tâm."
 
 
 def test_global_restores_two_case_ids_without_restoring_name() -> None:
@@ -177,7 +177,7 @@ def test_global_restores_two_case_ids_without_restoring_name() -> None:
         cases, results, "DEMO-01 DEMO-02 BS Tr\u1ea7n V\u0103n B\u00ecnh?"
     )
     assert result.trang_thai == "ok"
-    assert result.noi_dung == "DEMO-01, DEMO-02, [TEN_1]"
+    assert result.noi_dung == "DEMO-01, DEMO-02"
 
 
 def test_global_restores_cases_from_summary_without_question_ids() -> None:
@@ -194,7 +194,20 @@ def test_global_restores_cases_from_summary_without_question_ids() -> None:
     assert "DEMO-01" in result.noi_dung
     assert "DEMO-02" in result.noi_dung
     assert "[MA_" not in result.noi_dung
-    assert "[đã che]" in result.noi_dung
+    assert "[đã che]" not in result.noi_dung
     assert "Giả Lập Sao" not in result.noi_dung
     assert "0900000000" not in result.noi_dung
     assert "NB-TEST" not in result.noi_dung
+
+
+def test_global_restores_only_scoped_order_and_line_codes() -> None:
+    case = load_case(DEMO_DIR / "DEMO-02.json")
+    order = case.y_lenh_cho_duyet.y_lenh_id
+    line = case.y_lenh_cho_duyet.chi_tiet[0].chi_tiet_y_lenh_id
+    llm = FakeLLM([_answer("Mã y lệnh [MA_2], chi tiết [MA_3]. [TEN_1] [SDT_1] [MA_999]")])
+    result = _make_asker(llm).ask_global([case], {}, f"{order} {line}?")
+    assert order in result.noi_dung
+    assert line in result.noi_dung
+    assert "[MA_999]" not in result.noi_dung
+    assert "[TEN_1]" not in result.noi_dung
+    assert "[SDT_1]" not in result.noi_dung

@@ -16,6 +16,7 @@ from app.domain.models import CaBenh, ChiTietYLenh, HoatChat, ThanhPhan, Thuoc
 from app.kb.dictionary.axis import VIET_TO_INTERNATIONAL
 from app.kb.names import normalize_key
 from app.kb.resolver.resolver import ThanhPhanPhanGiai
+from app.llm.case_context import format_num
 from app.rules.d5_config import (
     is_same_route_or_iv,
     normalize_route_default,
@@ -466,8 +467,8 @@ def _milestone_rows(ca: CaBenh) -> list[Dong]:
 
 
 def _format_number(value: object) -> str:
-    if isinstance(value, float):
-        return (str(int(value)) if value.is_integer() else str(value)).replace(".", ",")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return format_num(value)
     return str(value)
 
 

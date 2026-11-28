@@ -27,6 +27,7 @@ from app.core.progress import ghi_buoc
 from app.core.types import Chunk
 from app.deid.scrubber import TOKEN_PATTERN, DeidError
 from app.deid.session import DeidSession
+from app.llm.case_context import format_num
 from app.orchestration.ask import _has_injection_directive
 from app.tracing import bam_du_lieu, ghi_su_kien_bao_mat, span, vet_hien_tai
 
@@ -58,6 +59,23 @@ _SAFE_STEP_REASONS: dict[str, str] = {
     "nghi_chen_lenh": "Kết quả công cụ bị nghi chèn lệnh",
     "loi_cong_cu": "Công cụ gặp lỗi khi thực thi",
 }
+
+
+def _has_crcl_column_reference(value: Any) -> bool:
+    """Nhận biết cột liên quan lưới độ thanh thải trong đặc tả."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if (
+                key in {"cot", "tu", "den", "bao_gom_tu", "bao_gom_den"}
+                and isinstance(item, str)
+                and any(term in item.lower() for term in ("crcl", "clcr", "luoi", "do_thanh_thai"))
+            ):
+                return True
+            if _has_crcl_column_reference(item):
+                return True
+    elif isinstance(value, list):
+        return any(_has_crcl_column_reference(item) for item in value)
+    return False
 
 
 def _normalize_illustration(spec: dict[str, Any], datasets: Mapping[str, BoDuLieu]) -> str | None:
@@ -275,6 +293,7 @@ class ToolGateway:
         self._doan_da_tra: set[str] = set()
         self._doan_goc: dict[str, Chunk] = {}
         self._bo_du_lieu: dict[str, BoDuLieu] = {}
+        self._co_bo_du_lieu_tinh_chi_so = False
         self._minh_hoa: list[KhoiMinhHoa] = []
         self._ma_can_cu: set[str] = set()
         self._ket_qua_da_goi: dict[tuple[Any, ...], KetQuaCongCu] = {}
@@ -525,6 +544,7 @@ class ToolGateway:
                 with self._lock:
                     full = len(self._minh_hoa) >= 3
                     datasets_snapshot = dict(self._bo_du_lieu)
+                    has_calculation_dataset = self._co_bo_du_lieu_tinh_chi_so
                     evidence_snapshot = set(self._ma_can_cu)
                     normalized = _normalize_illustration(tham_so.dac_ta, datasets_snapshot)
                     duplicate = next(
@@ -600,10 +620,24 @@ class ToolGateway:
                         reason += "; mã căn cứ hợp lệ: " + ", ".join(sorted(evidence_snapshot)[:10])
                     elif reason.startswith(("ds_khong_ton_tai:", "cot_khong_ton_tai:")):
                         available = [
-                            f"{ma}: {', '.join(c.ten for c in ds.cot)}"
+                            f"{ma}: {', '.join(f'{c.ten} ({c.kieu})' for c in ds.cot)}"
                             for ma, ds in datasets_snapshot.items()
                         ]
-                        reason += "; bộ dữ liệu và cột hiện có: " + "; ".join(available)
+                        prefix = "; bộ dữ liệu và cột hiện có: "
+                        listing = prefix
+                        for item in available:
+                            addition = ("; " if listing != prefix else "") + item
+                            if len(listing) + len(addition) > 600:
+                                break
+                            listing += addition
+                        reason += listing
+                        if not has_calculation_dataset and _has_crcl_column_reference(
+                            tham_so.dac_ta
+                        ):
+                            reason += (
+                                "; nếu thiếu lưới CrCl, gọi tinh_chi_so (cockcroft_gault) "
+                                "để có lưới CrCl"
+                            )
                     elif reason.startswith("so_tu_do:"):
                         reason += "; dùng tham chiếu `o` hoặc `o_theo_khoang`"
                     tool_span.dat_trang_thai("tu_choi")
@@ -794,6 +828,8 @@ class ToolGateway:
                                 }
                             )
                             self._bo_du_lieu[ma] = safe
+                            if ten == "tinh_chi_so":
+                                self._co_bo_du_lieu_tinh_chi_so = True
                         datasets.append(safe)
                         columns = ", ".join(
                             f"{c.ten} ({c.kieu}, {c.don_vi or 'không đơn vị'})" for c in safe.cot
@@ -801,8 +837,7 @@ class ToolGateway:
 
                         def display_cell(value: str | float | bool | None) -> str:
                             if isinstance(value, float):
-                                number = str(int(value)) if value.is_integer() else str(value)
-                                return number.replace(".", ",")
+                                return format_num(value)
                             return json.dumps(value, ensure_ascii=False)
 
                         sample = " | ".join(

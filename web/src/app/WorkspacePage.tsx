@@ -499,7 +499,7 @@ export function WorkspacePage() {
       >
         {isListRoute ? (
           <div className="mx-auto w-full max-w-[1200px] px-3 py-5 sm:px-6 flex flex-col gap-3">
-            {/* Ô tìm kiếm cho màn hình hẹp (< 640px) khi ô trên thanh công cụ ẩn */}
+            {/* Ô tìm kiếm hiện khi vùng làm việc hẹp */}
             <div className="list-search relative flex items-center">
               <Search
                 className="pointer-events-none absolute left-2.5 size-3.5 text-fg-subtle"
@@ -509,7 +509,7 @@ export function WorkspacePage() {
               <input
                 type="search"
                 value={searchQuery}
-                aria-label="Tìm kiếm hồ sơ trên điện thoại"
+                aria-label="Tìm kiếm hồ sơ"
                 placeholder="Tìm hồ sơ, thuốc, khoa…"
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="h-9 w-full rounded-sm border border-line-strong bg-surface pl-8 pr-8 text-sm text-fg placeholder:text-fg-subtle"

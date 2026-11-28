@@ -682,10 +682,16 @@ def nguoi_dung_yeu_cau_ve(cau_hoi: str) -> bool:
 
 def _filter_missing_figure(text: str, question: str) -> str:
     """Bỏ câu dẫn tới hình không tồn tại sau kiểm chứng."""
-    kept = text
-    if _NHAC_HINH.search(text):
-        sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
-        kept = " ".join(part for part in sentences if not _NHAC_HINH.search(part)).strip()
+    internal = re.compile(
+        r"giới hạn gọi vẽ|hết lượt vẽ|\b(?:ds|mh)-\d+\b|"
+        r"\b(?:ve_bieu_do|tinh_chi_so|tra_thuoc|lay_du_lieu_ca|tra_tuong_tac|"
+        r"danh_sach_y_lenh|bo_luat|tim_doan_nguon|doc_doan_mo_rong)\b",
+        re.IGNORECASE,
+    )
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
+    kept = " ".join(
+        part for part in sentences if not _NHAC_HINH.search(part) and not internal.search(part)
+    ).strip()
     if nguoi_dung_yeu_cau_ve(question):
         kept = f"{kept}\nChưa dựng được hình cho câu hỏi này.".strip()
     return kept

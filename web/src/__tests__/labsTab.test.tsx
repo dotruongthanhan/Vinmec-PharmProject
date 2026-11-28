@@ -80,6 +80,15 @@ describe('LabsTabContent (bảng phẳng 7 cột + đồ thị on-click in đậ
   beforeEach(() => hooks.reset())
   afterEach(() => hooks.reset())
 
+  it('đánh giá và hướng dẫn có thể xuống dòng', () => {
+    const html = renderToStaticMarkup(<LabsTabContent labs={SAMPLE_LABS} />)
+    const assessment = html.match(/<td[^>]*>\s*<span[^>]*>Cao hơn tham chiếu<\/span>\s*<\/td>/)?.[0]
+    const help = html.match(/<p[^>]*>Bấm vào một hàng để xem đồ thị diễn biến chỉ số<\/p>/)?.[0]
+    expect(assessment).toBeTruthy()
+    expect(help).toBeTruthy()
+    expect(`${assessment}${help}`).not.toMatch(/truncate|text-ellipsis|whitespace-nowrap|white-space:\s*nowrap/)
+  })
+
   it('hiển thị đúng 7 cột (Đơn vị → Kết quả → Khoảng tham chiếu) và mặc định không có đồ thị', () => {
     const html = renderToStaticMarkup(<LabsTabContent labs={SAMPLE_LABS} />)
 

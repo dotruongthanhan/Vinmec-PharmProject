@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 from app.agent.minh_hoa.models import BoDuLieu, CotDuLieu
 from app.agent.tools.base import CanCu, KetQuaCongCu, Tool, ToolContext
+from app.llm.case_context import format_num
 from app.rules.renal_dose import RenalDrugRule, derive_draw_bounds, select_renal_tier
 
 if TYPE_CHECKING:
@@ -229,10 +230,8 @@ def _fmt_num(value: Any) -> str:
     """Hiển thị số gọn không thêm số 0 thừa sau dấu chấm."""
     if isinstance(value, bool):
         return str(value)
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, float):
-        return (str(int(value)) if value.is_integer() else str(value)).replace(".", ",")
+    if isinstance(value, (int, float)):
+        return format_num(value)
     return str(value)
 
 

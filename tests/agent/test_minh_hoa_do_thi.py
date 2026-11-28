@@ -624,3 +624,16 @@ def test_schema_failure_and_invalid_honest_answer_returns_error() -> None:
     assert result.trang_thai == "loi"
     assert result.noi_dung == ERROR_MESSAGE
     assert not result.minh_hoa
+
+
+def test_missing_figure_filters_internal_details() -> None:
+    from app.agent.nodes import _filter_missing_figure
+
+    text = (
+        "Thông tin lâm sàng hữu ích. Hệ thống đạt giới hạn gọi vẽ. "
+        "Đã hết lượt vẽ. Dùng ve_bieu_do với ds-1. "
+        "Cần gọi tinh_chi_so và xem mh-2."
+    )
+    assert _filter_missing_figure(text, "Vẽ biểu đồ") == (
+        "Thông tin lâm sàng hữu ích.\nChưa dựng được hình cho câu hỏi này."
+    )
