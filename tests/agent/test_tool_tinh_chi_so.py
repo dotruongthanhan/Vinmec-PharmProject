@@ -146,7 +146,9 @@ def test_tool_does_not_access_file_network_or_database(
 
 def test_input_precision_is_preserved(ca: CaBenh) -> None:
     ca.sinh_hieu[1].gia_tri = 80.123456789
-    assert "80,123456789 kg" in _run(ca, "bmi").noi_dung
+    result = _run(ca, "bmi")
+    assert "80,123457 kg" in result.noi_dung
+    assert result.bo_du_lieu[0].dong[0]["can_nang_kg"] == 80.123456789
 
 
 def test_citation_labels_match_weight_assumption(ca: CaBenh) -> None:

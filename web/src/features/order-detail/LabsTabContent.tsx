@@ -16,7 +16,6 @@ import { SingleLabTrendChart } from '@/features/charts/LabTrendChart'
 import { cn } from '@/lib/cn'
 import { formatClinicalText, formatReadableDateTime, parseTrendValue } from '@/lib/displayFormat'
 import { parseVietnameseNumber } from '@/lib/labChart'
-import { SectionHeading } from './DetailSections'
 
 export interface LabsTabContentProps {
   labs: readonly ChiTietXetNghiemDong[]
@@ -64,12 +63,12 @@ export function LabsTabContent({ labs, orderTimeText }: LabsTabContentProps) {
   return (
     <div className="flex flex-col gap-5">
       <section aria-label="Bảng xét nghiệm" className="flex flex-col gap-2.5">
-        <SectionHeading
-          title="Kết quả xét nghiệm"
-          aside="Bấm vào một hàng để xem đồ thị diễn biến chỉ số"
-        />
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold tracking-tight text-fg">Kết quả xét nghiệm</h2>
+          <p className="min-w-0 break-words text-xs text-fg-subtle">Bấm vào một hàng để xem đồ thị diễn biến chỉ số</p>
+        </div>
 
-        <DataTable className="ui3-labs-table">
+        <DataTable className="ui3-labs-table" wrapperClassName="overflow-x-hidden">
           <DataTableHeader>
             <tr>
               <DataTableHead className="w-10">STT</DataTableHead>
@@ -137,9 +136,9 @@ export function LabsTabContent({ labs, orderTimeText }: LabsTabContentProps) {
                   <DataTableCell className={cn('break-words tabular-nums', isSelected && 'font-bold')}>
                     {formatReadableDateTime(lab.thoi_diem_text)}
                   </DataTableCell>
-                  <DataTableCell className={cn('whitespace-nowrap', isSelected && 'font-bold')}>
+                  <DataTableCell className={cn('break-words whitespace-normal', isSelected && 'font-bold')}>
                     {lab.ngoai_nguong ? (
-                      <Badge tone="danger" variant="soft">
+                      <Badge tone="danger" variant="soft" className="max-w-full whitespace-normal">
                         {labAssessmentLabel(lab)}
                       </Badge>
                     ) : (

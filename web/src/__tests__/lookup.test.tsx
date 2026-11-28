@@ -140,6 +140,14 @@ describe('chi tiết thuốc', () => {
     expect((html.match(/aria-controls=/g) ?? []).length).toBeGreaterThanOrEqual(13)
   })
 
+  it('hiện nhãn nguồn dễ đọc thay cho tên bảng', () => {
+    const html = renderToStaticMarkup(<DrugDetailView detail={{
+      ...detail, dinh_danh: { ...detail.dinh_danh, nguon: 'tri_thuc.tra_cuu_hoat_chat' },
+    }} />)
+    expect(html).toContain('Kho tra cứu hoạt chất (DDInter, RxNav, nhãn FDA)')
+    expect(html).not.toContain('tri_thuc.tra_cuu_hoat_chat')
+  })
+
   it('giữ nguyên tiếng Anh của nhãn, nguồn và liên kết DailyMed', () => {
     const html = renderToStaticMarkup(<DrugDetailView detail={detail} />)
     expect(html).toContain('Mock label text kept in English for the lookup page.')

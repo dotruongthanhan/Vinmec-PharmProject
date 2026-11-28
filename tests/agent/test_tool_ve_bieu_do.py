@@ -167,7 +167,55 @@ def test_rejection_shows_safe_guidance(kind: str) -> None:
         assert "dùng tham chiếu `o` hoặc `o_theo_khoang`" in result.noi_dung
     else:
         assert "ds-1" in result.noi_dung and "x" in result.noi_dung
+        assert "x (dinh_luong)" in result.noi_dung
+        assert "chu (danh_muc)" in result.noi_dung
+        assert "tinh_chi_so (cockcroft_gault)" not in result.noi_dung
 
+
+
+class CalcDataTool(DataTool):
+    ten: ClassVar[str] = "tinh_chi_so"
+
+
+@pytest.mark.parametrize("column", ["luoi_crcl", "CLCR", "do_thanh_thai"])
+def test_missing_crcl_column_suggests_calculation_only_before_dataset_exists(column: str) -> None:
+    gateway, ctx = setup_gateway()
+    bad = spec()
+    bad["lop"][0]["ma_hoa"]["x"]["cot"] = column
+    result = gateway.goi("ve_bieu_do", {"dac_ta": bad}, ctx)
+    assert "tinh_chi_so (cockcroft_gault)" in result.noi_dung
+
+    registry = DanhMucCongCu()
+    registry.dang_ky(CalcDataTool())
+    registry.dang_ky(VeBieuDo())
+    policy = ChinhSachCongCu.model_validate(
+        {"vai_tro": {"duoc_si_ls": {"cho_phep": ["tinh_chi_so", "ve_bieu_do"]}}}
+    )
+    gateway = ToolGateway(registry, policy, 8)
+    assert gateway.goi("tinh_chi_so", {}, ctx).trang_thai == "ok"
+    result = gateway.goi("ve_bieu_do", {"dac_ta": bad}, ctx)
+    assert "tinh_chi_so (cockcroft_gault)" not in result.noi_dung
+
+
+def test_dataset_help_truncates_at_item_boundary() -> None:
+    gateway, ctx = setup_gateway()
+    for index in range(2, 15):
+        gateway._bo_du_lieu[f"ds-{index}"] = BoDuLieu(
+            ma=f"ds-{index}",
+            cot=[CotDuLieu(ten=f"cot_{index}_" + "a" * 75, kieu="dinh_luong")],
+            dong=[],
+        )
+    bad = spec()
+    bad["lop"][0]["ma_hoa"]["x"]["cot"] = "khac"
+    result = gateway.goi("ve_bieu_do", {"dac_ta": bad}, ctx)
+    help_text = result.noi_dung.split("; bộ dữ liệu và cột hiện có: ", 1)[1]
+    assert len("; bộ dữ liệu và cột hiện có: " + help_text) <= 600
+    for item in help_text.split("; "):
+        assert item.endswith(")")
+        assert item in [
+            f"{ma}: " + ", ".join(f"{col.ten} ({col.kieu})" for col in ds.cot)
+            for ma, ds in gateway.bo_du_lieu.items()
+        ]
 
 def test_success_trace_contains_only_metrics(tmp_path: Path) -> None:
     gateway, ctx = setup_gateway()

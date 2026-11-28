@@ -18,6 +18,7 @@ export interface DrugNameComboboxProps {
   onValueChange: (value: string) => void
   onSelect: (item: GoiYThuoc) => void
   onEnterFreeText?: () => void
+  commitTextOnEnter?: boolean
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
   onBlur?: () => void
   placeholder?: string
@@ -40,6 +41,7 @@ export function DrugNameCombobox({
   onValueChange,
   onSelect,
   onEnterFreeText,
+  commitTextOnEnter = false,
   onKeyDown,
   onBlur,
   placeholder,
@@ -196,6 +198,20 @@ export function DrugNameCombobox({
   }
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (
+      event.key === 'Enter' &&
+      commitTextOnEnter &&
+      !disabled &&
+      trimmedValue &&
+      !(open && activeIndex >= 0 && activeIndex < items.length)
+    ) {
+      event.preventDefault()
+      controllerRef.current?.abort()
+      pendingEnterRef.current = null
+      closeList()
+      onEnterFreeText?.()
+      return
+    }
     // Gõ nhanh rồi Enter khi gợi ý cho đúng chuỗi này chưa về: chờ kết quả thay vì thêm chữ tự do.
     if (
       event.key === 'Enter' &&

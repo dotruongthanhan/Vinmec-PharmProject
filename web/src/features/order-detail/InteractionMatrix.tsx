@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { BangYLenh, CapChiTiet, MaTranTuongTac, NhanDinh } from '@/api/types'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { cn } from '@/lib/cn'
 import { INTERACTION_LEVEL_META, buildInteractionMatrix, summarizeInteraction } from '@/lib/detailTables'
 import type { InteractionLevel, InteractionPair } from '@/lib/detailTables'
@@ -382,7 +383,7 @@ export function InteractionMatrix({
             </ul>
           </div>
         ) : null}
-        {data.source ? <p className="text-2xs leading-relaxed text-fg-subtle">{data.source} · {data.note}</p> : null}
+        {data.source ? <p className="text-2xs leading-relaxed text-fg-subtle">{sourceLabel(data.source)} · {sourceLabel(data.note ?? '')}</p> : null}
         <p className="text-2xs leading-relaxed text-fg-subtle">
           Kết quả sàng lọc tham khảo. Quyết định dùng thuốc dựa trên đánh giá độc lập của dược sĩ và
           thông tin sản phẩm hiện hành.

@@ -20,6 +20,16 @@ function renderDetail(matrix: MaTranTuongTac | null, search = '?tab=tham_dinh&yt
 }
 
 describe('ma trận trong màn hình chi tiết', () => {
+  it('các tab và nút hiển thị có tên truy cập', () => {
+    const html = renderDetail(null, '?tab=tham_dinh')
+    expect(html).toContain('aria-label="Thẩm định"')
+    const controls = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)]
+    expect(controls.length).toBeGreaterThan(0)
+    for (const [, attrs, body] of controls) {
+      const text = body.replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').trim()
+      expect(Boolean(/aria-label="[^"]+"|aria-labelledby="[^"]+"/.test(attrs) || text)).toBe(true)
+    }
+  })
   it('truyền mức và nguồn có cấu trúc vào ma trận ở mục Yếu tố 4', () => {
     const html = renderDetail({
       nguon: 'DDInter nguồn kiểm thử', ghi_chu: 'Giới hạn sàng lọc kiểm thử',

@@ -8,6 +8,7 @@ import { LookupWorkspace } from '@/app/LookupWorkspace'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { ErrorState } from '@/features/states/StateViews'
 import { cn } from '@/lib/cn'
 import { approvalLabel, fdaSectionLabel, ruleGroupLabel } from '@/lib/lookup'
@@ -127,7 +128,7 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
           <dt className="text-fg-subtle">Loại</dt>
           <dd className="text-fg">{id.loai}</dd>
           <dt className="text-fg-subtle">Nguồn</dt>
-          <dd className="text-fg">{id.nguon}</dd>
+          <dd className="text-fg">{sourceLabel(id.nguon)}</dd>
         </dl>
         <p className="mt-2 text-2xs text-fg-subtle">Kết quả tham khảo. Dược sĩ kiểm chứng và quyết định.</p>
       </section>
@@ -150,7 +151,7 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
                   <p lang="en" className="text-sm leading-relaxed whitespace-pre-wrap text-fg">{part.noi_dung_goc}</p>
                   <p className="flex flex-wrap items-center gap-x-2 text-2xs text-fg-subtle">
                     <span>
-                      {part.nguon}
+                      {sourceLabel(part.nguon)}
                       {part.phien_ban_nguon ? ` · ${part.phien_ban_nguon}` : ''}
                       {part.set_id ? ` · set ${part.set_id}` : ''}
                     </span>
@@ -216,9 +217,9 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
           </table>
         </div>
         {chePham.tong > chePham.danh_sach.length ? (
-          <p className="mt-2 text-xs text-fg-subtle">Hiển thị {chePham.danh_sach.length} / {chePham.tong} chế phẩm. Nguồn: {chePham.nguon}.</p>
+          <p className="mt-2 text-xs text-fg-subtle">Hiển thị {chePham.danh_sach.length} / {chePham.tong} chế phẩm. Nguồn: {sourceLabel(chePham.nguon)}.</p>
         ) : (
-          <p className="mt-2 text-xs text-fg-subtle">Nguồn: {chePham.nguon}.</p>
+          <p className="mt-2 text-xs text-fg-subtle">Nguồn: {sourceLabel(chePham.nguon)}.</p>
         )}
       </FoldSection>
 
@@ -245,7 +246,7 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
         ) : (
           <p className="text-sm text-fg-muted">Nguồn chưa có dữ liệu tương tác cho hoạt chất này.</p>
         )}
-        <p className="mt-2 text-xs text-fg-subtle">{tuongTac.nguon}. {tuongTac.ghi_chu}</p>
+        <p className="mt-2 text-xs text-fg-subtle">{sourceLabel(tuongTac.nguon)}. {sourceLabel(tuongTac.ghi_chu)}</p>
       </FoldSection>
     </div>
   )

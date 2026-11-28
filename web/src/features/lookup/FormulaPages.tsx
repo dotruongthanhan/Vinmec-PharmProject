@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApprovalBadge } from '@/features/lookup/DrugDetailPage'
+import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { ErrorState } from '@/features/states/StateViews'
 import {
   buildFormulaBody,
@@ -198,7 +199,7 @@ export function FormulaResultView({ result, spec }: FormulaResultViewProps) {
       ) : null}
       <p className="text-xs text-fg-subtle">
         {result.cong_thuc} · phiên bản {result.phien_ban}
-        {result.tham_khao ? ` · ${result.tham_khao}` : ''}
+        {result.tham_khao ? ` · ${sourceLabel(result.tham_khao)}` : ''}
       </p>
       <p className="text-xs font-medium text-fg-muted">{REFERENCE_NOTICE}.</p>
     </section>
@@ -291,7 +292,7 @@ export function FormulaPage() {
             <section aria-label="Tham khảo" className="flex flex-col gap-1 text-xs text-fg-subtle">
               <h2 className="text-sm font-semibold text-fg-muted">Tham khảo</h2>
               <ul className="flex list-disc flex-col gap-0.5 pl-4">
-                {spec.tham_khao_goc.map((ref, index) => <li key={index}>{ref}</li>)}
+                {spec.tham_khao_goc.map((ref, index) => <li key={index}>{sourceLabel(ref)}</li>)}
               </ul>
               {spec.tham_chieu_mdcalc ? (
                 <a

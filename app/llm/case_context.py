@@ -139,11 +139,12 @@ def _format_dt(dt: datetime) -> str:
     return dt.strftime("%d/%m/%Y %H:%M")
 
 
-def _format_num(value: float) -> str:
-    """Định dạng số gọn, tránh ký hiệu khoa học."""
-    if float(value).is_integer():
-        return str(int(value))
-    return f"{value:.6f}".rstrip("0").rstrip(".")
+def format_num(value: float | int) -> str:
+    """Định dạng số cho văn bản đưa vào mô hình."""
+    if isinstance(value, int):
+        return str(value)
+    formatted = f"{value:.6f}".rstrip("0").rstrip(".")
+    return "0" if formatted == "-0" else formatted.replace(".", ",")
 
 
 def _add_number(allowed: list[float], seen: set[float], value: float | int | None) -> None:
@@ -161,7 +162,7 @@ def _add_number(allowed: list[float], seen: set[float], value: float | int | Non
 def _format_vital_line(sh: SinhHieu, ma_tam: str) -> str:
     """Định dạng một bản ghi sinh hiệu có mã tạm đầu dòng."""
     ten = {"can_nang": "Cân nặng", "chieu_cao": "Chiều cao"}.get(sh.loai, sh.loai)
-    val = _format_num(sh.gia_tri)
+    val = format_num(sh.gia_tri)
     return f"[{ma_tam}] {ten}: {val} {sh.don_vi} lúc {_format_dt(sh.thoi_diem_do)}"
 
 
@@ -173,7 +174,7 @@ def _format_calc_line(cs: CalcResult, ids: RecordIdMap) -> str:
     digits = 2 if cs.cong_thuc == "bsa_mosteller" else 1
     rounded_display = f"{cs.ket_qua:.{digits}f}"
     inputs = ", ".join(
-        f"{item.ten}={_format_num(item.gia_tri)} {item.don_vi}"
+        f"{item.ten}={format_num(item.gia_tri)} {item.don_vi}"
         + (f" [{ids.tam(item.ban_ghi_id)}]" if item.ban_ghi_id else "")
         for item in cs.dau_vao
     )
@@ -224,11 +225,11 @@ def _format_order_lines(
         parts = [f"[{line_id}] {drug_desc}"]
         if line.lieu_moi_lan is not None:
             unit = f" {line.don_vi_lieu}" if line.don_vi_lieu else ""
-            parts.append(f"liều {_format_num(line.lieu_moi_lan)}{unit}")
+            parts.append(f"liều {format_num(line.lieu_moi_lan)}{unit}")
         if line.so_lan_moi_ngay is not None:
             parts.append(f"{line.so_lan_moi_ngay} lần/ngày")
         if line.khoang_cach_gio is not None:
-            parts.append(f"cách {_format_num(line.khoang_cach_gio)} giờ")
+            parts.append(f"cách {format_num(line.khoang_cach_gio)} giờ")
         if line.duong_dung:
             parts.append(f"đường dùng: {line.duong_dung}")
         parts.append(f"trạng thái: {line.trang_thai_dong}")
@@ -427,19 +428,19 @@ def build_case_bundle(
         _add_number(allowed, seen_nums, xn.nguong_tren)
         val_parts: list[str] = []
         if xn.gia_tri_so is not None:
-            val_parts.append(_format_num(xn.gia_tri_so))
+            val_parts.append(format_num(xn.gia_tri_so))
         if xn.don_vi:
             val_parts.append(xn.don_vi)
         val_str = " ".join(val_parts)
         ref_str = ""
         if xn.nguong_duoi is not None and xn.nguong_tren is not None:
-            low = _format_num(xn.nguong_duoi)
-            high = _format_num(xn.nguong_tren)
+            low = format_num(xn.nguong_duoi)
+            high = format_num(xn.nguong_tren)
             ref_str = f" (tham chiếu {low}–{high})"
         elif xn.nguong_duoi is not None:
-            ref_str = f" (tham chiếu ≥ {_format_num(xn.nguong_duoi)})"
+            ref_str = f" (tham chiếu ≥ {format_num(xn.nguong_duoi)})"
         elif xn.nguong_tren is not None:
-            ref_str = f" (tham chiếu ≤ {_format_num(xn.nguong_tren)})"
+            ref_str = f" (tham chiếu ≤ {format_num(xn.nguong_tren)})"
         line_text = (
             f"[{lab_id}] {xn.ten_xet_nghiem} {val_str} "
             f"lúc {_format_dt(xn.thoi_diem_ket_qua)}{ref_str}"
@@ -461,7 +462,7 @@ def build_case_bundle(
         for ksd in vs.khang_sinh_do:
             _add_number(allowed, seen_nums, ksd.mic)
             hc_name = hc_by_id.get(ksd.hoat_chat_id, ksd.hoat_chat_id)
-            mic_part = f" (MIC {_format_num(ksd.mic)})" if ksd.mic is not None else ""
+            mic_part = f" (MIC {format_num(ksd.mic)})" if ksd.mic is not None else ""
             ksd_items.append(f"{hc_name}: {ksd.ket_qua}{mic_part}")
         ksd_text = ", ".join(ksd_items) if ksd_items else "chưa có kháng sinh đồ"
         micro_lines.append(

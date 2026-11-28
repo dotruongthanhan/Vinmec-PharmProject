@@ -649,6 +649,7 @@ export function OrderDetailView({
               </TabsTrigger>
               <TabsTrigger
                 value="tham_dinh"
+                aria-label="Thẩm định"
                 ref={(el) => {
                   tabTriggerRefs.current.tham_dinh = el
                 }}

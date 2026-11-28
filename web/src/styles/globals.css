@@ -354,5 +354,5 @@
   .orders-table .order-ai-warn { width: 10%; }
 }
 @container (max-width: 479px) {
-  .orders-table, .ui3-lines-table, .ui3-labs-table { min-width: 480px; }
+  .orders-table, .ui3-lines-table { min-width: 480px; }
 }

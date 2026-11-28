@@ -227,6 +227,7 @@ export function DrugChipInput({
           onValueChange={setDraft}
           onSelect={handleSelectSuggestion}
           onEnterFreeText={handleEnterFreeText}
+          commitTextOnEnter
           onKeyDown={handleKeyDown}
           onBlur={() => {
             if (draft.trim() !== '' && commit(draft)) setDraft('')

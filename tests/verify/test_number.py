@@ -51,6 +51,36 @@ def test_extract_numbers_parses_decimals_and_skips_ids_dates_times_factors() -> 
     assert extract_numbers(text) == [212.0, 16.0]
 
 
+def test_formatted_case_numbers_remain_verifiable() -> None:
+    from app.llm.case_context import format_num
+
+    assert format_num(16.0) == "16"
+    assert format_num(1.25) == "1,25"
+    assert extract_numbers(f"CrCl {format_num(16.0)}, liều {format_num(1.25)} mg") == [
+        16.0,
+        1.25,
+    ]
+
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (0.1 + 0.2, "0,3"),
+        (1e-5, "0,00001"),
+        (16.0, "16"),
+        (2.5, "2,5"),
+        (-0.75, "-0,75"),
+        (1.23456789, "1,234568"),
+        (-0.00000001, "0"),
+        (12345678901234567890, "12345678901234567890"),
+    ],
+)
+def test_case_number_format_limits_decimal_places(value: float | int, expected: str) -> None:
+    from app.llm.case_context import format_num
+
+    assert format_num(value) == expected
+
 def test_extract_numbers_handles_thousand_grouping_only_with_counting_unit() -> None:
     assert extract_numbers("Liều 1.000 mg và 2.500 viên, tối đa 1.000.000 UI.") == [
         1000.0,
