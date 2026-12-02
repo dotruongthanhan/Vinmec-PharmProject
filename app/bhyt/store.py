@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
+from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
@@ -20,6 +22,7 @@ from app.bhyt.models import (
     MAX_DONG_MOI_NHOM,
     MIEN_TRU_BHYT,
     BanGhiDanhMucBHYT,
+    CoSoBHYT,
     DanhSachVanBanBHYT,
     DongDanhMuc,
     NoiDungChoPhep,
@@ -30,6 +33,7 @@ from app.bhyt.models import (
     VanBanBHYT,
     truncate_note,
 )
+from app.bhyt.tieu_chi import load_tieu_chi_dir, merge_tieu_chi
 from app.config.settings import Settings, get_secret, load_settings
 from app.core.errors import ConfigError
 from app.db.bang_luat_store import register_cache_clear
@@ -39,6 +43,8 @@ from app.kb.names import normalize_key
 
 _ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_NGAY_LAY = date(2026, 12, 2)
+_PG_CACHE_DEFAULT_TTL = 600
+_PG_CACHE_MAX_ITEMS = 2000
 
 _SQL_VAN_BAN = (
     "SELECT van_ban_id, so_hieu, ngay_ky, hieu_luc_tu, hieu_luc_den, "
@@ -98,7 +104,7 @@ _SQL_THANH_PHAN_BY_DONG = (
 )
 _SQL_TIEU_CHI_BY_DONG = (
     "SELECT tieu_chi_id, dong_id, loai, mo_ta, doan_nguyen_van, "
-    "tham_so, may_kiem_duoc, trang_thai "
+    "tham_so, may_kiem_duoc, nguon_bang_chung, trang_thai "
     "FROM tri_thuc.bhyt_tieu_chi "
     "WHERE dong_id = ANY(%s) "
     "ORDER BY dong_id ASC, tieu_chi_id ASC"
@@ -208,6 +214,19 @@ def load_quy_dinh_chung_yaml(path: Path | None) -> tuple[list[QuyDinhChung], Van
     return rules, extra_doc
 
 
+def load_co_so_bhyt(path: Path) -> CoSoBHYT:
+    """Đọc cấu hình cơ sở BHYT từ tệp YAML; thiếu tệp ném BhytChuaNapError."""
+    if not path.is_file():
+        raise BhytChuaNapError("Chưa có tệp cấu hình cơ sở BHYT.")
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        raise ConfigError(f"Không đọc được cấu hình cơ sở BHYT {path.name}") from exc
+    if not isinstance(raw, Mapping):
+        raise ConfigError(f"{path.name}: gốc YAML cơ sở BHYT phải là ánh xạ")
+    return CoSoBHYT.model_validate(raw)
+
+
 def _split_don_chat_phoi_hop(
     rows: Sequence[DongDanhMuc],
 ) -> tuple[list[DongDanhMuc], list[DongDanhMuc]]:
@@ -242,9 +261,9 @@ def _default_ingredient_lookup(hoat_chat_id: str) -> IngredientInfo | None:
 
 @dataclass(frozen=True)
 class _FileCatalogSnapshot:
-    """Ảnh chụp trong bộ nhớ của tệp danh mục JSONL gắn theo mtime và kích thước."""
+    """Ảnh chụp bộ nhớ của tệp danh mục JSONL và tiêu chí YAML theo mtime và kích thước."""
 
-    signature: tuple[int, int]
+    signature: tuple[int, int, tuple[tuple[str, int, int], ...]]
     van_ban_dang_dung: VanBanBHYT
     van_ban_khac: tuple[VanBanBHYT, ...]
     by_hc: Mapping[str, tuple[BanGhiDanhMucBHYT, ...]]
@@ -253,17 +272,19 @@ class _FileCatalogSnapshot:
 
 
 class FileBhytStore:
-    """Đọc danh mục BHYT từ `danh_muc.jsonl` và `quy_dinh_chung.yaml` (chỉ đọc)."""
+    """Đọc danh mục BHYT từ `danh_muc.jsonl`, `quy_dinh_chung.yaml` và thư mục `tieu_chi/`."""
 
     def __init__(
         self,
         danh_muc_path: Path,
         quy_dinh_chung_path: Path | None = None,
         *,
+        tieu_chi_dir: Path | None = None,
         ingredient_lookup: Callable[[str], IngredientInfo | None] | None = None,
     ) -> None:
         self._danh_muc_path = Path(danh_muc_path)
         self._quy_dinh_path = Path(quy_dinh_chung_path) if quy_dinh_chung_path else None
+        self._tieu_chi_dir = Path(tieu_chi_dir) if tieu_chi_dir else None
         self._ingredient_lookup = ingredient_lookup or _default_ingredient_lookup
         self._lock = Lock()
         self._catalog: _FileCatalogSnapshot | None = None
@@ -277,6 +298,17 @@ class FileBhytStore:
             self._rules_sig = None
             self._rules = ([], None)
 
+    def _criteria_signature(self) -> tuple[tuple[str, int, int], ...]:
+        if self._tieu_chi_dir is None or not self._tieu_chi_dir.is_dir():
+            return ()
+        items: list[tuple[str, int, int]] = []
+        for path in sorted(self._tieu_chi_dir.glob("phan_*.yaml")):
+            if not path.is_file():
+                continue
+            stat = path.stat()
+            items.append((path.name, stat.st_mtime_ns, stat.st_size))
+        return tuple(items)
+
     def _load_catalog(self) -> _FileCatalogSnapshot:
         try:
             stat = self._danh_muc_path.stat()
@@ -285,7 +317,7 @@ class FileBhytStore:
                 self._catalog = None
             raise BhytChuaNapError("Chưa nạp danh mục BHYT.") from exc
 
-        signature = (stat.st_mtime_ns, stat.st_size)
+        signature = (stat.st_mtime_ns, stat.st_size, self._criteria_signature())
         with self._lock:
             if self._catalog is not None and self._catalog.signature == signature:
                 return self._catalog
@@ -301,6 +333,11 @@ class FileBhytStore:
 
         if not records:
             raise BhytChuaNapError("Danh mục BHYT chưa có dòng dữ liệu.")
+
+        if self._tieu_chi_dir is not None and self._tieu_chi_dir.is_dir():
+            entries = load_tieu_chi_dir(self._tieu_chi_dir)
+            if entries:
+                records = merge_tieu_chi(records, entries)
 
         doc_ids = list(dict.fromkeys(rec.van_ban_id for rec in records))
         active_id = doc_ids[0]
@@ -483,9 +520,80 @@ class PgBhytStore:
         db_url_getter: Callable[[], str] | None = None,
         *,
         connection_factory: Callable[[str], AbstractContextManager[Any]] | None = None,
+        cache_ttl_seconds: float = _PG_CACHE_DEFAULT_TTL,
+        max_cache_items: int = _PG_CACHE_MAX_ITEMS,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._db_url_getter = db_url_getter or self._default_db_url
         self._connection_factory = connection_factory or read_pool.connection
+        self._cache_ttl = max(0.0, float(cache_ttl_seconds))
+        self._max_cache_items = max(1, int(max_cache_items))
+        self._clock = clock
+        self._lock = Lock()
+        self._cache_generation = 0
+        self._tra_cuu_cache: OrderedDict[str, tuple[float, TraCuuBHYT]] = OrderedDict()
+        self._van_ban_cache: tuple[float, DanhSachVanBanBHYT] | None = None
+
+    def clear_cache(self) -> None:
+        """Xoá bộ nhớ đệm trong tiến trình của kho PostgreSQL."""
+        with self._lock:
+            self._cache_generation += 1
+            self._tra_cuu_cache.clear()
+            self._van_ban_cache = None
+
+    def _get_cached_tra_cuu(self, hoat_chat_id: str) -> tuple[TraCuuBHYT | None, int]:
+        with self._lock:
+            gen = self._cache_generation
+            if self._cache_ttl <= 0:
+                return None, gen
+            entry = self._tra_cuu_cache.get(hoat_chat_id)
+            if entry is None:
+                return None, gen
+            expires_at, cached = entry
+            if self._clock() < expires_at:
+                self._tra_cuu_cache.move_to_end(hoat_chat_id)
+                return cached, gen
+            self._tra_cuu_cache.pop(hoat_chat_id, None)
+            return None, gen
+
+    def _set_cached_tra_cuu(self, hoat_chat_id: str, result: TraCuuBHYT, gen: int) -> None:
+        if self._cache_ttl <= 0:
+            return
+        now = self._clock()
+        with self._lock:
+            if self._cache_generation != gen:
+                return
+            if hoat_chat_id in self._tra_cuu_cache:
+                self._tra_cuu_cache[hoat_chat_id] = (now + self._cache_ttl, result)
+                self._tra_cuu_cache.move_to_end(hoat_chat_id)
+                return
+            if len(self._tra_cuu_cache) >= self._max_cache_items:
+                expired = [key for key, (exp, _) in self._tra_cuu_cache.items() if now >= exp]
+                for key in expired:
+                    self._tra_cuu_cache.pop(key, None)
+                while len(self._tra_cuu_cache) >= self._max_cache_items:
+                    self._tra_cuu_cache.popitem(last=False)
+            self._tra_cuu_cache[hoat_chat_id] = (now + self._cache_ttl, result)
+
+    def _get_cached_van_ban(self) -> tuple[DanhSachVanBanBHYT | None, int]:
+        with self._lock:
+            gen = self._cache_generation
+            if self._cache_ttl <= 0 or self._van_ban_cache is None:
+                return None, gen
+            expires_at, cached = self._van_ban_cache
+            if self._clock() < expires_at:
+                return cached, gen
+            self._van_ban_cache = None
+            return None, gen
+
+    def _set_cached_van_ban(self, result: DanhSachVanBanBHYT, gen: int) -> None:
+        if self._cache_ttl <= 0:
+            return
+        now = self._clock()
+        with self._lock:
+            if self._cache_generation != gen:
+                return
+            self._van_ban_cache = (now + self._cache_ttl, result)
 
     @staticmethod
     def _default_db_url() -> str:
@@ -525,11 +633,12 @@ class PgBhytStore:
             grouped.setdefault(dong_id, []).append(
                 TieuChi(
                     tieu_chi_id=str(row["tieu_chi_id"]),
-                    loai=str(row["loai"]),
+                    loai=row["loai"],
                     mo_ta=str(row["mo_ta"]),
                     doan_nguyen_van=str(row["doan_nguyen_van"]),
                     tham_so=_decode_json_obj(row.get("tham_so")) or {},
                     may_kiem_duoc=bool(row.get("may_kiem_duoc", False)),
+                    nguon_bang_chung=row.get("nguon_bang_chung"),
                     trang_thai=row["trang_thai"],
                 )
             )
@@ -555,6 +664,9 @@ class PgBhytStore:
 
     def tra_cuu(self, hoat_chat_id: str) -> TraCuuBHYT:
         """Tra cứu các dòng danh mục BHYT của một hoạt chất trên PostgreSQL."""
+        cached, gen = self._get_cached_tra_cuu(hoat_chat_id)
+        if cached is not None:
+            return cached
         try:
             with self._open_connection() as conn:
                 active_doc, _ = self._fetch_active_docs(conn)
@@ -635,7 +747,7 @@ class PgBhytStore:
             raise DatabaseReadError("Không đọc được dữ liệu BHYT từ cơ sở dữ liệu.") from None
 
         don_chat, phoi_hop = _split_don_chat_phoi_hop(matched)
-        return TraCuuBHYT(
+        result = TraCuuBHYT(
             hoat_chat_id=ingredient.hoat_chat_id,
             ten_hien_thi=ingredient.ten_hien_thi,
             van_ban=active_doc,
@@ -647,9 +759,14 @@ class PgBhytStore:
             ghi_chu_ty_le=GHI_CHU_TY_LE,
             mien_tru=MIEN_TRU_BHYT,
         )
+        self._set_cached_tra_cuu(hoat_chat_id, result, gen)
+        return result
 
     def van_ban(self) -> DanhSachVanBanBHYT:
         """Lấy văn bản danh mục BHYT đang áp dụng và các văn bản khác trên PostgreSQL."""
+        cached, gen = self._get_cached_van_ban()
+        if cached is not None:
+            return cached
         try:
             with self._open_connection() as conn:
                 active_doc, others = self._fetch_active_docs(conn)
@@ -657,7 +774,9 @@ class PgBhytStore:
             raise BhytChuaNapError("Bảng danh mục BHYT chưa được khởi tạo.") from None
         except psycopg.Error:
             raise DatabaseReadError("Không đọc được dữ liệu BHYT từ cơ sở dữ liệu.") from None
-        return DanhSachVanBanBHYT(dang_dung=active_doc, khac=others)
+        result = DanhSachVanBanBHYT(dang_dung=active_doc, khac=others)
+        self._set_cached_van_ban(result, gen)
+        return result
 
 
 def _resolve_path(raw_path: str) -> Path:
@@ -708,29 +827,60 @@ def build_bhyt_store(settings: Settings | None = None) -> BhytStore:
                 raise DatabaseReadError("Chưa cấu hình kết nối cơ sở dữ liệu.")
             return url
 
-        return PgBhytStore(db_url_getter=_get_url)
+        return PgBhytStore(
+            db_url_getter=_get_url,
+            cache_ttl_seconds=active_settings.bhyt.bo_dem_giay,
+        )
     return FileBhytStore(
         _resolve_path(active_settings.bhyt.danh_muc_tep),
         _resolve_path(active_settings.bhyt.quy_dinh_chung_tep),
+        tieu_chi_dir=_resolve_path(active_settings.bhyt.thu_muc_tieu_chi),
     )
 
 
 _STORE_LOCK = Lock()
-_STORE_KEY: tuple[str, str, str, str] | None = None
+_STORE_KEY: tuple[str, str, str, str, str, int] | None = None
 _STORE_INSTANCE: BhytStore | None = None
+_CO_SO_KEY: tuple[str, int, int] | None = None
+_CO_SO_INSTANCE: CoSoBHYT | None = None
 
 
 def clear_bhyt_cache() -> None:
-    """Xoá bộ nhớ đệm kho BHYT dùng chung (dùng trong kiểm thử hoặc khi đổi cấu hình)."""
-    global _STORE_KEY, _STORE_INSTANCE
+    """Xoá bộ nhớ đệm kho BHYT và cấu hình cơ sở dùng chung."""
+    global _STORE_KEY, _STORE_INSTANCE, _CO_SO_KEY, _CO_SO_INSTANCE
     with _STORE_LOCK:
-        if isinstance(_STORE_INSTANCE, FileBhytStore):
+        if isinstance(_STORE_INSTANCE, (FileBhytStore, PgBhytStore)):
             _STORE_INSTANCE.clear_cache()
         _STORE_KEY = None
         _STORE_INSTANCE = None
+        _CO_SO_KEY = None
+        _CO_SO_INSTANCE = None
 
 
 register_cache_clear(clear_bhyt_cache)
+
+
+def get_co_so_bhyt(settings: Settings | None = None) -> CoSoBHYT:
+    """Đọc và đệm cấu hình cơ sở BHYT theo `bhyt.co_so`; thiếu tệp ném BhytChuaNapError."""
+    global _CO_SO_KEY, _CO_SO_INSTANCE
+    active_settings = load_settings() if settings is None else settings
+    path = _resolve_path(active_settings.bhyt.co_so)
+    try:
+        stat = path.stat()
+    except OSError as exc:
+        with _STORE_LOCK:
+            _CO_SO_KEY = None
+            _CO_SO_INSTANCE = None
+        raise BhytChuaNapError("Chưa có tệp cấu hình cơ sở BHYT.") from exc
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    with _STORE_LOCK:
+        if _CO_SO_INSTANCE is not None and _CO_SO_KEY == key:
+            return _CO_SO_INSTANCE
+    loaded = load_co_so_bhyt(path)
+    with _STORE_LOCK:
+        _CO_SO_KEY = key
+        _CO_SO_INSTANCE = loaded
+    return loaded
 
 
 def get_bhyt_store(settings: Settings | None = None) -> BhytStore:
@@ -742,7 +892,9 @@ def get_bhyt_store(settings: Settings | None = None) -> BhytStore:
         mode,
         str(_resolve_path(active_settings.bhyt.danh_muc_tep)),
         str(_resolve_path(active_settings.bhyt.quy_dinh_chung_tep)),
+        str(_resolve_path(active_settings.bhyt.thu_muc_tieu_chi)),
         active_settings.database.url_env,
+        active_settings.bhyt.bo_dem_giay,
     )
     with _STORE_LOCK:
         if _STORE_INSTANCE is not None and _STORE_KEY == key:

@@ -1,0 +1,82 @@
+{
+  "ca_id": "BHYT-11",
+  "mo_ta_ngan": "Ca giả lập BHYT-11: Aprepitant ngoài danh mục TT 20/2022",
+  "nguoi_benh": {
+    "nguoi_benh_id": "NB-BHYT-11",
+    "tuoi": 54,
+    "gioi_tinh": "nu"
+  },
+  "tinh_trang_di_ung": {
+    "trang_thai": "khong_di_ung_da_hoi",
+    "nguon": "EMR",
+    "thoi_diem": "2026-11-10T07:30:00+07:00"
+  },
+  "di_ung": [],
+  "dot_dieu_tri": {
+    "dot_dieu_tri_id": "DT-BHYT-11",
+    "khoa_dieu_tri": "Ung bướu",
+    "loai_dieu_tri": "noi_tru",
+    "thoi_diem_bat_dau": "2026-11-10T07:30:00+07:00"
+  },
+  "chan_doan": [
+    {
+      "chan_doan_id": "CD-BHYT11-01",
+      "ma_icd10": "C50.9",
+      "noi_dung": "Ung thư vú đang hóa trị",
+      "loai": "chinh"
+    }
+  ],
+  "co_dia": [],
+  "sinh_hieu": [],
+  "xet_nghiem": [],
+  "vi_sinh": [],
+  "dien_bien": [],
+  "phieu_hoi_chan": [],
+  "thuoc_dang_dung": [],
+  "y_lenh_cho_duyet": {
+    "y_lenh_id": "YL-BHYT-11",
+    "khoa_ke_don": "Ung bướu",
+    "luong_duyet": "truc_tiep",
+    "muc_uu_tien": null,
+    "thoi_diem_ke": "2026-11-10T08:30:00+07:00",
+    "chi_tiet": [
+      {
+        "chi_tiet_y_lenh_id": "CT-BHYT11-01",
+        "thuoc_id": "T-APREPITANT-125",
+        "ten_tu_do": null,
+        "loai_san_pham": "thuoc",
+        "lieu_moi_lan": 125.0,
+        "don_vi_lieu": "mg",
+        "duong_dung": "uống",
+        "bat_dau": "2026-11-10T09:00:00+07:00",
+        "trang_thai_dong": "active",
+        "doi_tuong_thanh_toan": "bhyt",
+        "lich_dung": []
+      }
+    ]
+  },
+  "danh_muc_thuoc": [
+    {
+      "thuoc_id": "T-APREPITANT-125",
+      "ten_thuoc": "Aprepitant 125 mg",
+      "ham_luong": "125 mg",
+      "duong_dung": "uống",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-APREPITANT",
+          "ham_luong_thanh_phan": 125.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    }
+  ],
+  "danh_muc_hoat_chat": [
+    {
+      "hoat_chat_id": "HC-APREPITANT",
+      "ten_hoat_chat": "Aprepitant",
+      "ten_quoc_te": "aprepitant"
+    }
+  ]
+}

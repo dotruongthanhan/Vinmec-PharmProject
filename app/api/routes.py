@@ -12,7 +12,15 @@ from app.api.service import CaseService
 from app.auth.dependencies import require_role, revoke_current_session
 from app.auth.principal import Principal
 from app.auth.roles import ADMIN, CLINICAL_PHARMACIST
-from app.bhyt.store import BhytChuaNapError, BhytStore, HoatChatKhongTonTaiError, get_bhyt_store
+from app.bhyt.models import CoSoBHYT
+from app.bhyt.store import (
+    BhytChuaNapError,
+    BhytStore,
+    HoatChatKhongTonTaiError,
+    get_bhyt_store,
+    get_co_so_bhyt,
+    load_co_so_bhyt,
+)
 
 router = APIRouter(prefix="/api")
 _allowed = require_role(CLINICAL_PHARMACIST, ADMIN)
@@ -32,6 +40,17 @@ def _bhyt_store(request: Request) -> BhytStore:
     if store is not None:
         return store
     return get_bhyt_store()
+
+
+def _bhyt_co_so(request: Request) -> CoSoBHYT:
+    """Lấy cấu hình cơ sở BHYT trên app.state khi kiểm thử; không thì đọc theo settings."""
+    co_so = getattr(request.app.state, "bhyt_co_so", None)
+    if co_so is not None:
+        return co_so
+    co_so_path = getattr(request.app.state, "bhyt_co_so_path", None)
+    if co_so_path is not None:
+        return load_co_so_bhyt(co_so_path)
+    return get_co_so_bhyt()
 
 
 @router.get("/health")
@@ -74,6 +93,29 @@ def get_case(ca_id: str, request: Request, response: Response, principal: Caller
     """Trả chi tiết ca bệnh đã nạp."""
     response.headers["Cache-Control"] = "private, no-store"
     return _service(request).get_case(ca_id)
+
+
+@router.get("/cases/{ca_id}/bhyt", response_model=s.KetQuaBHYTCa)
+def get_case_bhyt(
+    ca_id: Annotated[str, Path(min_length=1, max_length=80, pattern="^[A-Za-z0-9_-]+$")],
+    request: Request,
+    response: Response,
+    principal: Caller,
+) -> s.KetQuaBHYTCa | JSONResponse:
+    """Chấm điều kiện chi trả BHYT ngay cho một ca bệnh; không lưu và không gọi LLM."""
+    del principal
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        co_so = _bhyt_co_so(request)
+        store = _bhyt_store(request)
+        return _service(request).get_case_bhyt(ca_id, store=store, co_so=co_so)
+    except BhytChuaNapError:
+        request.state.ma_loi = "bhyt_chua_nap"
+        return JSONResponse(
+            status_code=503,
+            content={"ma_loi": "bhyt_chua_nap"},
+            headers={"Cache-Control": "private, no-store"},
+        )
 
 
 @router.get("/cases/{ca_id}/lich-su-tham-dinh", response_model=s.LichSuThamDinh)

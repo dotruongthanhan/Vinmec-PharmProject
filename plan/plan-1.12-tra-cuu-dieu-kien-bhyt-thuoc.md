@@ -407,6 +407,8 @@ bieu_thuc := {"tat_ca": [bieu_thuc, ...]}      -- và
 
 Albumin viết thành: `{"mot_trong": [TC1 albumin ≤ 2,5 g/dl, TC2 sốc, TC3 hội chứng suy hô hấp tiến triển]}`, tỷ lệ 70.
 
+**Bổ sung 02/12 (B3): nút `chi_ap_dung_tai`.** `{"chi_ap_dung_tai": {"hang": ["PK_TRAM"]}, "dieu_kien": X}` cho câu kiểu "Đối với phòng khám đa khoa và trạm y tế xã: …". Cơ sở thuộc phạm vi thì kết quả là kết quả của X; ngoài phạm vi thì nút ra `dat` (điều kiện không ràng buộc ở cơ sở này). Bệnh viện X giả lập hạng I nên các nút này đều ra `dat`, nhưng vẫn dịch đủ để dùng lại khi đổi cơ sở.
+
 **Tỷ lệ và nơi dùng có thể gắn vào nhánh.** Trastuzumab, tocilizumab, zoledronic acid có nhiều nhánh chỉ định; mỗi nhánh có tỷ lệ hoặc nơi dùng riêng. Vì vậy một nút có thể mang thêm `ty_le` và `noi_dung`:
 
 ```
@@ -801,9 +803,9 @@ Theo quy ước chọn agent của chủ kho (27/11):
 
 | # | Hỏi ai | Câu hỏi | Đề xuất nếu không có câu trả lời |
 | :-: | :--- | :--- | :--- |
-| Q1 | Chủ kho | Bệnh viện X giả lập ở hạng nào? | Hạng I (dùng được hầu hết thuốc) |
-| Q2 | Chủ kho | Người dùng chỉ là DSLS, hay cả người làm nghiệp vụ dược (cần xuất danh sách tỷ lệ cho biểu BHYT)? | Chỉ DSLS; xuất danh sách để sau |
-| Q3 | Chủ kho, dược sĩ | Tập hoạt chất đợt đầu: 44 hoạt chất của danh mục viện + 15–20 thuốc có điều kiện điển hình? | Đồng ý như mục 8.3 |
+| Q1 | Chủ kho | ~~Bệnh viện X giả lập ở hạng nào?~~ | **Đã chốt 02/12: hạng I.** Phải ghi rõ "Bệnh viện X giả lập hạng I" ở `config/bhyt/co_so.yaml`, trong kết quả API và trên giao diện chỗ có nhắc hạng |
+| Q2 | Chủ kho | ~~Ai dùng, hiện ở đâu?~~ | **Đã chốt 02/12:** ai đăng nhập cũng tra được. (1) Trong y lệnh: tình trạng BHYT của từng dòng thuốc **hiện trực tiếp**, như cách chẩn đoán đang hiện cho người bệnh, không bắt bấm sang thẻ khác mới thấy. Việc này thay mục 11.2 ("không thêm cột"); cách đặt cụ thể (nhãn ngắn trong dòng hay cột riêng) quyết ở brief B5, chụp ảnh ở bề rộng 632 px. (2) Thêm mục **"Tra cứu BHYT"** ở thanh bên, ngay dưới "Tính toán", để dược sĩ tự tra lại theo thuốc. Xuất danh sách cho biểu BHYT: chưa làm |
+| Q3 | Chủ kho, dược sĩ | ~~Tập hoạt chất đợt đầu?~~ | **Đã chốt 02/12: dịch cả 228 dòng có điều kiện hoặc dấu (\*), chia 6 phần.** Ưu tiên phần 01 (29 dòng của các thuốc trong y lệnh 77 hồ sơ hiện có: 58 hoạt chất, 57 có trong danh mục; aprepitant không có trong TT 20) rồi phần 02 (20 dòng cho 16 ca BHYT mới và dòng mẫu). Mục tiêu: bấm vào bất kỳ thuốc nào trong hồ sơ demo đều có kết quả. Dược sĩ không liên lạc được: thay bằng kiểm tự động + Claude đọc tay + chủ kho xem mẫu; mọi luật mang nhãn "chưa được dược sĩ duyệt". Brief: `plan/briefs/BHYT-B3-tach-tieu-chi.md` |
 | Q4 | Dược sĩ | Ai duyệt tiêu chí, nhịp duyệt thế nào? | Một DSLS, mỗi tuần một lượt |
 | Q5 | Chủ kho | Đối chiếu BHYT chạy tự động khi mở ca hay chỉ khi bấm? | Tự chạy phần luật (rẻ, không gọi LLM); phần AI chỉ chạy khi bấm |
 | Q6 | Dược sĩ | Cửa sổ thời gian cho xét nghiệm điều kiện (ví dụ albumin) là bao nhiêu ngày? | 7 ngày, ghi ở `tham_so`, dược sĩ sửa từng tiêu chí |

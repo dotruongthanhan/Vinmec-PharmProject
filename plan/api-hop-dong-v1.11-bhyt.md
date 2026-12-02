@@ -3,7 +3,7 @@
 - **Ngày:** 02/12/2026.
 - **Plan:** `plan/plan-1.12-tra-cuu-dieu-kien-bhyt-thuoc.md` (mục 7, 9, 10, 14).
 - **Bổ sung cho:** `api-hop-dong-v1.8-tra-cuu.md` (trang tra cứu thuốc) và `api-hop-dong-v1.9-gioi-han-bao-mat.md` (giới hạn chung).
-- **Phạm vi chốt:** mục 1–3 (mốc 1) chốt ngay. Mục 4 (mốc 2) là bản phác, chốt lại ở B3.
+- **Phạm vi chốt:** mục 1–3 (mốc 1) chốt 02/12. Mục 4 (mốc 2) chốt 02/12 cho đợt B4.
 
 ## 0. Quy ước chung
 
@@ -109,27 +109,67 @@ Quy tắc:
   - giữ trần `_MAX_DONG`, `_MAX_KY_TU_NOI_DUNG` hiện có.
 - **Căn cứ trích dẫn:** dạng `bang:bhyt_danh_muc_dong:<dong_id>`. Bộ kiểm chứng phải nhận loại căn cứ này; các số trong ghi chú (2,5; 70) là số có nguồn.
 
-## 4. Mốc 2 (bản phác, chốt lại ở B3)
+## 4. Mốc 2 – đối chiếu theo ca (chốt 02/12, đợt B4)
 
-| Phương thức | Đường dẫn | Ghi chú |
-| :--- | :--- | :--- |
-| POST | `/api/cases/{ca_id}/bhyt` | Thân `{ "chi_tiet_y_lenh_ids": [..] }` tuỳ chọn (≤ 30, phải thuộc y lệnh chờ duyệt). Không gửi thì chạy cả y lệnh; quá 30 dòng trả 422. Đồng bộ, không gọi LLM. Có giới hạn tần suất |
-| GET | `/api/cases/{ca_id}/bhyt` | Kết quả gần nhất, kèm `con_moi` (so `dau_van_tay_dau_vao`). Chưa chạy lần nào: 200, `ket_qua: null` |
-| POST | `/api/cases/{ca_id}/bhyt/phan-hoi` | `{ chi_tiet_y_lenh_id, dong_id?, tieu_chi_id?, phan_hoi: "dung"|"sai", nhom_ly_do?, ly_do? (≤ 500) }` |
+**Chốt cho MVP:** chỉ có **một** điểm cuối, tính ngay khi gọi, **không lưu** kết quả, không gọi LLM. Bộ chấm chạy toàn luật, chi phí nhỏ (≤ 60 dòng thuốc mỗi ca). Bảng `ket_qua_bhyt*`, `con_moi` và phản hồi BHYT (`POST …/bhyt/phan-hoi`) **hoãn** sang B5.
 
-`KetQuaDongBHYT`, phác:
+### 4.1. `GET /api/cases/{ca_id}/bhyt` → `KetQuaBHYTCa`
+
+- Quyền và phạm vi như `GET /api/cases/{ca_id}`: cùng kiểu xác thực, cùng cách báo 404 khi `ca_id` không có hoặc không nạp được. `ca_id` sai mẫu (dài > 80 hoặc ký tự ngoài `[A-Za-z0-9_-]`) trả 422.
+- `Cache-Control: private, no-store`.
+- Chấm mọi dòng của `y_lenh_cho_duyet.chi_tiet` (`nhom = "cho_duyet"`) và `thuoc_dang_dung` (`nhom = "dang_dung"`). Trần 60 dòng; vượt thì chấm 60 dòng đầu và `bi_cat = true`.
+- Danh mục BHYT hoặc `config/bhyt/co_so.yaml` chưa có: 503 `{"ma_loi": "bhyt_chua_nap"}` như mục 1.
 
 ```jsonc
-{ "chi_tiet_y_lenh_id": "…", "ten_hien_thi": "…", "dong_id": "…" | null,
-  "ket_luan": "dat" | "can_xem" | "khong_du_du_lieu" | "ngoai_danh_muc" | "khong_ap_dung",
-  "nhan_hien_thi": "Đủ điều kiện ghi trong danh mục",   // không bao giờ là "Đạt" trơn
-  "ty_le_thanh_toan": 70 | null, "ty_le_neu_dat": 70 | null,
-  "cay_ket_qua": { ... },        // trạng thái từng nút; bằng chứng là ban_ghi_id + vị trí, không chép văn bản ca
-  "nhan_xet": "…", "luu_y": ["Chỉ định cần phù hợp tờ HDSD hoặc hướng dẫn của Bộ Y tế."],
-  "du_lieu_chua_duyet": true }
+{
+  "ca_id": "BHYT-01",
+  "co_so": { "ten_hien_thi": "Bệnh viện X giả lập hạng I", "hang": "I", "ma_hang_danh_muc": "DB_I",
+             "loai_benh_vien": "da_khoa", "ghi_chu": "Cơ sở giả lập cho MVP, không phải cơ sở thật" },
+  "van_ban": { /* VanBanBHYT như mục 1 */ },
+  "dong": [ /* KetQuaDongBHYT */ ],
+  "bi_cat": false,
+  "mien_tru": "Thông tin tham khảo theo văn bản, không thay giám định của BHXH. Tỷ lệ chưa tính mức hưởng của thẻ."
+}
 ```
 
-Phân quyền theo ca: giống `/cases/{ca_id}` hiện có. C1/T86 đang hoãn, nên chưa có kiểm truy cập chéo giữa người dùng.
+`KetQuaDongBHYT`:
+
+```jsonc
+{
+  "chi_tiet_y_lenh_id": "CT-BHYT01-01",
+  "ten_hien_thi": "Albumin 20% 50 mL",
+  "nhom": "cho_duyet" | "dang_dung",
+  "hoat_chat_ids": ["albumin_human_usp"],          // mã trục, KHÔNG phải mã HC- của ca
+  "nhom_duong_dung": "tiem" | null,
+  "ket_luan": "dat" | "can_xem" | "khong_du_du_lieu" | "ngoai_danh_muc" | "khong_ap_dung",
+  "nhan_hien_thi": "Đủ điều kiện ghi trong danh mục",   // bảng 9.2; không bao giờ là "Đạt" trơn
+  "tom_tat": "Albumin 2,3 g/dl (≤ 2,5 g/dl) trong 7 ngày trước khi dùng.",
+  "dong_danh_muc": { /* DongDanhMuc như mục 1 */ } | null,
+  "dong_ung_vien": ["TT-20-2022:PL1:288:1", "TT-20-2022:PL1:288:2"],   // khi còn nhiều dòng khớp
+  "ty_le_thanh_toan": 70 | null,      // chỉ khi ket_luan = dat
+  "ty_le_neu_dat": 70 | null,         // khi chưa đạt mà tỷ lệ xác định được
+  "cac_ty_le_co_the": [60, 50],       // nhiều nhánh khác tỷ lệ, chưa chọn được
+  "cay_ket_qua": NutKetQua | null,
+  "luu_y": ["Chỉ định cần phù hợp tờ HDSD hoặc hướng dẫn của Bộ Y tế."],
+  "du_lieu_chua_duyet": true
+}
+```
+
+`NutKetQua` (đệ quy, sâu tối đa 12):
+
+```jsonc
+{ "phep": "tat_ca" | "mot_trong" | "mien_khi" | "chi_ap_dung_tai" | "tieu_chi",
+  "trang_thai": "dat" | "khong_dat" | "khong_du_du_lieu" | "can_duoc_si_xem",
+  "ty_le": 60 | null, "noi_dung": { … } | null, "ngoai_pham_vi": false,
+  "con": [NutKetQua],                      // rỗng với lá
+  "tieu_chi": { "tieu_chi_id", "loai", "mo_ta", "doan_nguyen_van", "trang_thai_duyet" } | null,
+  "giai_thich": "Albumin 2,3 g/dl lúc 06/11 08:00 (≤ 2,5 g/dl)",
+  "bang_chung": [ { "loai": "xet_nghiem" | "chan_doan" | "sinh_hieu" | "phieu_hoi_chan" | "y_lenh" | "nguoi_benh",
+                    "ban_ghi_id": "XN-…" | null, "mo_ta": "Albumin 2,3 g/dl, 06/11 08:00", "sau_khi_dung": false } ] }
+```
+
+- `bang_chung.mo_ta` chỉ chứa số, mã ICD, tên xét nghiệm, thời điểm: **không chép văn bản tự do của ca** (diễn biến, ghi chú).
+- Giới hạn: `con` ≤ 30 mỗi nút, `bang_chung` ≤ 5 mỗi lá, chuỗi ≤ 500 ký tự.
 
 ## 5. Lỗi
 

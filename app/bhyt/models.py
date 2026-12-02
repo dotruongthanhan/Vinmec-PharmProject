@@ -1,4 +1,4 @@
-"""Mô hình dữ liệu Pydantic cho tra cứu điều kiện chi trả BHYT (hợp đồng API v1.11)."""
+"""Mô hình dữ liệu Pydantic cho tra cứu và chấm điều kiện chi trả BHYT (hợp đồng API v1.11)."""
 
 from __future__ import annotations
 
@@ -18,12 +18,28 @@ MAX_GHI_CHU_KY_TU = 4000
 MAX_DONG_MOI_NHOM = 50
 MAX_THANH_PHAN_THIEU = 20
 MAX_THANH_PHAN_THIEU_KY_TU = 200
+MAX_DONG_CA_BHYT = 60
+MAX_CON_MOI_NUT = 30
+MAX_BANG_CHUNG_MOI_LA = 5
+MAX_CHUOI_KET_QUA_BHYT = 500
+MAX_DO_SAU_CAY_BHYT = 12
+MAX_LUU_Y_DONG = 20
+MAX_DONG_UNG_VIEN = 50
+
 GHI_CHU_TY_LE = "Tỷ lệ thanh toán của thuốc, chưa tính mức hưởng của thẻ."
 MIEN_TRU_BHYT = "Thông tin tham khảo theo văn bản, không thay giám định của BHXH."
+MIEN_TRU_BHYT_CA = (
+    "Thông tin tham khảo theo văn bản, không thay giám định của BHXH. "
+    "Tỷ lệ chưa tính mức hưởng của thẻ."
+)
 TenThanhPhanThieu = Annotated[str, StringConstraints(max_length=MAX_THANH_PHAN_THIEU_KY_TU)]
+ChuoiNganBHYT = Annotated[str, StringConstraints(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)]
+MaNganBHYT = Annotated[str, StringConstraints(min_length=1, max_length=80)]
+DongIdBHYT = Annotated[str, StringConstraints(min_length=1, max_length=120)]
 
 PhuLucBHYT = Literal["I", "II"]
 HangCoSoBHYT = Literal["DB_I", "II", "III_IV", "PK_TRAM"]
+HangHienThiCoSo = Literal["DB", "I", "II", "III", "IV", "PK_TRAM"]
 NhomDuongDungBHYT = Literal[
     "uong",
     "tiem",
@@ -41,6 +57,32 @@ DoTinCayTrich = Literal[
 ]
 TrangThaiDuyetBHYT = Literal["cho_duoc_si_duyet", "da_duyet", "tu_choi"]
 ApDungQuyDinh = Literal["luu_y", "kiem_duoc"]
+LoaiTieuChi = Literal[
+    "chan_doan",
+    "muc_do_benh",
+    "tinh_trang_lam_sang",
+    "xet_nghiem_nguong",
+    "dau_an_sinh_hoc",
+    "chi_so_nguoi_benh",
+    "bac_dieu_tri",
+    "doi_tuong_nguoi_benh",
+    "chi_dinh_theo_tai_lieu",
+    "hoi_chan",
+    "cap_cuu",
+    "khong_may_kiem_duoc",
+]
+NhomDongBHYT = Literal["cho_duyet", "dang_dung"]
+KetLuanBHYT = Literal["dat", "can_xem", "khong_du_du_lieu", "ngoai_danh_muc", "khong_ap_dung"]
+PhepCayBHYT = Literal["tat_ca", "mot_trong", "mien_khi", "chi_ap_dung_tai", "tieu_chi"]
+TrangThaiNutBHYT = Literal["dat", "khong_dat", "khong_du_du_lieu", "can_duoc_si_xem"]
+LoaiBangChungBHYT = Literal[
+    "xet_nghiem",
+    "chan_doan",
+    "sinh_hieu",
+    "phieu_hoi_chan",
+    "y_lenh",
+    "nguoi_benh",
+]
 
 
 def truncate_note(text: str | None, limit: int = MAX_GHI_CHU_KY_TU) -> str | None:
@@ -56,6 +98,28 @@ class BhytModel(BaseModel):
     """Mô hình phản hồi BHYT; từ chối trường ngoài hợp đồng."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+class ThuocVuotHang(BhytModel):
+    """Một thuốc cơ sở đã đăng ký vượt hạng với BHXH theo hoạt chất và nhóm đường dùng."""
+
+    hoat_chat_id: str = Field(min_length=1, max_length=80)
+    nhom_duong_dung: NhomDuongDungBHYT
+
+
+class CoSoBHYT(BhytModel):
+    """Cấu hình cơ sở khám chữa bệnh (bản giả lập cho MVP) phục vụ chấm điều kiện BHYT."""
+
+    ma_co_so: str = Field(min_length=1, max_length=80)
+    ten_hien_thi: str = Field(min_length=1, max_length=250)
+    la_gia_lap: bool = True
+    hang: HangHienThiCoSo
+    ma_hang_danh_muc: HangCoSoBHYT
+    loai_benh_vien: str = Field(min_length=1, max_length=80)
+    danh_sach_khoa: list[MaNganBHYT] = Field(default_factory=list, max_length=100)
+    thuoc_vuot_hang_da_dang_ky: list[ThuocVuotHang] = Field(default_factory=list, max_length=500)
+    cua_so_xet_nghiem_ngay_mac_dinh: int = Field(default=7, ge=1, le=365)
+    xet_nghiem_sau_khi_dung_gio: int = Field(default=6, ge=0, le=72)
 
 
 class VanBanBHYT(BhytModel):
@@ -109,15 +173,26 @@ class NoiDungChoPhep(BhytModel):
     cap: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
+class NoiDungNhanhBHYT(BhytModel):
+    """Điều kiện nơi dùng gắn trên một nút của cây điều kiện (cột ghi chú)."""
+
+    hang: list[HangCoSoBHYT] | None = Field(default=None, exclude_if=lambda value: value is None)
+    loai_benh_vien: list[MaNganBHYT] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+
+
 class TieuChi(BhytModel):
-    """Một tiêu chí thanh toán đã tách từ cột ghi chú (để sẵn cho mốc 2)."""
+    """Một tiêu chí thanh toán đã tách từ cột ghi chú."""
 
     tieu_chi_id: str = Field(min_length=1, max_length=120)
-    loai: str = Field(min_length=1, max_length=80)
+    loai: LoaiTieuChi
     mo_ta: str = Field(min_length=1, max_length=500)
-    doan_nguyen_van: str = Field(min_length=1, max_length=2000)
+    doan_nguyen_van: str = Field(min_length=1, max_length=MAX_GHI_CHU_KY_TU)
     tham_so: dict[str, Any] = Field(default_factory=dict)
     may_kiem_duoc: bool = False
+    nguon_bang_chung: str | None = Field(default=None, max_length=80)
     trang_thai: TrangThaiDuyetBHYT = "cho_duoc_si_duyet"
 
 
@@ -143,6 +218,7 @@ class DongDanhMuc(BhytModel):
     noi_dung_cho_phep: NoiDungChoPhep | None = None
     can_hoi_chan: bool = False
     ty_le_thanh_toan: int | None = Field(default=None, ge=0, le=100)
+    ty_le_mac_dinh: int | None = Field(default=None, ge=0, le=100)
     co_ty_le_theo_nhanh: bool = False
     ty_le_cac_gia_tri: list[int] = Field(default_factory=list)
     ghi_chu_nguyen_van: str | None = Field(default=None, max_length=MAX_GHI_CHU_KY_TU)
@@ -178,6 +254,110 @@ class TraCuuBHYT(BhytModel):
     mien_tru: str = MIEN_TRU_BHYT
 
 
+class CoSoTomTat(BhytModel):
+    """Thông tin tóm tắt cơ sở áp dụng khi chấm BHYT theo ca."""
+
+    ten_hien_thi: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    hang: str = Field(min_length=1, max_length=40)
+    ma_hang_danh_muc: HangCoSoBHYT
+    loai_benh_vien: str = Field(min_length=1, max_length=80)
+    ghi_chu: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+
+
+class BangChungBHYT(BhytModel):
+    """Một bằng chứng có cấu trúc từ hồ sơ ca gắn với lá tiêu chí."""
+
+    loai: LoaiBangChungBHYT
+    ban_ghi_id: str | None = Field(default=None, max_length=120)
+    mo_ta: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    sau_khi_dung: bool = False
+
+
+class TieuChiTomTat(BhytModel):
+    """Thông tin rút gọn của tiêu chí gắn trên nút lá kết quả."""
+
+    tieu_chi_id: str = Field(min_length=1, max_length=120)
+    loai: LoaiTieuChi
+    mo_ta: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    doan_nguyen_van: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    trang_thai_duyet: TrangThaiDuyetBHYT
+
+
+def _tree_depth(node: NutKetQua) -> int:
+    """Tính độ sâu cây kết quả; nút lá có độ sâu 1."""
+    if not node.con:
+        return 1
+    return 1 + max(_tree_depth(child) for child in node.con)
+
+
+class NutKetQua(BhytModel):
+    """Một nút trong cây kết quả chấm điều kiện BHYT (đệ quy, sâu tối đa 12)."""
+
+    phep: PhepCayBHYT
+    trang_thai: TrangThaiNutBHYT
+    ty_le: int | None = Field(default=None, ge=0, le=100)
+    noi_dung: NoiDungNhanhBHYT | None = None
+    ngoai_pham_vi: bool = False
+    con: list[NutKetQua] = Field(default_factory=list, max_length=MAX_CON_MOI_NUT)
+    tieu_chi: TieuChiTomTat | None = None
+    giai_thich: str = Field(default="", max_length=MAX_CHUOI_KET_QUA_BHYT)
+    bang_chung: list[BangChungBHYT] = Field(
+        default_factory=list,
+        max_length=MAX_BANG_CHUNG_MOI_LA,
+    )
+
+    @model_validator(mode="after")
+    def _validate_depth(self) -> Self:
+        """Từ chối cây sâu vượt trần hợp đồng."""
+        if _tree_depth(self) > MAX_DO_SAU_CAY_BHYT:
+            raise ValueError(f"Độ sâu cây kết quả vượt quá {MAX_DO_SAU_CAY_BHYT}")
+        return self
+
+
+NutKetQua.model_rebuild()
+
+
+class KetQuaDongBHYT(BhytModel):
+    """Kết quả đối chiếu điều kiện chi trả BHYT cho một dòng thuốc trong ca."""
+
+    chi_tiet_y_lenh_id: str = Field(min_length=1, max_length=120)
+    ten_hien_thi: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    nhom: NhomDongBHYT
+    hoat_chat_ids: list[MaNganBHYT] = Field(default_factory=list, max_length=20)
+    nhom_duong_dung: NhomDuongDungBHYT | None = None
+    ket_luan: KetLuanBHYT
+    nhan_hien_thi: str = Field(min_length=1, max_length=MAX_CHUOI_KET_QUA_BHYT)
+    tom_tat: str = Field(default="", max_length=MAX_CHUOI_KET_QUA_BHYT)
+    dong_danh_muc: DongDanhMuc | None = None
+    dong_ung_vien: list[DongIdBHYT] = Field(default_factory=list, max_length=MAX_DONG_UNG_VIEN)
+    ty_le_thanh_toan: int | None = Field(default=None, ge=0, le=100)
+    ty_le_neu_dat: int | None = Field(default=None, ge=0, le=100)
+    cac_ty_le_co_the: list[int] = Field(default_factory=list, max_length=20)
+    cay_ket_qua: NutKetQua | None = None
+    luu_y: list[ChuoiNganBHYT] = Field(default_factory=list, max_length=MAX_LUU_Y_DONG)
+    du_lieu_chua_duyet: bool = False
+
+    @field_validator("cac_ty_le_co_the")
+    @classmethod
+    def _validate_possible_rates(cls, values: list[int]) -> list[int]:
+        """Mọi tỷ lệ trong cac_ty_le_co_the đều là số nguyên 0–100."""
+        for rate in values:
+            if not 0 <= rate <= 100:
+                raise ValueError("cac_ty_le_co_the phải nằm trong khoảng 0 đến 100")
+        return values
+
+
+class KetQuaBHYTCa(BhytModel):
+    """Kết quả chấm điều kiện BHYT cho toàn bộ các dòng thuốc của một ca bệnh."""
+
+    ca_id: str = Field(min_length=1, max_length=80)
+    co_so: CoSoTomTat
+    van_ban: VanBanBHYT
+    dong: list[KetQuaDongBHYT] = Field(default_factory=list, max_length=MAX_DONG_CA_BHYT)
+    bi_cat: bool = False
+    mien_tru: str = Field(default=MIEN_TRU_BHYT_CA, max_length=MAX_CHUOI_KET_QUA_BHYT)
+
+
 class BanGhiDanhMucBHYT(BaseModel):
     """Bản ghi một dòng danh mục BHYT đọc từ tệp JSONL (đầu ra B1 hoặc bản đã nạp)."""
 
@@ -204,6 +384,7 @@ class BanGhiDanhMucBHYT(BaseModel):
     noi_dung_cho_phep: NoiDungChoPhep | None = None
     can_hoi_chan: bool = False
     ty_le_thanh_toan: int | None = Field(default=None, ge=0, le=100)
+    ty_le_mac_dinh: int | None = Field(default=None, ge=0, le=100)
     co_ty_le_theo_nhanh: bool = False
     ty_le_cac_gia_tri: list[int] = Field(default_factory=list)
     ghi_chu_nguyen_van: str | None = None
@@ -274,6 +455,7 @@ class BanGhiDanhMucBHYT(BaseModel):
             noi_dung_cho_phep=self.noi_dung_cho_phep,
             can_hoi_chan=self.can_hoi_chan,
             ty_le_thanh_toan=self.ty_le_thanh_toan,
+            ty_le_mac_dinh=self.ty_le_mac_dinh,
             co_ty_le_theo_nhanh=self.co_ty_le_theo_nhanh,
             ty_le_cac_gia_tri=list(self.ty_le_cac_gia_tri),
             ghi_chu_nguyen_van=truncate_note(self.ghi_chu_nguyen_van),

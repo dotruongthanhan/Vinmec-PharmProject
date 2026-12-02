@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from pydantic import ValidationError
 
@@ -29,10 +30,13 @@ from app.bhyt.store import (
     HoatChatKhongTonTaiError,
     IngredientInfo,
     PgBhytStore,
+    build_bhyt_store,
+    clear_bhyt_cache,
     load_quy_dinh_chung_yaml,
     resolve_bhyt_mode,
 )
 from app.config.settings import load_settings
+from app.db.reader import DatabaseReadError
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures/danh_muc_mau.jsonl"
@@ -510,10 +514,152 @@ def test_pg_store_with_fake_connection_handles_code_name_and_empty() -> None:
     docs = pg_store.van_ban()
     assert docs.dang_dung.van_ban_id == "TT-20-2022"
 
-    # Bảng rỗng -> BhytChuaNapError.
+    # Bảng rỗng -> BhytChuaNapError (sau khi xoá bộ đệm tra cứu).
     fake_conn.dong = []
+    pg_store.clear_cache()
     with pytest.raises(BhytChuaNapError):
         pg_store.tra_cuu("albumin")
+
+
+def _make_fake_pg_connection() -> _FakePgConnection:
+    dong_rows: list[dict[str, Any]] = []
+    link_rows: list[dict[str, Any]] = []
+    for raw_line in FIXTURE_PATH.read_text(encoding="utf-8").splitlines():
+        item = json.loads(raw_line)
+        dong_rows.append(item)
+        for idx, tp in enumerate(item.get("thanh_phan", []), start=1):
+            link_rows.append(
+                {
+                    "dong_id": item["dong_id"],
+                    "hoat_chat_id": tp["hoat_chat_id"],
+                    "ten": tp.get("ten", tp["hoat_chat_id"]),
+                    "cach_khop": tp.get("cach_khop", "tu_dong"),
+                    "do_tin_cay_anh_xa": tp.get("do_tin_cay_anh_xa"),
+                    "thu_tu": idx,
+                }
+            )
+    return _FakePgConnection(
+        van_ban=[
+            {
+                "van_ban_id": "TT-20-2022",
+                "so_hieu": "20/2022/TT-BYT",
+                "ngay_ky": date(2022, 12, 31),
+                "hieu_luc_tu": date(2023, 3, 1),
+                "hieu_luc_den": None,
+                "nguon_lay": "Bảng HTML thứ cấp",
+                "sha256": "abc",
+                "ngay_lay": date(2026, 12, 2),
+                "dang_dung": True,
+            }
+        ],
+        hoat_chat={
+            hid: {
+                "hoat_chat_id": info.hoat_chat_id,
+                "ten_inn": info.ten_inn,
+                "ten_viet": info.ten_viet,
+            }
+            for hid, info in SAMPLE_CATALOG.items()
+        },
+        dong=dong_rows,
+        links=link_rows,
+        quy_dinh=[],
+    )
+
+
+def test_pg_store_cache_hit_clear_ttl_errors_and_capacity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_conn = _make_fake_pg_connection()
+    now = [100.0]
+    open_calls = [0]
+    fail_db = [False]
+
+    @contextmanager
+    def open_fake(_url: str) -> Iterator[_FakePgConnection]:
+        open_calls[0] += 1
+        if fail_db[0]:
+            raise psycopg.OperationalError("mat ket noi gia lap")
+        yield fake_conn
+
+    pg_store = PgBhytStore(
+        lambda: "postgresql://fake",
+        connection_factory=open_fake,
+        cache_ttl_seconds=600,
+        max_cache_items=2,
+        clock=lambda: now[0],
+    )
+
+    # 1. Gọi tra_cuu hai lần cùng mã -> chỉ mở kết nối một lần.
+    first = pg_store.tra_cuu("albumin")
+    second = pg_store.tra_cuu("albumin")
+    assert first == second
+    assert open_calls[0] == 1
+
+    # van_ban cũng được đệm trong cùng TTL.
+    doc_1 = pg_store.van_ban()
+    doc_2 = pg_store.van_ban()
+    assert doc_1 == doc_2
+    assert open_calls[0] == 2
+
+    # 2. Sau clear_cache() phải đọc lại từ DB.
+    pg_store.clear_cache()
+    pg_store.tra_cuu("albumin")
+    pg_store.van_ban()
+    assert open_calls[0] == 4
+
+    # 3. Lỗi HoatChatKhongTonTaiError và lỗi DB không được đệm.
+    with pytest.raises(HoatChatKhongTonTaiError):
+        pg_store.tra_cuu("khong_ton_tai")
+    with pytest.raises(HoatChatKhongTonTaiError):
+        pg_store.tra_cuu("khong_ton_tai")
+    assert open_calls[0] == 6
+
+    fail_db[0] = True
+    with pytest.raises(DatabaseReadError):
+        pg_store.tra_cuu("meropenem")
+    with pytest.raises(DatabaseReadError):
+        pg_store.tra_cuu("meropenem")
+    assert open_calls[0] == 8
+
+    # Sau khi DB hết lỗi, gọi lại thành công và được đệm.
+    fail_db[0] = False
+    pg_store.tra_cuu("meropenem")
+    pg_store.tra_cuu("meropenem")
+    assert open_calls[0] == 9
+
+    # 4. Hết TTL (giả đồng hồ) -> đọc lại cả tra_cuu và van_ban.
+    now[0] = 699.0
+    pg_store.tra_cuu("albumin")
+    pg_store.van_ban()
+    assert open_calls[0] == 9
+
+    now[0] = 700.0
+    pg_store.tra_cuu("albumin")
+    pg_store.van_ban()
+    assert open_calls[0] == 11
+
+    # 5. Giới hạn số mục (max_cache_items=2): đẩy mục cũ nhất ra khi tràn.
+    pg_store.clear_cache()
+    open_calls[0] = 0
+    pg_store.tra_cuu("albumin")
+    pg_store.tra_cuu("meropenem")
+    pg_store.tra_cuu("trastuzumab")
+    assert open_calls[0] == 3
+    # meropenem và trastuzumab còn trong đệm, albumin đã bị đẩy ra.
+    pg_store.tra_cuu("meropenem")
+    pg_store.tra_cuu("trastuzumab")
+    assert open_calls[0] == 3
+    pg_store.tra_cuu("albumin")
+    assert open_calls[0] == 4
+
+    # 6. Cấu hình mặc định bhyt.bo_dem_giay = 600 và build_bhyt_store truyền vào PgBhytStore.
+    monkeypatch.setenv("BHYT_SOURCE", "db")
+    settings = load_settings("test")
+    assert settings.bhyt.bo_dem_giay == 600
+    built = build_bhyt_store(settings)
+    assert isinstance(built, PgBhytStore)
+    assert built._cache_ttl == 600.0
+    clear_bhyt_cache()
 
 
 def test_bhyt_sql_ddl_and_no_fstring_in_sql_modules() -> None:

@@ -32,6 +32,9 @@ from app.api.presenter import (
 )
 from app.api.rate_limit import LlmRateLimits, SlidingWindowLimiter
 from app.auth.principal import Principal
+from app.bhyt.evaluator import evaluate_case
+from app.bhyt.models import CoSoBHYT, KetQuaBHYTCa
+from app.bhyt.store import BhytStore
 from app.config.settings import (
     get_secret,
     load_case_cache_ttl,
@@ -45,10 +48,11 @@ from app.core.types import Chunk
 from app.db import administrative, medical_record
 from app.db.reader import DatabaseReadError, DbReviewService
 from app.db.timezone import VN_TZ
-from app.domain.models import CaBenh
+from app.domain.models import CaBenh, ChiTietYLenh
 from app.feedback import PhanHoi
 from app.kb.names import DrugNameIndex
 from app.kb.resolver import DrugResolver
+from app.kb.resolver.resolver import KetQuaPhanGiai
 from app.llm import setup as llm_setup
 from app.llm.synthesizer import Synthesizer
 from app.orchestration.ai_review import AiReviewer, AiRunResult
@@ -630,6 +634,30 @@ class CaseService:
             detail.danh_sach_y_lenh.sort(key=lambda item: (str(item.thoi_diem_ke), item.y_lenh_id))
         self._persist_review_if_needed(case.ca_id, rule_result, detail)
         return detail
+
+    def get_case_bhyt(
+        self,
+        case_id: str,
+        *,
+        store: BhytStore,
+        co_so: CoSoBHYT,
+    ) -> KetQuaBHYTCa:
+        """Chấm điều kiện BHYT ngay cho một ca bệnh đang nạp; không lưu, không gọi LLM."""
+        self._ensure_cases()
+        with self._lock:
+            case = self._get_case(case_id)
+        ctx = container_mod.get_rule_context()
+        resolver = ctx.resolver
+
+        def _resolve(ca: CaBenh, line: ChiTietYLenh) -> KetQuaPhanGiai:
+            if resolver is None:
+                return KetQuaPhanGiai(
+                    trang_thai="khong_nhan_dien",
+                    ly_do="Chưa nạp chỉ mục phân giải hoạt chất",
+                )
+            return resolver.resolve_line(ca, line)
+
+        return evaluate_case(case, _resolve, store, co_so)
 
     def _persist_review_if_needed(
         self,

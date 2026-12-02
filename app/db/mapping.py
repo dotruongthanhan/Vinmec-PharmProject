@@ -439,7 +439,8 @@ TABLE_LIST = (
         name="nghiep_vu.chi_tiet_y_lenh",
         primary_key=("chi_tiet_y_lenh_id",),
         columns={
-            **model_columns(m.ChiTietYLenh, "lich_dung"),
+            # doi_tuong_thanh_toan (plan 1.12 B4) chưa có cột DB; ca từ DB nhận mặc định None.
+            **model_columns(m.ChiTietYLenh, "lich_dung", "doi_tuong_thanh_toan"),
             "y_lenh_id": field("y_lenh_id"),
             "dot_dieu_tri_id": field("dot_dieu_tri_id"),
         },

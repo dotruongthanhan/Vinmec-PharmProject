@@ -106,3 +106,6 @@ bhyt:
   nguon: "auto"                     # auto | file | db
   danh_muc_tep: "data/kb_curated/bhyt/danh_muc.jsonl"
   quy_dinh_chung_tep: "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+  thu_muc_tieu_chi: "data/kb_curated/bhyt/tieu_chi"
+  co_so: "config/bhyt/co_so.yaml"
+  bo_dem_giay: 600                  # thời gian giữ bộ đệm tra cứu BHYT ở chế độ DB (giây)

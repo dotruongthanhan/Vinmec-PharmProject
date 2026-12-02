@@ -21,6 +21,7 @@ from pydantic import ValidationError
 
 from app.bhyt.models import BanGhiDanhMucBHYT
 from app.bhyt.store import default_van_ban, load_quy_dinh_chung_yaml
+from app.bhyt.tieu_chi import TieuChiError, load_tieu_chi_dir, merge_tieu_chi
 from app.config.settings import get_secret, load_settings, loader_database_url
 from app.core.errors import ConfigError
 
@@ -80,8 +81,9 @@ _SQL_INSERT_HOAT_CHAT = (
 )
 _SQL_INSERT_TIEU_CHI = (
     "INSERT INTO tri_thuc.bhyt_tieu_chi ("
-    "tieu_chi_id, dong_id, loai, mo_ta, doan_nguyen_van, tham_so, may_kiem_duoc, trang_thai"
-    ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+    "tieu_chi_id, dong_id, loai, mo_ta, doan_nguyen_van, tham_so, "
+    "may_kiem_duoc, nguon_bang_chung, trang_thai"
+    ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
 _SQL_DELETE_QUY_DINH = "DELETE FROM tri_thuc.bhyt_quy_dinh_chung"
 _SQL_INSERT_QUY_DINH = (
@@ -250,17 +252,29 @@ def load_bhyt_to_db(
     records: Sequence[BanGhiDanhMucBHYT],
     *,
     quy_dinh_chung_path: Path | None = None,
+    tieu_chi_dir: Path | None = None,
+    ignored_dong_ids: Collection[str] = (),
 ) -> int:
-    """Nạp danh mục BHYT vào PostgreSQL trong một giao dịch, xoá rồi chèn lại theo `van_ban_id`."""
+    """Nạp danh mục BHYT vào PostgreSQL trong một giao dịch, gộp tiêu chí nếu có."""
     if not records:
         raise NapBhytError("Không có dòng hợp lệ nào để nạp vào cơ sở dữ liệu.")
 
-    doc_ids = list(dict.fromkeys(rec.van_ban_id for rec in records))
+    effective_records: Sequence[BanGhiDanhMucBHYT] = records
+    if tieu_chi_dir is not None:
+        entries = load_tieu_chi_dir(tieu_chi_dir)
+        if entries:
+            effective_records = merge_tieu_chi(
+                records,
+                entries,
+                ignored_dong_ids=ignored_dong_ids,
+            )
+
+    doc_ids = list(dict.fromkeys(rec.van_ban_id for rec in effective_records))
     quy_dinh, extra_doc = load_quy_dinh_chung_yaml(quy_dinh_chung_path)
 
     with conn.transaction(), conn.cursor() as cur:
         for index, doc_id in enumerate(doc_ids):
-            doc_records = [rec for rec in records if rec.van_ban_id == doc_id]
+            doc_records = [rec for rec in effective_records if rec.van_ban_id == doc_id]
             doc_meta = default_van_ban(doc_id, sha256=_batch_sha256(doc_records))
             cur.execute(
                 _SQL_UPSERT_VAN_BAN,
@@ -284,7 +298,7 @@ def load_bhyt_to_db(
         dong_params: list[tuple[Any, ...]] = []
         hc_params: list[tuple[Any, ...]] = []
         tc_params: list[tuple[Any, ...]] = []
-        for rec in records:
+        for rec in effective_records:
             allow_json = (
                 Jsonb(rec.noi_dung_cho_phep.model_dump(mode="json"))
                 if rec.noi_dung_cho_phep is not None
@@ -354,6 +368,7 @@ def load_bhyt_to_db(
                         tc.doan_nguyen_van,
                         Jsonb(tc.tham_so),
                         tc.may_kiem_duoc,
+                        tc.nguon_bang_chung,
                         tc.trang_thai,
                     )
                 )
@@ -400,7 +415,7 @@ def load_bhyt_to_db(
                     for idx, item in enumerate(quy_dinh, start=1)
                 ],
             )
-    return len(records)
+    return len(effective_records)
 
 
 def _resolve_cli_path(raw: Path | None, default_rel: str) -> Path:
@@ -444,6 +459,12 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Đường dẫn tra_cuu.sqlite dùng để kiểm hoat_chat_id khi --dich file.",
     )
+    parser.add_argument(
+        "--tieu-chi",
+        type=Path,
+        default=None,
+        help="Thư mục chứa phan_*.yaml tiêu chí BHYT (gộp trước khi nạp --dich db).",
+    )
     return parser
 
 
@@ -477,14 +498,29 @@ def main(argv: list[str] | None = None) -> int:
 
         url = loader_database_url(settings.database.url_env, secret_reader=get_secret)
         quy_dinh_path = _resolve_cli_path(args.quy_dinh_chung, settings.bhyt.quy_dinh_chung_tep)
+        if args.tieu_chi is not None:
+            tieu_chi_dir: Path | None = _resolve_cli_path(
+                args.tieu_chi, settings.bhyt.thu_muc_tieu_chi
+            )
+            if not tieu_chi_dir.is_dir():
+                raise NapBhytError(f"Không tìm thấy thư mục tiêu chí BHYT: {tieu_chi_dir}")
+        else:
+            default_tc_dir = _resolve_cli_path(None, settings.bhyt.thu_muc_tieu_chi)
+            tieu_chi_dir = default_tc_dir if default_tc_dir.is_dir() else None
         with psycopg.connect(url, connect_timeout=10, autocommit=True) as conn:
             valid_ids = load_valid_hoat_chat_ids_from_db(conn)
             batch = prepare_bhyt_batch(source_path, valid_ids)
             _print_skipped(batch.bi_bo)
-            loaded = load_bhyt_to_db(conn, batch.hop_le, quy_dinh_chung_path=quy_dinh_path)
+            loaded = load_bhyt_to_db(
+                conn,
+                batch.hop_le,
+                quy_dinh_chung_path=quy_dinh_path,
+                tieu_chi_dir=tieu_chi_dir,
+                ignored_dong_ids={item.dong_id for item in batch.bi_bo},
+            )
         print(f"Đã nạp {loaded}/{batch.tong_doc} dòng danh mục BHYT vào cơ sở dữ liệu.")
         return 0
-    except (NapBhytError, ConfigError) as exc:
+    except (NapBhytError, TieuChiError, ConfigError) as exc:
         print(f"Lỗi nạp BHYT: {exc}", file=sys.stderr)
         return 1
     except Exception as exc:

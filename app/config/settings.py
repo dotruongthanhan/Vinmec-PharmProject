@@ -395,6 +395,9 @@ class BhytSettings(BaseModel):
     nguon: Literal["auto", "file", "db"] = "auto"
     danh_muc_tep: str = "data/kb_curated/bhyt/danh_muc.jsonl"
     quy_dinh_chung_tep: str = "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+    thu_muc_tieu_chi: str = "data/kb_curated/bhyt/tieu_chi"
+    co_so: str = "config/bhyt/co_so.yaml"
+    bo_dem_giay: int = Field(default=600, ge=0, le=86400)
 
 
 class AppSettings(BaseModel):

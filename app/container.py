@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 import psycopg
 
-from app.bhyt.store import BhytStore, build_bhyt_store
+from app.bhyt.models import CoSoBHYT
+from app.bhyt.store import BhytStore, build_bhyt_store, load_co_so_bhyt
 from app.config.settings import (
     Settings,
     assert_tracer_settings_allowed,
@@ -221,6 +222,11 @@ class Container:
     def bhyt_store(self) -> BhytStore:
         """Dựng kho tra cứu BHYT lười theo cấu hình `bhyt.nguon`."""
         return build_bhyt_store(self.settings)
+
+    @_LockedCachedProperty
+    def bhyt_co_so(self) -> CoSoBHYT:
+        """Đọc cấu hình cơ sở BHYT (giả lập cho MVP) theo `bhyt.co_so`."""
+        return load_co_so_bhyt(self._resolve_path(self.settings.bhyt.co_so))
 
     @_LockedCachedProperty
     def rule_context(self) -> RuleContext:
