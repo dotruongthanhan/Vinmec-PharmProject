@@ -73,7 +73,7 @@
       "duong_dung": "truyền tĩnh mạch",
       "thanh_phan": [
         {
-          "hoat_chat_id": "HC-ALBUMIN",
+          "hoat_chat_id": "HC-ALBUMIN-HUMAN-USP",
           "ham_luong_thanh_phan": 10.0,
           "don_vi": "g"
         }
@@ -84,7 +84,7 @@
   ],
   "danh_muc_hoat_chat": [
     {
-      "hoat_chat_id": "HC-ALBUMIN",
+      "hoat_chat_id": "HC-ALBUMIN-HUMAN-USP",
       "ten_hoat_chat": "Albumin người",
       "ten_quoc_te": "albumin human, USP"
     }

@@ -363,6 +363,12 @@ TABLE_LIST = (
         foreign_keys=(fk("dot_dieu_tri_id", "nghiep_vu.dot_dieu_tri"),),
     ),
     Table(
+        name="nghiep_vu.phieu_hoi_chan",
+        primary_key=("phieu_hoi_chan_id",),
+        columns={**model_columns(m.PhieuHoiChan), "dot_dieu_tri_id": field("dot_dieu_tri_id")},
+        foreign_keys=(fk("dot_dieu_tri_id", "nghiep_vu.dot_dieu_tri"),),
+    ),
+    Table(
         name="nghiep_vu.y_lenh",
         primary_key=("y_lenh_id",),
         columns={
@@ -439,8 +445,7 @@ TABLE_LIST = (
         name="nghiep_vu.chi_tiet_y_lenh",
         primary_key=("chi_tiet_y_lenh_id",),
         columns={
-            # doi_tuong_thanh_toan (plan 1.12 B4) chưa có cột DB; ca từ DB nhận mặc định None.
-            **model_columns(m.ChiTietYLenh, "lich_dung", "doi_tuong_thanh_toan"),
+            **model_columns(m.ChiTietYLenh, "lich_dung"),
             "y_lenh_id": field("y_lenh_id"),
             "dot_dieu_tri_id": field("dot_dieu_tri_id"),
         },

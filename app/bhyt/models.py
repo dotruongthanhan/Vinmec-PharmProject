@@ -37,6 +37,18 @@ ChuoiNganBHYT = Annotated[str, StringConstraints(min_length=1, max_length=MAX_CH
 MaNganBHYT = Annotated[str, StringConstraints(min_length=1, max_length=80)]
 DongIdBHYT = Annotated[str, StringConstraints(min_length=1, max_length=120)]
 
+
+class TenGoiKhacBHYT(BaseModel):
+    """Tên gọi được biên soạn, chỉ dùng khi chưa phân giải được hoạt chất."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    ten_goi: ChuoiNganBHYT
+    dong_ids: list[DongIdBHYT] = Field(min_length=1, max_length=MAX_DONG_UNG_VIEN)
+    ghi_chu: str = Field(default="", max_length=1000)
+    trang_thai: Literal["cho_duoc_si_duyet", "da_duyet"] = "cho_duoc_si_duyet"
+
+
 PhuLucBHYT = Literal["I", "II"]
 HangCoSoBHYT = Literal["DB_I", "II", "III_IV", "PK_TRAM"]
 HangHienThiCoSo = Literal["DB", "I", "II", "III", "IV", "PK_TRAM"]

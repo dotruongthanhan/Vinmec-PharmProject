@@ -1,0 +1,107 @@
+{
+  "ca_id": "BHYT-09",
+  "mo_ta_ngan": "Ca giả lập BHYT-09: Meropenem không phiếu hội chẩn, miễn nhờ cấp cứu",
+  "nguoi_benh": {
+    "nguoi_benh_id": "NB-BHYT-09",
+    "tuoi": 69,
+    "gioi_tinh": "nu"
+  },
+  "tinh_trang_di_ung": {
+    "trang_thai": "khong_di_ung_da_hoi",
+    "nguon": "EMR",
+    "thoi_diem": "2026-11-10T07:30:00+07:00"
+  },
+  "di_ung": [],
+  "dot_dieu_tri": {
+    "dot_dieu_tri_id": "DT-BHYT-09",
+    "khoa_dieu_tri": "Cấp cứu",
+    "loai_dieu_tri": "noi_tru",
+    "thoi_diem_bat_dau": "2026-11-10T07:30:00+07:00"
+  },
+  "chan_doan": [
+    {
+      "chan_doan_id": "CD-BHYT09-01",
+      "ma_icd10": "A41.9",
+      "noi_dung": "Nhiễm khuẩn huyết",
+      "loai": "chinh"
+    }
+  ],
+  "co_dia": [],
+  "sinh_hieu": [
+    {
+      "sinh_hieu_id": "SH-BHYT-09-can_nang",
+      "loai": "can_nang",
+      "gia_tri": 62.0,
+      "don_vi": "kg",
+      "thoi_diem_do": "2026-11-10T08:30:00+07:00"
+    },
+    {
+      "sinh_hieu_id": "SH-BHYT-09-chieu_cao",
+      "loai": "chieu_cao",
+      "gia_tri": 170.0,
+      "don_vi": "cm",
+      "thoi_diem_do": "2026-11-10T08:30:00+07:00"
+    }
+  ],
+  "xet_nghiem": [],
+  "vi_sinh": [],
+  "dien_bien": [
+    {
+      "dien_bien_id": "DB-BHYT-09-MO-TA",
+      "loai_ho_so": "Phieu dieu tri gia lap",
+      "noi_dung": "Ho so gia lap phuc vu kiem thu dieu kien BHYT. So do nhan trac bo sung chi la du lieu minh hoa.",
+      "thoi_diem_ghi": "2026-11-10T08:30:00+07:00"
+    }
+  ],
+  "phieu_hoi_chan": [],
+  "thuoc_dang_dung": [],
+  "y_lenh_cho_duyet": {
+    "y_lenh_id": "YL-BHYT-09",
+    "khoa_ke_don": "Cấp cứu",
+    "luong_duyet": "truc_tiep",
+    "muc_uu_tien": "cap_cuu",
+    "thoi_diem_ke": "2026-11-10T08:30:00+07:00",
+    "chi_tiet": [
+      {
+        "chi_tiet_y_lenh_id": "CT-BHYT09-01",
+        "thuoc_id": "T-BHYT-09-MEROPENEM-1G",
+        "ten_tu_do": null,
+        "loai_san_pham": "thuoc",
+        "lieu_moi_lan": 1.0,
+        "don_vi_lieu": "g",
+        "duong_dung": "truyền tĩnh mạch",
+        "bat_dau": "2026-11-10T09:00:00+07:00",
+        "trang_thai_dong": "active",
+        "doi_tuong_thanh_toan": "bhyt",
+        "lich_dung": []
+      }
+    ]
+  },
+  "danh_muc_thuoc": [
+    {
+      "thuoc_id": "T-BHYT-09-MEROPENEM-1G",
+      "ten_thuoc": "Meropenem 1 g",
+      "ham_luong": "1 g",
+      "duong_dung": "truyền tĩnh mạch",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-MEROPENEM",
+          "ham_luong_thanh_phan": 1.0,
+          "don_vi": "g"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": true
+    }
+  ],
+  "danh_muc_hoat_chat": [
+    {
+      "hoat_chat_id": "HC-MEROPENEM",
+      "ten_hoat_chat": "Meropenem",
+      "ten_quoc_te": "meropenem"
+    }
+  ],
+  "hanh_chinh": {
+    "ho_ten": "Nguoi benh gia lap BHYT-09"
+  }
+}

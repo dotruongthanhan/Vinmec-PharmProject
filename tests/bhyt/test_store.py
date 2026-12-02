@@ -399,6 +399,11 @@ class _FakePgConnection:
                     if row["van_ban_id"] == doc_id and row["dong_id"] in matched_ids
                 ]
             )
+        if "AND d.dong_id = ANY(%s)" in sql_text:
+            doc_id, ids = params
+            return _FakeCursor(
+                [row for row in self.dong if row["van_ban_id"] == doc_id and row["dong_id"] in ids]
+            )
         if "AND NOT EXISTS" in sql_text and "FROM tri_thuc.bhyt_danh_muc_dong d" in sql_text:
             doc_id = params[0]
             mapped_ids = {item["dong_id"] for item in self.links}
@@ -564,6 +569,63 @@ def _make_fake_pg_connection() -> _FakePgConnection:
         links=link_rows,
         quy_dinh=[],
     )
+
+
+def test_dong_theo_id_file_and_pg_preserve_rows_and_use_bounded_cache(tmp_path: Path) -> None:
+    fake = _make_fake_pg_connection()
+    now = [10.0]
+    opens = []
+    fail = [False]
+
+    @contextmanager
+    def open_fake(url: str) -> Iterator[_FakePgConnection]:
+        opens.append(url)
+        if fail[0]:
+            raise psycopg.OperationalError("Lỗi giả lập")
+        yield fake
+
+    pg = PgBhytStore(
+        lambda: "offline",
+        connection_factory=open_fake,
+        cache_ttl_seconds=5,
+        max_cache_items=1,
+        clock=lambda: now[0],
+    )
+    file = _fixture_store()
+    albumin = "TT-20-2022:PL1:463:1"
+    combo = "TT-20-2022:PL1:169:1"
+    assert pg.dong_theo_id([]) == [] and not opens
+    first = pg.dong_theo_id([albumin, albumin])
+    assert first == file.dong_theo_id([albumin])
+    assert first[0].khop_theo_ten is True
+    first[0].thanh_phan.clear()
+    assert pg.dong_theo_id([albumin])[0].thanh_phan
+    assert len(opens) == 1
+    assert len(pg.dong_theo_id([combo])[0].thanh_phan) == 2
+    pg.dong_theo_id([albumin])
+    assert len(opens) == 3
+    now[0] = 16.0
+    pg.dong_theo_id([albumin])
+    assert len(opens) == 4
+    pg.clear_cache()
+    pg.dong_theo_id([albumin])
+    assert len(opens) == 5
+    fail[0] = True
+    for _ in range(2):
+        with pytest.raises(DatabaseReadError):
+            pg.dong_theo_id([combo])
+    assert len(opens) == 7
+    attack = "x'); DROP TABLE tri_thuc.bhyt_danh_muc_dong; --"
+    fail[0] = False
+    assert pg.dong_theo_id([attack]) == []
+    query, params = next((q, p) for q, p in reversed(fake.executed) if "d.dong_id = ANY" in q)
+    assert attack not in query and params == ("TT-20-2022", [attack])
+
+
+def test_missing_alias_file_keeps_previous_behavior(tmp_path: Path) -> None:
+    store = FileBhytStore(FIXTURE_PATH, ten_goi_khac_path=tmp_path / "absent.yaml")
+    assert store.ten_goi_khac == ()
+    assert store.dong_theo_id(["TT-20-2022:PL1:463:1"])[0].stt == 463
 
 
 def test_pg_store_cache_hit_clear_ttl_errors_and_capacity(

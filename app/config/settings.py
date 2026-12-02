@@ -8,7 +8,7 @@ from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 from threading import Lock
-from typing import Literal, Self, cast
+from typing import Annotated, Literal, Self, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
@@ -396,6 +396,7 @@ class BhytSettings(BaseModel):
     danh_muc_tep: str = "data/kb_curated/bhyt/danh_muc.jsonl"
     quy_dinh_chung_tep: str = "data/kb_curated/bhyt/quy_dinh_chung.yaml"
     thu_muc_tieu_chi: str = "data/kb_curated/bhyt/tieu_chi"
+    ten_goi_khac_tep: str = Field(default="data/kb_curated/bhyt/ten_goi_khac.yaml", max_length=1000)
     co_so: str = "config/bhyt/co_so.yaml"
     bo_dem_giay: int = Field(default=600, ge=0, le=86400)
 
@@ -406,6 +407,9 @@ class AppSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     case_dir: str
+    case_dirs_bo_sung: list[Annotated[str, Field(max_length=1000)]] = Field(
+        default_factory=list, max_length=20
+    )
     profile: str
     tra_cuu: str = "data/kb_curated/tra_cuu/tra_cuu.sqlite"
     tuong_tac: str = "data/kb_curated/tuong_tac/ddinter.sqlite"

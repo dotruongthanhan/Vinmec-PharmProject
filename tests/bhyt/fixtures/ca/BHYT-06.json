@@ -63,7 +63,7 @@
       "duong_dung": "uống",
       "thanh_phan": [
         {
-          "hoat_chat_id": "HC-GLUCOSAMIN",
+          "hoat_chat_id": "HC-GLUCOSAMINE",
           "ham_luong_thanh_phan": 500.0,
           "don_vi": "mg"
         }
@@ -74,7 +74,7 @@
   ],
   "danh_muc_hoat_chat": [
     {
-      "hoat_chat_id": "HC-GLUCOSAMIN",
+      "hoat_chat_id": "HC-GLUCOSAMINE",
       "ten_hoat_chat": "Glucosamin",
       "ten_quoc_te": "glucosamine"
     }

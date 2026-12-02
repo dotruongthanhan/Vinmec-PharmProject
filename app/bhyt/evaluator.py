@@ -29,6 +29,7 @@ from app.bhyt.models import (
     NhomDuongDungBHYT,
     NoiDungNhanhBHYT,
     NutKetQua,
+    TenGoiKhacBHYT,
     TieuChi,
     TieuChiTomTat,
     TraCuuBHYT,
@@ -1534,7 +1535,7 @@ def _candidate_outcome_key(
     )
 
 
-def _evaluate_candidate_row(
+def _evaluate_candidate_row_core(
     ca: CaBenh,
     nhom: NhomDongBHYT,
     line: ChiTietYLenh,
@@ -1689,6 +1690,51 @@ def _evaluate_candidate_row(
     )
 
 
+def _evaluate_candidate_row(
+    ca: CaBenh,
+    nhom: NhomDongBHYT,
+    line: ChiTietYLenh,
+    row: DongDanhMuc,
+    *,
+    ten_hien_thi: str,
+    route_group: NhomDuongDungBHYT | None,
+    resolved: KetQuaPhanGiai,
+    hoat_chat_ids: Sequence[str],
+    co_so: CoSoBHYT,
+    drugs_by_id: Mapping[str, Thuoc],
+    ingredients_by_id: Mapping[str, HoatChat],
+    ten_goi: str | None = None,
+) -> KetQuaDongBHYT:
+    if ten_goi is not None:
+        hoat_chat_ids = list(dict.fromkeys(item.hoat_chat_id for item in row.thanh_phan))
+    result = _evaluate_candidate_row_core(
+        ca,
+        nhom,
+        line,
+        row,
+        ten_hien_thi=ten_hien_thi,
+        route_group=route_group,
+        resolved=resolved,
+        hoat_chat_ids=hoat_chat_ids,
+        co_so=co_so,
+        drugs_by_id=drugs_by_id,
+        ingredients_by_id=ingredients_by_id,
+    )
+    if ten_goi is None:
+        return result
+    return result.model_copy(
+        update={
+            "luu_y": _dedup_strings(
+                [
+                    f'Khớp theo tên gọi "{ten_goi.capitalize()}", chờ dược sĩ duyệt.',
+                    *result.luu_y,
+                ]
+            ),
+            "du_lieu_chua_duyet": True,
+        }
+    )
+
+
 def _evaluate_line(
     ca: CaBenh,
     nhom: NhomDongBHYT,
@@ -1699,6 +1745,8 @@ def _evaluate_line(
     co_so: CoSoBHYT,
     drugs_by_id: Mapping[str, Thuoc],
     ingredients_by_id: Mapping[str, HoatChat],
+    ten_goi_khac: Sequence[TenGoiKhacBHYT] = (),
+    dong_theo_id: Callable[[Sequence[str]], list[DongDanhMuc]] | None = None,
 ) -> KetQuaDongBHYT:
     ten_hien_thi = _display_line_name(line, drugs_by_id)
     raw_route = _line_raw_route(line, drugs_by_id)
@@ -1736,7 +1784,19 @@ def _evaluate_line(
     hoat_chat_ids = list(
         dict.fromkeys(tp.hoat_chat_id for tp in resolved.thanh_phan if tp.hoat_chat_id)
     )
+    alias: TenGoiKhacBHYT | None = None
     if not hoat_chat_ids:
+        # Tên tự do được ưu tiên; chỉ khớp tiền tố trọn từ, không dò giữa câu.
+        name = normalize_key(line.ten_tu_do or ten_hien_thi)
+        alias = next(
+            (
+                item
+                for item in sorted(ten_goi_khac, key=lambda item: -len(item.ten_goi))
+                if re.match(rf"^{re.escape(normalize_key(item.ten_goi))}(?!\w)", name)
+            ),
+            None,
+        )
+    if not hoat_chat_ids and alias is None:
         if line.loai_san_pham in {"khac", "dinh_duong"}:
             return KetQuaDongBHYT(
                 chi_tiet_y_lenh_id=line.chi_tiet_y_lenh_id,
@@ -1758,7 +1818,7 @@ def _evaluate_line(
             nhan_hien_thi=_NHAN_KET_LUAN["khong_du_du_lieu"],
             tom_tat="Chưa xác định được hoạt chất.",
         )
-    if resolved.trang_thai == "mot_phan":
+    if hoat_chat_ids and resolved.trang_thai == "mot_phan":
         return KetQuaDongBHYT(
             chi_tiet_y_lenh_id=line.chi_tiet_y_lenh_id,
             ten_hien_thi=ten_hien_thi,
@@ -1771,7 +1831,25 @@ def _evaluate_line(
         )
 
     # Bước 3: tìm dòng danh mục khớp tập hoạt chất và nhóm đường dùng.
-    candidates, ingredient_matched = _find_matching_rows(tra_cuu, hoat_chat_ids, route_group)
+    if alias is not None and dong_theo_id is not None:
+        ingredient_matched = dong_theo_id(alias.dong_ids)
+        candidates = [
+            row
+            for row in ingredient_matched
+            if route_group is None or not row.nhom_duong_dung or route_group in row.nhom_duong_dung
+        ]
+        hoat_chat_ids = list(
+            dict.fromkeys(
+                item.hoat_chat_id for row in ingredient_matched for item in row.thanh_phan
+            )
+        )
+    else:
+        candidates, ingredient_matched = _find_matching_rows(tra_cuu, hoat_chat_ids, route_group)
+    alias_notes = (
+        [f'Khớp theo tên gọi "{alias.ten_goi.capitalize()}", chờ dược sĩ duyệt.']
+        if alias is not None
+        else []
+    )
     if not candidates:
         if ingredient_matched:
             allowed_routes = _dedup_route_labels(ingredient_matched)
@@ -1794,7 +1872,9 @@ def _evaluate_line(
                 nhan_hien_thi=_NHAN_KET_LUAN["ngoai_danh_muc"],
                 tom_tat=tom_tat,
                 dong_ung_vien=candidate_ids,
-                du_lieu_chua_duyet=any(_row_has_unapproved(item) for item in ingredient_matched),
+                luu_y=alias_notes,
+                du_lieu_chua_duyet=alias is not None
+                or any(_row_has_unapproved(item) for item in ingredient_matched),
             )
         return KetQuaDongBHYT(
             chi_tiet_y_lenh_id=line.chi_tiet_y_lenh_id,
@@ -1805,6 +1885,8 @@ def _evaluate_line(
             ket_luan="ngoai_danh_muc",
             nhan_hien_thi=_NHAN_KET_LUAN["ngoai_danh_muc"],
             tom_tat="Không có dòng thuốc phù hợp trong danh mục BHYT hiện hành.",
+            luu_y=alias_notes,
+            du_lieu_chua_duyet=alias is not None,
         )
 
     if len(candidates) > 1:
@@ -1826,6 +1908,7 @@ def _evaluate_line(
                 nhom,
                 line,
                 candidates[0],
+                ten_goi=alias.ten_goi if alias is not None else None,
                 ten_hien_thi=ten_hien_thi,
                 route_group=route_group,
                 resolved=resolved,
@@ -1843,6 +1926,7 @@ def _evaluate_line(
                     nhom,
                     line,
                     item,
+                    ten_goi=alias.ten_goi if alias is not None else None,
                     ten_hien_thi=ten_hien_thi,
                     route_group=route_group,
                     resolved=resolved,
@@ -1877,7 +1961,9 @@ def _evaluate_line(
                 f"Khớp {len(candidates)} dòng danh mục BHYT, cần dược sĩ chọn dòng áp dụng."
             ),
             dong_ung_vien=candidate_ids,
-            du_lieu_chua_duyet=any(_row_has_unapproved(item) for item in candidates),
+            luu_y=alias_notes,
+            du_lieu_chua_duyet=alias is not None
+            or any(_row_has_unapproved(item) for item in candidates),
         )
 
     return _evaluate_candidate_row(
@@ -1885,6 +1971,7 @@ def _evaluate_line(
         nhom,
         line,
         candidates[0],
+        ten_goi=alias.ten_goi if alias is not None else None,
         ten_hien_thi=ten_hien_thi,
         route_group=route_group,
         resolved=resolved,
@@ -1951,6 +2038,8 @@ def evaluate_case(
             co_so=co_so,
             drugs_by_id=drugs_by_id,
             ingredients_by_id=ingredients_by_id,
+            ten_goi_khac=getattr(store, "ten_goi_khac", ()),
+            dong_theo_id=getattr(store, "dong_theo_id", None),
         )
         for nhom, line in selected
     ]

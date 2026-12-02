@@ -37,6 +37,7 @@ _GROUP_KEYS = {
     "vi_sinh": "dot_dieu_tri_id",
     "khang_sinh_do": "vi_sinh_id",
     "dien_bien": "dot_dieu_tri_id",
+    "phieu_hoi_chan": "dot_dieu_tri_id",
     "chi_tiet_y_lenh": "dot_dieu_tri_id",
     "lich_dung": "chi_tiet_y_lenh_id",
     "thuoc": "thuoc_id",
@@ -167,6 +168,7 @@ def build_case(order: Row, index: Index) -> m.CaBenh:
         ("sinh_hieu", "sinh_hieu", m.SinhHieu),
         ("xet_nghiem", "ket_qua_xet_nghiem", m.KetQuaXetNghiem),
         ("dien_bien", "dien_bien", m.DienBien),
+        ("phieu_hoi_chan", "phieu_hoi_chan", m.PhieuHoiChan),
     ):
         records = children(table)
         if table == "chan_doan":
@@ -246,6 +248,12 @@ def read_case_rows() -> dict[str, list[Row]]:
                 "chi_tiet_y_lenh",
             ):
                 select(f"nghiep_vu.{table}", "dot_dieu_tri_id", encounter_ids)
+            try:
+                # SAVEPOINT phục hồi ảnh chụp đọc nếu DB cũ chưa có bảng mới.
+                with connection.transaction():
+                    select("nghiep_vu.phieu_hoi_chan", "dot_dieu_tri_id", encounter_ids)
+            except psycopg.errors.UndefinedTable:
+                rows["nghiep_vu.phieu_hoi_chan"] = []
             sensitivities = select(
                 "nghiep_vu.khang_sinh_do",
                 "vi_sinh_id",
@@ -354,6 +362,7 @@ def load_source_cases(root: Path) -> list[m.CaBenh]:
                 )
             }
         )
+        view["phieu_hoi_chan"] = encounter.get("phieu_hoi_chan", [])
         view.update(
             {
                 "ca_id": raw["ho_so_id"],

@@ -72,6 +72,9 @@ class _MemoryBhytStore:
     def van_ban(self) -> DanhSachVanBanBHYT:
         return DanhSachVanBanBHYT(dang_dung=self._doc, khac=[])
 
+    def dong_theo_id(self, dong_ids: list[str]) -> list[DongDanhMuc]:
+        return [row for row in self._rows if row.dong_id in dong_ids]
+
     def tra_cuu(self, hoat_chat_id: str) -> TraCuuBHYT:
         if hoat_chat_id not in self._known:
             raise HoatChatKhongTonTaiError(hoat_chat_id)
@@ -863,6 +866,87 @@ def _assert_all_17_cases(
 
     # Ca 16b: lá HbA1c không đạt phải ghi rõ "chưa đạt".
     assert "chưa đạt" in results_by_id["BHYT-16b"].dong[0].tom_tat.lower()
+
+
+@pytest.mark.parametrize(
+    ("name", "route", "product", "want", "dong_id"),
+    [
+        ("Ringer lactat 500 mL", "truyền tĩnh mạch", "khac", "dat", "1001:1"),
+        ("Oresol (gói pha 200 mL)", "uống", "thuoc", "dat", "985:1"),
+        ("Xét nghiệm creatinin", "không áp dụng", "khac", "khong_ap_dung", None),
+        ("Dùng Ringer lactat 500 mL", "truyền tĩnh mạch", "khac", "khong_ap_dung", None),
+        ("Ringer lactate 500 mL", "truyền tĩnh mạch", "khac", "khong_ap_dung", None),
+        ("Ringer lactat 500 mL", "uống", "khac", "ngoai_danh_muc", None),
+    ],
+)
+def test_name_alias_fallback(
+    tmp_path: Path, name: str, route: str, product: str, want: str, dong_id: str | None
+) -> None:
+    records = [
+        BanGhiDanhMucBHYT(
+            dong_id=f"TT-20-2022:PL1:{code}:1",
+            phu_luc="I",
+            stt=code,
+            thu_tu_dong=1,
+            ten_hoat_chat_van_ban=label,
+            thanh_phan=components,
+            duong_dung_van_ban=route_text,
+            nhom_duong_dung=[group],
+            noi_dung_cho_phep={"hang": ["DB_I"]},
+            ty_le_thanh_toan=100,
+        )
+        for code, label, route_text, group, components in [
+            (1001, "Ringer lactat", "Tiêm truyền", "tiem", []),
+            (985, "Oresol", "Uống", "uong", [{"hoat_chat_id": "sodium_chloride", "ten": "NaCl"}]),
+        ]
+    ]
+    catalog = tmp_path / "danh_muc.jsonl"
+    catalog.write_text("\n".join(row.model_dump_json() for row in records), encoding="utf-8")
+    aliases = tmp_path / "ten_goi_khac.yaml"
+    aliases.write_text(
+        '- ten_goi: ringer lactat\n  dong_ids: ["TT-20-2022:PL1:1001:1"]\n'
+        '- ten_goi: oresol\n  dong_ids: ["TT-20-2022:PL1:985:1"]\n',
+        encoding="utf-8",
+    )
+    store = FileBhytStore(catalog, ten_goi_khac_path=aliases)
+    ca = _load_fixture_case("BHYT-13")
+    line = ca.y_lenh_cho_duyet.chi_tiet[0].model_copy(
+        update={"ten_tu_do": name, "thuoc_id": None, "duong_dung": route, "loai_san_pham": product}
+    )
+    ca = ca.model_copy(
+        update={"y_lenh_cho_duyet": ca.y_lenh_cho_duyet.model_copy(update={"chi_tiet": [line]})}
+    )
+    result = evaluate_case(
+        ca,
+        lambda *_: KetQuaPhanGiai(trang_thai="khong_ap_dung"),
+        store,
+        load_co_so_bhyt(CO_SO_PATH),
+    ).dong[0]
+    assert result.ket_luan == want
+    if dong_id:
+        assert result.dong_danh_muc.dong_id == f"TT-20-2022:PL1:{dong_id}"
+        assert result.du_lieu_chua_duyet is True
+        assert any(
+            "Khớp theo tên gọi" in note and "chờ dược sĩ duyệt" in note for note in result.luu_y
+        )
+        assert result.hoat_chat_ids == ([] if dong_id == "1001:1" else ["sodium_chloride"])
+
+
+def test_mock_bhyt_preserves_fixture_answers_through_database_rows() -> None:
+    from app.db.reader import build_cases
+    from app.db.sources import prepare_cases
+    from app.domain.loader import load_case
+
+    store = _synthetic_catalog_store()
+    co_so = load_co_so_bhyt(CO_SO_PATH)
+    batch = prepare_cases(ROOT, thu_muc=("bhyt",))
+    cases, errors = build_cases(batch.rows)
+    assert not errors and len(cases) == 17
+    for ca in cases:
+        expected = evaluate_case(_load_fixture_case(ca.ca_id), _fake_resolver, store, co_so)
+        file_ca = load_case(ROOT / "data/mock/bhyt" / f"{ca.ca_id}.json")
+        assert evaluate_case(file_ca, _fake_resolver, store, co_so) == expected
+        assert evaluate_case(ca, _fake_resolver, store, co_so) == expected
 
 
 def test_matching_ingredient_wrong_route_lists_allowed_routes_and_candidates() -> None:

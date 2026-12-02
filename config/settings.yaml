@@ -2,6 +2,7 @@ app:
   tra_cuu: "data/kb_curated/tra_cuu/tra_cuu.sqlite"
   tuong_tac: "data/kb_curated/tuong_tac/ddinter.sqlite"
   case_dir: "data/mock/demo"
+  case_dirs_bo_sung: ["data/mock/bhyt"]
   profile: "dev"                    # dev | test | demo
 
 chunking:
@@ -103,6 +104,7 @@ tracer:
       ra_moi_trieu: 0.0
 
 bhyt:
+  ten_goi_khac_tep: "data/kb_curated/bhyt/ten_goi_khac.yaml"
   nguon: "auto"                     # auto | file | db
   danh_muc_tep: "data/kb_curated/bhyt/danh_muc.jsonl"
   quy_dinh_chung_tep: "data/kb_curated/bhyt/quy_dinh_chung.yaml"

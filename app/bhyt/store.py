@@ -16,6 +16,7 @@ from typing import Any, Literal, Protocol
 
 import psycopg
 import yaml
+from pydantic import TypeAdapter
 
 from app.bhyt.models import (
     GHI_CHU_TY_LE,
@@ -27,6 +28,7 @@ from app.bhyt.models import (
     DongDanhMuc,
     NoiDungChoPhep,
     QuyDinhChung,
+    TenGoiKhacBHYT,
     ThanhPhanBHYT,
     TieuChi,
     TraCuuBHYT,
@@ -45,6 +47,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_NGAY_LAY = date(2026, 12, 2)
 _PG_CACHE_DEFAULT_TTL = 600
 _PG_CACHE_MAX_ITEMS = 2000
+_DEFAULT_TEN_GOI_PATH = _ROOT / "data/kb_curated/bhyt/ten_goi_khac.yaml"
 
 _SQL_VAN_BAN = (
     "SELECT van_ban_id, so_hieu, ngay_ky, hieu_luc_tu, hieu_luc_den, "
@@ -92,6 +95,11 @@ _SQL_DONG_UNMAPPED = (
     "SELECT 1 FROM tri_thuc.bhyt_danh_muc_hoat_chat hc WHERE hc.dong_id = d.dong_id"
     ") "
     "ORDER BY d.phu_luc ASC, d.stt ASC, d.thu_tu_dong ASC, d.dong_id ASC"
+)
+_SQL_DONG_BY_ID = (
+    _SQL_DONG_BY_HC.split("AND EXISTS (", 1)[0]
+    + "AND d.dong_id = ANY(%s) "
+    + "ORDER BY d.phu_luc, d.stt, d.thu_tu_dong, d.dong_id"
 )
 _SQL_THANH_PHAN_BY_DONG = (
     "SELECT hc.dong_id, hc.hoat_chat_id, "
@@ -155,6 +163,12 @@ class IngredientInfo:
 class BhytStore(Protocol):
     """Giao diện chỉ đọc của kho danh mục điều kiện chi trả BHYT."""
 
+    ten_goi_khac: Sequence[TenGoiKhacBHYT]
+
+    def dong_theo_id(self, dong_ids: Sequence[str]) -> list[DongDanhMuc]:
+        """Lấy các dòng của văn bản đang dùng theo mã dòng."""
+        ...
+
     def tra_cuu(self, hoat_chat_id: str) -> TraCuuBHYT:
         """Tra cứu các dòng danh mục BHYT theo hoat_chat_id."""
         ...
@@ -214,6 +228,15 @@ def load_quy_dinh_chung_yaml(path: Path | None) -> tuple[list[QuyDinhChung], Van
     return rules, extra_doc
 
 
+def load_ten_goi_khac(path: Path) -> tuple[TenGoiKhacBHYT, ...]:
+    """Thiếu tệp tên gọi trả rỗng; dữ liệu hỏng không được bỏ qua."""
+    if not path.is_file():
+        return ()
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entries = TypeAdapter(list[TenGoiKhacBHYT]).validate_python(raw)
+    return tuple(entries)
+
+
 def load_co_so_bhyt(path: Path) -> CoSoBHYT:
     """Đọc cấu hình cơ sở BHYT từ tệp YAML; thiếu tệp ném BhytChuaNapError."""
     if not path.is_file():
@@ -267,6 +290,7 @@ class _FileCatalogSnapshot:
     van_ban_dang_dung: VanBanBHYT
     van_ban_khac: tuple[VanBanBHYT, ...]
     by_hc: Mapping[str, tuple[BanGhiDanhMucBHYT, ...]]
+    by_id: Mapping[str, BanGhiDanhMucBHYT]
     unmapped_by_norm: Mapping[str, tuple[BanGhiDanhMucBHYT, ...]]
     so_dong_chua_anh_xa: int
 
@@ -281,8 +305,10 @@ class FileBhytStore:
         *,
         tieu_chi_dir: Path | None = None,
         ingredient_lookup: Callable[[str], IngredientInfo | None] | None = None,
+        ten_goi_khac_path: Path = _DEFAULT_TEN_GOI_PATH,
     ) -> None:
         self._danh_muc_path = Path(danh_muc_path)
+        self.ten_goi_khac = load_ten_goi_khac(ten_goi_khac_path)
         self._quy_dinh_path = Path(quy_dinh_chung_path) if quy_dinh_chung_path else None
         self._tieu_chi_dir = Path(tieu_chi_dir) if tieu_chi_dir else None
         self._ingredient_lookup = ingredient_lookup or _default_ingredient_lookup
@@ -361,6 +387,7 @@ class FileBhytStore:
             van_ban_dang_dung=default_van_ban(active_id, sha256=digest),
             van_ban_khac=tuple(default_van_ban(doc_id) for doc_id in doc_ids[1:]),
             by_hc={hid: tuple(items) for hid, items in by_hc_tmp.items()},
+            by_id={rec.dong_id: rec for rec in active_records},
             unmapped_by_norm={key: tuple(items) for key, items in unmapped_tmp.items()},
             so_dong_chua_anh_xa=unmapped_count,
         )
@@ -387,6 +414,15 @@ class FileBhytStore:
             self._rules_sig = signature
             self._rules = loaded
         return list(loaded[0]), loaded[1]
+
+    def dong_theo_id(self, dong_ids: Sequence[str]) -> list[DongDanhMuc]:
+        """Tra mã dòng từ ảnh chụp đã gộp tiêu chí, không cần mã hoạt chất."""
+        snapshot = self._load_catalog()
+        return [
+            row.to_dong_danh_muc(khop_theo_ten=True)
+            for code in sorted(set(dong_ids))
+            if (row := snapshot.by_id.get(code)) is not None
+        ]
 
     def tra_cuu(self, hoat_chat_id: str) -> TraCuuBHYT:
         """Tra cứu dòng danh mục BHYT của hoạt chất từ tệp JSONL cục bộ."""
@@ -523,8 +559,10 @@ class PgBhytStore:
         cache_ttl_seconds: float = _PG_CACHE_DEFAULT_TTL,
         max_cache_items: int = _PG_CACHE_MAX_ITEMS,
         clock: Callable[[], float] = time.monotonic,
+        ten_goi_khac_path: Path = _DEFAULT_TEN_GOI_PATH,
     ) -> None:
         self._db_url_getter = db_url_getter or self._default_db_url
+        self.ten_goi_khac = load_ten_goi_khac(ten_goi_khac_path)
         self._connection_factory = connection_factory or read_pool.connection
         self._cache_ttl = max(0.0, float(cache_ttl_seconds))
         self._max_cache_items = max(1, int(max_cache_items))
@@ -532,6 +570,9 @@ class PgBhytStore:
         self._lock = Lock()
         self._cache_generation = 0
         self._tra_cuu_cache: OrderedDict[str, tuple[float, TraCuuBHYT]] = OrderedDict()
+        self._dong_cache: OrderedDict[tuple[str, ...], tuple[float, list[DongDanhMuc]]] = (
+            OrderedDict()
+        )
         self._van_ban_cache: tuple[float, DanhSachVanBanBHYT] | None = None
 
     def clear_cache(self) -> None:
@@ -539,6 +580,7 @@ class PgBhytStore:
         with self._lock:
             self._cache_generation += 1
             self._tra_cuu_cache.clear()
+            self._dong_cache.clear()
             self._van_ban_cache = None
 
     def _get_cached_tra_cuu(self, hoat_chat_id: str) -> tuple[TraCuuBHYT | None, int]:
@@ -661,6 +703,47 @@ class PgBhytStore:
                 )
             )
         return grouped
+
+    def dong_theo_id(self, dong_ids: Sequence[str]) -> list[DongDanhMuc]:
+        """Tra mã dòng bằng tham số, có TTL và trần bộ đệm như tra hoạt chất."""
+        key = tuple(sorted(set(dong_ids)))
+        if not key:
+            return []
+        with self._lock:
+            gen = self._cache_generation
+            entry = self._dong_cache.get(key)
+            if self._cache_ttl > 0 and entry and self._clock() < entry[0]:
+                self._dong_cache.move_to_end(key)
+                return [row.model_copy(deep=True) for row in entry[1]]
+            self._dong_cache.pop(key, None)
+        try:
+            with self._open_connection() as conn:
+                active, _ = self._fetch_active_docs(conn)
+                rows = list(
+                    conn.execute(_SQL_DONG_BY_ID, (active.van_ban_id, list(key))).fetchall()
+                )
+                ids = [str(row["dong_id"]) for row in rows]
+                components = self._fetch_components(conn, ids)
+                criteria = self._fetch_criteria(conn, ids)
+                result = [
+                    _dong_from_row(
+                        row,
+                        components.get(str(row["dong_id"]), []),
+                        criteria.get(str(row["dong_id"]), []),
+                        khop_theo_ten=True,
+                    )
+                    for row in rows
+                ]
+        except psycopg.errors.UndefinedTable:
+            raise BhytChuaNapError("Bảng danh mục BHYT chưa được khởi tạo.") from None
+        except psycopg.Error:
+            raise DatabaseReadError("Không đọc được dữ liệu BHYT từ cơ sở dữ liệu.") from None
+        with self._lock:
+            if self._cache_ttl > 0 and gen == self._cache_generation:
+                while len(self._dong_cache) >= self._max_cache_items:
+                    self._dong_cache.popitem(last=False)
+                self._dong_cache[key] = (self._clock() + self._cache_ttl, result)
+        return [row.model_copy(deep=True) for row in result]
 
     def tra_cuu(self, hoat_chat_id: str) -> TraCuuBHYT:
         """Tra cứu các dòng danh mục BHYT của một hoạt chất trên PostgreSQL."""
@@ -830,16 +913,18 @@ def build_bhyt_store(settings: Settings | None = None) -> BhytStore:
         return PgBhytStore(
             db_url_getter=_get_url,
             cache_ttl_seconds=active_settings.bhyt.bo_dem_giay,
+            ten_goi_khac_path=_resolve_path(active_settings.bhyt.ten_goi_khac_tep),
         )
     return FileBhytStore(
         _resolve_path(active_settings.bhyt.danh_muc_tep),
         _resolve_path(active_settings.bhyt.quy_dinh_chung_tep),
         tieu_chi_dir=_resolve_path(active_settings.bhyt.thu_muc_tieu_chi),
+        ten_goi_khac_path=_resolve_path(active_settings.bhyt.ten_goi_khac_tep),
     )
 
 
 _STORE_LOCK = Lock()
-_STORE_KEY: tuple[str, str, str, str, str, int] | None = None
+_STORE_KEY: tuple[str, str, str, str, str, str, int] | None = None
 _STORE_INSTANCE: BhytStore | None = None
 _CO_SO_KEY: tuple[str, int, int] | None = None
 _CO_SO_INSTANCE: CoSoBHYT | None = None
@@ -893,6 +978,7 @@ def get_bhyt_store(settings: Settings | None = None) -> BhytStore:
         str(_resolve_path(active_settings.bhyt.danh_muc_tep)),
         str(_resolve_path(active_settings.bhyt.quy_dinh_chung_tep)),
         str(_resolve_path(active_settings.bhyt.thu_muc_tieu_chi)),
+        str(_resolve_path(active_settings.bhyt.ten_goi_khac_tep)),
         active_settings.database.url_env,
         active_settings.bhyt.bo_dem_giay,
     )

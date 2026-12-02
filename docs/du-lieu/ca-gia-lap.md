@@ -1,6 +1,6 @@
 # Ca giả lập – ca demo, hồ sơ nhiều đợt và đáp án
 
-Cập nhật: 19/11/2026. Người ghi: Codex, đọc trực tiếp khóa JSON và mã ứng dụng; không chép nội dung ca.
+Cập nhật: 02/12/2026 (BHYT-B4b-fix-1). Người ghi: Codex; không chép nội dung ca.
 
 | Mục | Giá trị |
 |:--|:--|
@@ -635,3 +635,11 @@ Lệnh kiểm bộ dữ liệu tạm: `uv run --offline --no-sync pytest -q -p n
 ### Điều chỉnh 27/11/2026 – fix-2
 
 Không thay đổi tệp nguồn, trường hay số dòng của các bộ dữ liệu tạm. Gateway giữ giá trị ISO 8601 hợp lệ trong cột `thoi_gian` để dựng hình; mẫu gửi LLM vẫn che ngày, các ô chữ khác vẫn che định danh. Căn cứ lịch dùng và tổng 24 giờ đổi thành `tinh:lich_dung`; văn bản căn cứ có tổng và số liều theo từng mức liều thực tế trong cửa sổ tính. Kiểm tra ngoại tuyến: `uv run --offline --no-sync pytest -q -p no:cacheprovider tests/agent/test_tool_lay_du_lieu_ca.py --basetemp %TEMP%/vz2-fix2-case`.
+
+## Điều chỉnh nguồn ca 02/12/2026 – BHYT-B4b-fix-1
+
+`read_cases(root)` và các lượt nạp/đối chiếu mặc định chỉ đọc 6 ca demo và 60 hồ sơ giả lập (66 ca). Tham số `thu_muc` chọn riêng các thư mục; `data/mock/bhyt/*.json` gồm 17 ca (BHYT-01…BHYT-16 và BHYT-16b), chỉ nạp khi được chọn. Không nối bộ BHYT vào chế độ tệp của app.
+
+Bộ BHYT dùng cấu trúc ca demo; các trường bổ sung gồm `phieu_hoi_chan[]` (`phieu_hoi_chan_id`, `thoi_diem`, `ly_do`, `thanh_phan_vai_tro`, `ket_luan`, `hoat_chat_ids`) và `y_lenh_cho_duyet.chi_tiet[].doi_tuong_thanh_toan`. Có 1 phiếu hội chẩn trong 17 ca. Đợt sửa này không đổi tệp ca, trường hay số bản ghi nguồn.
+
+Kiểm tra ngoại tuyến: `uv run --offline --no-sync --no-env-file python -m app.db load cases --dry-run` (66 người bệnh, 93 đợt, 228 y lệnh); thêm `--chi-thu-muc bhyt` cho 17 người bệnh, 17 đợt, 17 y lệnh và 1 phiếu. Che định danh ở chế độ DB đọc hành chính trực tiếp từ DB; kiểm thử dùng hàng ánh xạ trong bộ nhớ, kiểm cả 66 ca cũ và 17 ca BHYT, không kết nối DB thật.

@@ -15,6 +15,7 @@ from app.db.sources import (
     SourceError,
     prepare,
     prepare_administrative,
+    prepare_cases,
     prepare_treatment_sheets,
     read_embeddings,
 )
@@ -58,6 +59,7 @@ def parser() -> argparse.ArgumentParser:
     )
     load.add_argument("--dry-run", action="store_true")
     load.add_argument("--replace", action="store_true")
+    load.add_argument("--chi-thu-muc", choices=("demo", "hoso_gia_lap", "bhyt"))
     load.add_argument(
         "--tra-cuu",
         type=Path,
@@ -172,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = parser().parse_args(argv)
+    if getattr(args, "chi_thu_muc", None) is not None:
+        if args.group != "cases" or args.replace:
+            parser().error("--chi-thu-muc chỉ dùng với load cases và không được kèm --replace")
     reset = args.command == "reset" or bool(getattr(args, "reset", False))
     if reset and not args.yes:
         print(
@@ -219,7 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in ("all", "verify"):
             batches = [prepare(group, ROOT) for group in ("cases", "kb", "ddinter")]
         elif args.command == "load":
-            batches = [prepare("kb" if args.group == "embeddings" else args.group, ROOT)]
+            if args.group == "cases" and args.chi_thu_muc:
+                batches = [prepare_cases(ROOT, thu_muc=(args.chi_thu_muc,))]
+            else:
+                batches = [prepare("kb" if args.group == "embeddings" else args.group, ROOT)]
         if args.command in ("all", "verify") or (
             args.command == "load" and args.group == "embeddings"
         ):

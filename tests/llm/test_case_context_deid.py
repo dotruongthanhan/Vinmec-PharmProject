@@ -1,5 +1,6 @@
 """Kiểm thử T48: che theo trường, gửi tối thiểu, mã bản ghi tạm và khôi phục ở bước tổng hợp."""
 
+import json
 import re
 import unicodedata
 from pathlib import Path
@@ -7,8 +8,9 @@ from pathlib import Path
 import pytest
 
 from app.container import build_container
-from app.db.reader import load_source_cases
-from app.db.sources import read_cases
+from app.db.administrative import build_administrative
+from app.db.reader import build_cases, load_source_cases
+from app.db.sources import prepare_cases, read_cases
 from app.deid.known import IdentifierLookupError
 from app.domain.models import CaBenh, DienBien
 from app.llm.case_context import build_case_bundle, build_case_context
@@ -34,8 +36,9 @@ def _forbidden_values(raw: dict) -> list[str]:
     values = [admin["ho_ten"], contact.get("ho_ten"), (admin.get("bhyt") or {}).get("so_the")]
     phone = contact.get("dien_thoai") or ""
     values += [phone, phone.replace(" ", "")]
-    year, month, day = admin["ngay_sinh"].split("-")
-    values += [admin["ngay_sinh"], f"{day}/{month}/{year}", f"{int(day)}/{int(month)}/{year}"]
+    if admin.get("ngay_sinh"):
+        year, month, day = admin["ngay_sinh"].split("-")
+        values += [admin["ngay_sinh"], f"{day}/{month}/{year}", f"{int(day)}/{int(month)}/{year}"]
     address = admin.get("dia_chi") or {}
     values += [address.get(key) for key in ("thon_pho", "xa_phuong", "huyen")]
     values += [", ".join(address[key] for key in address if address[key])]
@@ -59,13 +62,29 @@ def _all_cases() -> list[CaBenh]:
     return load_source_cases(ROOT)
 
 
-def test_no_administrative_value_reaches_the_prompt_for_every_mock_case() -> None:
+def test_no_administrative_value_reaches_the_prompt_for_every_mock_case(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     container = build_container("test")
     raws = _raw_by_case()
     cases = _all_cases()
-    assert len(cases) >= 66
+    assert len(cases) == 66
+    bhyt_paths = sorted((ROOT / "data/mock/bhyt").glob("*.json"))
+    raws.update({path.stem: json.loads(path.read_text(encoding="utf-8")) for path in bhyt_paths})
+    batch = prepare_cases(ROOT, thu_muc=("bhyt",))
+    bhyt_cases, errors = build_cases(batch.rows)
+    assert not errors and len(bhyt_cases) == len(bhyt_paths) == 17
+    cases.extend(bhyt_cases)
+    monkeypatch.setattr(
+        "app.db.administrative.read_administrative",
+        lambda patient_ids: build_administrative(batch.rows, patient_ids),
+    )
 
     for case in cases:
+        is_bhyt = case.ca_id.startswith("BHYT-")
+        monkeypatch.setenv("CASE_SOURCE", "db" if is_bhyt else "file")
+        if is_bhyt:
+            case = _with_free_text(case, " ".join(_forbidden_values(raws[case.ca_id])))
         bundle = build_case_bundle(
             case, run_case(case, container.renal_rules), container.settings.case_context
         )
