@@ -112,6 +112,21 @@ _MAX_ASK_SOURCES_PER_KEY = 200
 _INTERACTION_EXCLUDED = {"dich_truyen_dien_giai", "duoc_lieu"}
 
 
+def evaluate_case_bhyt(ca: CaBenh, *, store: BhytStore, co_so: CoSoBHYT) -> KetQuaBHYTCa:
+    """Chấm BHYT dùng chung cho API và ngữ cảnh hỏi đáp, không lưu kết quả."""
+    resolver = container_mod.get_rule_context().resolver
+
+    def _resolve(ca: CaBenh, line: ChiTietYLenh) -> KetQuaPhanGiai:
+        if resolver is None:
+            return KetQuaPhanGiai(
+                trang_thai="khong_nhan_dien",
+                ly_do="Chưa nạp chỉ mục phân giải hoạt chất",
+            )
+        return resolver.resolve_line(ca, line)
+
+    return evaluate_case(ca, _resolve, store, co_so)
+
+
 def _ask_source_key(case_id: str, principal: Principal | None) -> str:
     """Tách kho đoạn nguồn hỏi đáp chung theo người dùng, giữ khoá theo ca như cũ."""
     if case_id == "__global__":
@@ -646,18 +661,7 @@ class CaseService:
         self._ensure_cases()
         with self._lock:
             case = self._get_case(case_id)
-        ctx = container_mod.get_rule_context()
-        resolver = ctx.resolver
-
-        def _resolve(ca: CaBenh, line: ChiTietYLenh) -> KetQuaPhanGiai:
-            if resolver is None:
-                return KetQuaPhanGiai(
-                    trang_thai="khong_nhan_dien",
-                    ly_do="Chưa nạp chỉ mục phân giải hoạt chất",
-                )
-            return resolver.resolve_line(ca, line)
-
-        return evaluate_case(case, _resolve, store, co_so)
+        return evaluate_case_bhyt(case, store=store, co_so=co_so)
 
     def _persist_review_if_needed(
         self,

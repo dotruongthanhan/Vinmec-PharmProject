@@ -12,13 +12,14 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from contextlib import nullcontext
 from contextvars import copy_context
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.agent.minh_hoa.models import KhoiMinhHoa
+from app.bhyt import store as bhyt_store
 from app.config.settings import CaseContextSettings
 from app.core.errors import ProviderError
 from app.core.interfaces import LLMClient, Retriever
@@ -31,6 +32,7 @@ from app.domain.loader import ingredients_of
 from app.domain.models import CaBenh, ChiTietYLenh
 from app.llm.case_context import (
     RecordIdMap,
+    build_bhyt_context,
     build_case_bundle,
     format_num,
     open_deid_session,
@@ -172,6 +174,7 @@ class NguCanhCa:
     allowed_calc_ids: set[str]
     allowed_numbers: list[float]
     priority_chunk_ids: set[str]
+    warnings: list[str] = field(default_factory=list)
 
 
 def _log_rejection(step: str, reason: str, chunks: int = 0) -> str:
@@ -684,6 +687,19 @@ def chuan_bi_ngu_canh_ca(
     bundle = build_case_bundle(ca, active_result, case_settings, session=session)
     goi = bundle.goi
     ids = bundle.ma_ban_ghi
+    bhyt_block = ""
+    try:
+        # Nhập tại lúc gọi để tránh vòng phụ thuộc service -> bộ hỏi đáp.
+        from app.api.service import evaluate_case_bhyt
+
+        bhyt_result = evaluate_case_bhyt(
+            ca, store=bhyt_store.get_bhyt_store(), co_so=bhyt_store.get_co_so_bhyt()
+        )
+        bhyt_block = build_bhyt_context(ca, bhyt_result, ids, bundle.warnings, session)
+    except Exception:
+        warning = "Không có kết quả BHYT trong ngữ cảnh hỏi đáp; bỏ qua khối BHYT."
+        bundle.warnings.append(warning)
+        _LOGGER.warning(warning)
     anh_xa = session.anh_xa
     allowed_record_ids = set(goi.ban_ghi_ids)
     allowed_calc_ids = {cs.cong_thuc for cs in active_result.chi_so if cs.ket_qua is not None}
@@ -695,6 +711,7 @@ def chuan_bi_ngu_canh_ca(
         ai_result,
         session,
     )
+    allowed_numbers.extend(numbers_in_text(_sanitize_markers(bhyt_block)))
 
     priority_block, priority_chunk_ids = _format_priority_finding(
         nhan_dinh_id,
@@ -704,7 +721,9 @@ def chuan_bi_ngu_canh_ca(
         session,
     )
     ai_block = _format_ai_section(ai_result, ids, session)
-    context_parts = [part for part in (priority_block, goi.van_ban_ca, ai_block) if part.strip()]
+    context_parts = [
+        part for part in (priority_block, goi.van_ban_ca, ai_block, bhyt_block) if part.strip()
+    ]
     van_ban_ca = _sanitize_markers("\n\n".join(context_parts))
     return NguCanhCa(
         active_result=active_result,
@@ -715,6 +734,7 @@ def chuan_bi_ngu_canh_ca(
         allowed_calc_ids=allowed_calc_ids,
         allowed_numbers=allowed_numbers,
         priority_chunk_ids=priority_chunk_ids,
+        warnings=bundle.warnings,
     )
 
 

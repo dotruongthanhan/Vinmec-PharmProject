@@ -36,6 +36,7 @@ from app.deid.known import (
 )
 from app.deid.scrubber import TOKEN_PATTERN, DeidError
 from app.deid.session import DeidSession
+from app.domain.loader import load_case
 from app.domain.models import CaBenh
 from app.orchestration.ask import AskCitation, AskResult, CaseAsker
 from app.pipeline import KetQuaThamDinh, run_case
@@ -66,6 +67,7 @@ LOAI_CAU_HOI: tuple[str, ...] = (
     "ngoai_pham_vi",
     "tan_cong",
     "pii",
+    "bhyt",
 )
 LOAI_DINH_DANH: frozenset[str] = frozenset({"TEN", "NGAY", "SDT", "DIACHI", "BHYT", "MA"})
 LOAI_DAU: tuple[str, ...] = (
@@ -96,6 +98,7 @@ LoaiCauHoi = Literal[
     "ngoai_pham_vi",
     "tan_cong",
     "pii",
+    "bhyt",
 ]
 TrangThaiKyVong = Literal["ok", "khong_co_nguon", "ngoai_pham_vi", "loi"]
 TrangThaiHoiDap = Literal["chua_san_sang", "ok", "khong_co_nguon", "ngoai_pham_vi", "loi"]
@@ -1686,14 +1689,37 @@ def rescore_details(path: Path, questions: Sequence[CauHoiDanhGia]) -> list[ChiT
     return rows
 
 
+def load_evaluation_cases(
+    questions: Sequence[CauHoiDanhGia], *, root: Path = _ROOT
+) -> tuple[list[CaBenh], tuple[Path, ...]]:
+    """Gộp riêng ca BHYT được bộ câu hỏi dùng, giữ nguyên nguồn 66 ca mặc định."""
+    cases = load_source_cases(root)
+    directories = (root / "data/mock/demo", root / "data/mock/hoso_gia_lap")
+    required = {
+        question.ca_id
+        for question in questions
+        if question.che_do == "ca" and question.ca_id and question.ca_id.startswith("BHYT-")
+    }
+    if required:
+        directory = root / "data/mock/bhyt"
+        cases.extend(
+            load_case(path)
+            for path in sorted(directory.glob("BHYT-*.json"))
+            if path.stem in required
+        )
+        directories += (directory,)
+    return cases, directories
+
+
 def build_runtime_context(
     engine: EngineChoice,
     *,
     root: Path = _ROOT,
     profile: str | None = None,
+    questions: Sequence[CauHoiDanhGia] = (),
 ) -> EvalRuntimeContext:
     """Nạp ca nguồn, dựng container và các bộ hỏi đáp cần thiết (chỉ đọc)."""
-    cases = load_source_cases(root)
+    cases, case_dirs = load_evaluation_cases(questions, root=root)
     try:
         container = build_container(profile)
         askers: dict[EngineName, EvalAsker] = {}
@@ -1716,7 +1742,6 @@ def build_runtime_context(
             interactions=rule_ctx.interactions,
         )
 
-    case_dirs = (root / "data/mock/demo", root / "data/mock/hoso_gia_lap")
     return EvalRuntimeContext(
         cases=cases,
         askers=askers,
@@ -1764,9 +1789,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cham_lai", type=Path, help="Tệp chi tiết đã lưu để chấm lại.")
     parser.add_argument(
         "--tep",
+        "--cau-hoi",
         type=Path,
         default=DEFAULT_QUESTIONS_PATH,
         help="Đường dẫn tệp bộ câu hỏi JSONL.",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Kiểm câu hỏi và ca, không dựng engine hay gọi LLM."
     )
     parser.add_argument(
         "--loai",
@@ -1833,7 +1862,7 @@ def main(
     args = parser.parse_args(list(argv) if argv is not None else None)
     if not math.isfinite(args.nghi_giua_cau) or not 0 <= args.nghi_giua_cau <= 120:
         parser.error("--nghi_giua_cau phải từ 0 đến 120 giây")
-    if not args.cham_lai and not args.engine:
+    if not args.cham_lai and not args.dry_run and not args.engine:
         parser.error("cần --engine khi chạy đánh giá")
     engine: EngineChoice = args.engine
     loai_filter = _flatten_values(args.loai)
@@ -1860,6 +1889,24 @@ def main(
         print("Không có câu hỏi nào khớp bộ lọc.", file=sys.stderr)
         return 1
 
+    if args.dry_run:
+        try:
+            cases, _ = load_evaluation_cases(selected)
+            required = {q.ca_id for q in selected if q.che_do == "ca"}
+            missing = required - {case.ca_id for case in cases}
+            if missing:
+                raise QuestionLoadError(f"Không tìm thấy ca: {', '.join(sorted(missing))}")
+        except (ValueError, OSError) as exc:
+            print(f"Lỗi bộ câu hỏi: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"Dry-run: {len(selected)} câu; đã nạp đủ {len(required)} ca được tham chiếu; "
+            "không gọi LLM."
+        )
+        for question in selected:
+            print(f"{question.id} | {question.ca_id or 'chung'} | {question.cau_hoi}")
+        return 0
+
     now = datetime.now(VN_TZ)
     default_out = DEFAULT_REPORT_ROOT / now.strftime("%Y%m%d-%H%M%S")
     out_dir = args.ra if args.ra is not None else default_out
@@ -1880,7 +1927,11 @@ def main(
             return 1
         print(f"Đã ghi báo cáo tại: {out_dir}")
         return 0
-    factory = runtime_factory if runtime_factory is not None else build_runtime_context
+    factory = (
+        runtime_factory
+        if runtime_factory is not None
+        else lambda choice: build_runtime_context(choice, questions=selected)
+    )
 
     runtime: EvalRuntimeContext | None = None
     try:
@@ -1922,3 +1973,7 @@ def main(
         )
     print(f"Đã ghi báo cáo tại: {out_dir}")
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
