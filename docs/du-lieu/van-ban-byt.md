@@ -24,7 +24,7 @@ Kích thước dưới đây là số byte đo trực tiếp ngày 19/11/2026, g
 
 | Tầng | Đường dẫn | Số tệp / kích thước | Giữ lâu dài? |
 |:--|:--|--:|:--|
-| Thô | `data/kb_sources/van_ban_byt/` | 7 tệp: 4 PDF, 3 JSON; **30.306.957 byte** | Có: giữ nguyên PDF và manifest để đối chiếu |
+| Thô | `data/kb_sources/van_ban_byt/` | 9 tệp: 4 PDF, 1 HTML, 4 JSON; **34.825.246 byte** (cập nhật 02/12/2026 thêm gói `tt20_html/`) | Có: giữ nguyên PDF, HTML và manifest để đối chiếu |
 | Trung gian | Chưa có tệp BYT được nhận diện trong `data/kb_staging/` | Chưa tạo; chưa có kích thước tầng BYT | Chưa áp dụng |
 | Bộ tra / đoạn app đọc | Chưa có tệp BYT được nhận diện trong `data/kb_curated/`; `chunks.jsonl` hiện có **0 đoạn** với `nguon` là `byt` hoặc `van_ban_byt` | Chưa ingest BYT; chưa có kích thước bộ tra BYT | Chưa áp dụng |
 
@@ -42,6 +42,9 @@ Chi tiết tầng thô:
 | `qd5631_2020/` | 2 | 1.666.104 | — |
 | `qd5631_2020/qd5631_duytan.pdf` | 1 | 1.664.757 | 30 |
 | `qd5631_2020/manifest.json` | 1 | 1.347 | — |
+| `tt20_html/` *(thêm 02/12/2026, HTML thứ cấp)* | 2 | 4.518.289 | — |
+| `tt20_html/tt20-2022-tt-byt.html` | 1 | 4.515.883 | — (PL I: 1.239 dòng, 1.037 STT, 1.133 dòng thuốc; PL II: 63 dòng, 59 STT) |
+| `tt20_html/manifest.json` | 1 | 2.406 | — |
 
 Số trang được đếm từ dấu ngắt trang của `pdftotext`, không phải đếm dòng văn bản. Quét tên đường dẫn trong hai tầng sau không tìm thấy `van_ban_byt`, `vbhn15`, `tt37`, `qd5631`; kết hợp với kiểm nguồn từng dòng `chunks.jsonl` và tìm mã nguồn app để xác định trạng thái chưa ingest.
 

@@ -6,6 +6,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.agent.minh_hoa.models import KhoiMinhHoa
+from app.bhyt.models import DanhSachVanBanBHYT as DanhSachVanBanBHYT
+from app.bhyt.models import DongDanhMuc as DongDanhMuc
+from app.bhyt.models import NoiDungChoPhep as NoiDungChoPhep
+from app.bhyt.models import QuyDinhChung as QuyDinhChung
+from app.bhyt.models import ThanhPhanBHYT as ThanhPhanBHYT
+from app.bhyt.models import TieuChi as TieuChi
+from app.bhyt.models import TraCuuBHYT as TraCuuBHYT
+from app.bhyt.models import VanBanBHYT as VanBanBHYT
 from app.kb.interactions.models import MaTranTuongTac as MaTranTuongTac
 
 MucDoMa = Literal["nghiem_trong", "can_luu_y"] | None

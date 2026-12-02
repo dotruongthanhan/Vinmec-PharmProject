@@ -19,6 +19,7 @@ import type {
   PhanHoiDaGhi,
   TienTrinhHoiDap,
   TinhCongThucYeuCau,
+  TraCuuBHYT,
   TraLoi,
   TraTuongTacYeuCau,
   TrangThaiBuocAI,
@@ -63,6 +64,8 @@ export interface ReviewApiClient {
   searchDrugs(params: { q?: string; trang?: number; soDong?: number }, options?: { signal?: AbortSignal }): Promise<DanhSachThuoc>
   suggestDrugs(q: string, options?: { signal?: AbortSignal; gioiHan?: number }): Promise<KetQuaGoiYThuoc>
   getDrug(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<ChiTietThuoc>
+  /** Tra cứu điều kiện chi trả BHYT theo hoạt chất (hợp đồng v1.11). */
+  getBhytThuoc(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<TraCuuBHYT>
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac>
   getFormulas(options?: { signal?: AbortSignal }): Promise<DanhMucCongThuc>
   calculateFormula(ma: string, payload: TinhCongThucYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaCongThuc>
@@ -192,13 +195,35 @@ function extractApiError(parsed: unknown): { ma: string; thong_bao: string } | n
     return null
   }
   const loi = parsed['loi']
-  if (!isRecordObject(loi)) {
-    return null
+  if (isRecordObject(loi)) {
+    const ma = loi['ma']
+    const thongBao = loi['thong_bao']
+    if (typeof ma === 'string' && typeof thongBao === 'string') {
+      return { ma, thong_bao: thongBao }
+    }
   }
-  const ma = loi['ma']
-  const thongBao = loi['thong_bao']
-  if (typeof ma === 'string' && typeof thongBao === 'string') {
-    return { ma, thong_bao: thongBao }
+  const directCode = parsed['ma_loi']
+  if (typeof directCode === 'string' && directCode.trim() !== '') {
+    const thongBao =
+      typeof parsed['thong_bao'] === 'string' && parsed['thong_bao'].trim() !== ''
+        ? parsed['thong_bao']
+        : directCode === 'bhyt_chua_nap'
+          ? 'Chưa có dữ liệu BHYT.'
+          : directCode
+    return { ma: directCode, thong_bao: thongBao }
+  }
+  const detail = parsed['detail']
+  if (isRecordObject(detail)) {
+    const detailCode = detail['ma_loi']
+    if (typeof detailCode === 'string' && detailCode.trim() !== '') {
+      const thongBao =
+        typeof detail['thong_bao'] === 'string' && detail['thong_bao'].trim() !== ''
+          ? detail['thong_bao']
+          : detailCode === 'bhyt_chua_nap'
+            ? 'Chưa có dữ liệu BHYT.'
+            : detailCode
+      return { ma: detailCode, thong_bao: thongBao }
+    }
   }
   return null
 }
@@ -470,6 +495,10 @@ export class ApiClient implements ReviewApiClient {
 
   getDrug(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<ChiTietThuoc> {
     return this.request<ChiTietThuoc>(`/thuoc/${encodeURIComponent(hoatChatId)}`, { signal: options?.signal })
+  }
+
+  getBhytThuoc(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<TraCuuBHYT> {
+    return this.request<TraCuuBHYT>(`/bhyt/thuoc/${encodeURIComponent(hoatChatId)}`, { signal: options?.signal })
   }
 
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac> {

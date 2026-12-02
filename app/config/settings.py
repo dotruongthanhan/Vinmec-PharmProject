@@ -83,6 +83,14 @@ def load_kb_source() -> Literal["auto", "file", "db"]:
     return cast(Literal["auto", "file", "db"], value)
 
 
+def load_bhyt_source() -> Literal["auto", "file", "db"]:
+    """Chọn nguồn danh mục BHYT từ biến môi trường BHYT_SOURCE; mặc định auto."""
+    value = os.getenv("BHYT_SOURCE", "auto").strip().lower()
+    if value not in ("auto", "file", "db"):
+        raise ConfigError("BHYT_SOURCE phải là auto, file hoặc db")
+    return cast(Literal["auto", "file", "db"], value)
+
+
 def load_case_cache_ttl() -> int:
     """Đọc TTL của bộ đệm ca DB, giới hạn từ 10 đến 600 giây."""
     try:
@@ -379,6 +387,16 @@ def assert_tracer_settings_allowed(tracer: TracerSettings) -> None:
         )
 
 
+class BhytSettings(BaseModel):
+    """Cấu hình nguồn dữ liệu và đường dẫn danh mục điều kiện chi trả BHYT."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    nguon: Literal["auto", "file", "db"] = "auto"
+    danh_muc_tep: str = "data/kb_curated/bhyt/danh_muc.jsonl"
+    quy_dinh_chung_tep: str = "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+
+
 class AppSettings(BaseModel):
     """Thư mục ca và tên hồ sơ chạy."""
 
@@ -413,6 +431,7 @@ class Settings(BaseModel):
     orchestration: OrchestrationSettings = OrchestrationSettings(engine="tuan_tu")
     ask: AskSettings = AskSettings()
     tracer: TracerSettings = Field(default_factory=TracerSettings)
+    bhyt: BhytSettings = Field(default_factory=BhytSettings)
 
 
 def _read_yaml(path: Path) -> dict:
@@ -449,6 +468,12 @@ def load_settings(profile: str | None = None, config_dir: Path | None = None) ->
         app_raw = raw.get("app")
         if isinstance(app_raw, dict):
             app_raw["kb_source"] = load_kb_source()
+    if "BHYT_SOURCE" in os.environ:
+        bhyt_raw = raw.get("bhyt")
+        if not isinstance(bhyt_raw, dict):
+            bhyt_raw = {}
+            raw["bhyt"] = bhyt_raw
+        bhyt_raw["nguon"] = load_bhyt_source()
     try:
         settings = Settings.model_validate(raw)
     except ValidationError as exc:

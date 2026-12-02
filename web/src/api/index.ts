@@ -69,6 +69,7 @@ function createLazyMockClient(): ReviewApiClient {
     searchDrugs: async (params, options) => (await load()).searchDrugs(params, options),
     suggestDrugs: async (q, options) => (await load()).suggestDrugs(q, options),
     getDrug: async (hoatChatId, options) => (await load()).getDrug(hoatChatId, options),
+    getBhytThuoc: async (hoatChatId, options) => (await load()).getBhytThuoc(hoatChatId, options),
     checkInteractions: async (payload, options) => (await load()).checkInteractions(payload, options),
     getFormulas: async (options) => (await load()).getFormulas(options),
     calculateFormula: async (ma, payload, options) => (await load()).calculateFormula(ma, payload, options),

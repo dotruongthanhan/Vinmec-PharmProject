@@ -101,3 +101,8 @@ tracer:
     gemini-3.5-flash-lite:
       vao_moi_trieu: 0.0
       ra_moi_trieu: 0.0
+
+bhyt:
+  nguon: "auto"                     # auto | file | db
+  danh_muc_tep: "data/kb_curated/bhyt/danh_muc.jsonl"
+  quy_dinh_chung_tep: "data/kb_curated/bhyt/quy_dinh_chung.yaml"

@@ -2,7 +2,8 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Path, Query, Request, Response
+from fastapi.responses import JSONResponse
 
 from app.api import formulas, lookup
 from app.api import schemas as s
@@ -11,6 +12,7 @@ from app.api.service import CaseService
 from app.auth.dependencies import require_role, revoke_current_session
 from app.auth.principal import Principal
 from app.auth.roles import ADMIN, CLINICAL_PHARMACIST
+from app.bhyt.store import BhytChuaNapError, BhytStore, HoatChatKhongTonTaiError, get_bhyt_store
 
 router = APIRouter(prefix="/api")
 _allowed = require_role(CLINICAL_PHARMACIST, ADMIN)
@@ -22,6 +24,14 @@ LogoutCaller = Annotated[Principal, Depends(require_role(CLINICAL_PHARMACIST, AD
 def _service(request: Request) -> CaseService:
     """Lấy dịch vụ được gắn trên ứng dụng, thuận tiện tiêm khi kiểm thử."""
     return request.app.state.service
+
+
+def _bhyt_store(request: Request) -> BhytStore:
+    """Lấy kho BHYT gắn trên app.state khi kiểm thử; không thì dựng theo cấu hình."""
+    store = getattr(request.app.state, "bhyt_store", None)
+    if store is not None:
+        return store
+    return get_bhyt_store()
 
 
 @router.get("/health")
@@ -207,6 +217,53 @@ def drug_detail(hoat_chat_id: str, response: Response, principal: Caller) -> s.C
     """Toàn bộ thông tin tra cứu của một hoạt chất, mỗi phần ghi nguồn."""
     response.headers["Cache-Control"] = "private, no-store"
     return lookup.drug_detail(hoat_chat_id)
+
+
+@router.get("/bhyt/thuoc/{hoat_chat_id}", response_model=s.TraCuuBHYT)
+def bhyt_drug_detail(
+    hoat_chat_id: Annotated[str, Path(min_length=1, max_length=80, pattern="^[a-z0-9_]+$")],
+    request: Request,
+    response: Response,
+    principal: Caller,
+) -> s.TraCuuBHYT | JSONResponse:
+    """Tra cứu điều kiện chi trả BHYT theo hoạt chất; không ghi mã thuốc kèm người dùng vào log."""
+    del principal
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return _bhyt_store(request).tra_cuu(hoat_chat_id)
+    except BhytChuaNapError:
+        request.state.ma_loi = "bhyt_chua_nap"
+        return JSONResponse(
+            status_code=503,
+            content={"ma_loi": "bhyt_chua_nap"},
+            headers={"Cache-Control": "private, no-store"},
+        )
+    except HoatChatKhongTonTaiError:
+        raise HTTPException(
+            404,
+            detail={"ma": "khong_tim_thay", "thong_bao": "Không tìm thấy hoạt chất."},
+            headers={"Cache-Control": "private, no-store"},
+        ) from None
+
+
+@router.get("/bhyt/van-ban", response_model=s.DanhSachVanBanBHYT)
+def bhyt_documents(
+    request: Request,
+    response: Response,
+    principal: Caller,
+) -> s.DanhSachVanBanBHYT | JSONResponse:
+    """Danh sách văn bản danh mục BHYT đang áp dụng và các văn bản liên quan."""
+    del principal
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return _bhyt_store(request).van_ban()
+    except BhytChuaNapError:
+        request.state.ma_loi = "bhyt_chua_nap"
+        return JSONResponse(
+            status_code=503,
+            content={"ma_loi": "bhyt_chua_nap"},
+            headers={"Cache-Control": "private, no-store"},
+        )
 
 
 @router.post("/tuong-tac", response_model=s.KetQuaTraTuongTac)

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import psycopg
 
+from app.bhyt.store import BhytStore, build_bhyt_store
 from app.config.settings import (
     Settings,
     assert_tracer_settings_allowed,
@@ -217,6 +218,11 @@ class Container:
             return None
 
     @_LockedCachedProperty
+    def bhyt_store(self) -> BhytStore:
+        """Dựng kho tra cứu BHYT lười theo cấu hình `bhyt.nguon`."""
+        return build_bhyt_store(self.settings)
+
+    @_LockedCachedProperty
     def rule_context(self) -> RuleContext:
         ctx = RuleContext(self.renal_rules, self.drug_resolver, self.interaction_store)
         tra_cuu_source = (
@@ -329,7 +335,7 @@ class Container:
         danh_muc.dang_ky(LayDuLieuCa())
         danh_muc.dang_ky(TimDoanNguon(self.evidence_retriever, DrugNameIndex.load().resolve))
         danh_muc.dang_ky(DocDoanMoRong(self.evidence_retriever))
-        danh_muc.dang_ky(TraThuoc())
+        danh_muc.dang_ky(TraThuoc(bhyt_store=self.bhyt_store))
         danh_muc.dang_ky(TinhChiSo())
         danh_muc.dang_ky(VeBieuDo())
 

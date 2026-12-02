@@ -1,4 +1,5 @@
 import { ApiError } from './client.ts'
+import { buildMockBhytThuoc } from './mockBhyt.ts'
 import { MOCK_DRUGS, MOCK_FORMULAS, buildMockDrugDetail } from './mockLookup.ts'
 import { foldName } from '../lib/lookup.ts'
 import type { ReviewApiClient } from './client.ts'
@@ -34,6 +35,7 @@ import type {
   PhanHoiMa,
   TienTrinhHoiDap,
   TinhCongThucYeuCau,
+  TraCuuBHYT,
   TraTuongTacYeuCau,
   TraLoi,
 } from './types.ts'
@@ -1156,6 +1158,24 @@ export class MockClient implements ReviewApiClient {
       throw new ApiError('khong_tim_thay', `Không tìm thấy hoạt chất ${hoatChatId}.`, 404)
     }
     return detail
+  }
+
+  async getBhytThuoc(
+    hoatChatId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<TraCuuBHYT> {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Đã huỷ yêu cầu.', 'AbortError')
+    }
+    await this.waitDelay()
+    if (options?.signal?.aborted) {
+      throw new DOMException('Đã huỷ yêu cầu.', 'AbortError')
+    }
+    const result = buildMockBhytThuoc(hoatChatId)
+    if (!result) {
+      throw new ApiError('khong_tim_thay', `Không tìm thấy hoạt chất ${hoatChatId}.`, 404)
+    }
+    return cloneData(result)
   }
 
   async checkInteractions(payload: TraTuongTacYeuCau): Promise<KetQuaTraTuongTac> {
