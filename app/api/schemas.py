@@ -193,9 +193,26 @@ class NhanDinh(ApiModel):
     trich_dan: list[TrichDan] = Field(default_factory=list)
 
 
+class OrderLineMeta(ApiModel):
+    """Thông tin nguồn của từng dòng, cùng thứ tự với bảng y lệnh."""
+
+    chi_tiet_y_lenh_id: str
+    trang_thai_dong: str | None = None
+    bat_dau: datetime | None = None
+    ket_thuc: datetime | None = None
+    cach_dung: str | None = Field(default=None, max_length=500)
+
+    @field_validator("cach_dung", mode="before")
+    @classmethod
+    def truncate_instructions(cls, value: Any) -> Any:
+        """Cắt cách dùng khi xuất, không đổi dữ liệu nguồn."""
+        return value[:500] if isinstance(value, str) else value
+
+
 class BangYLenh(ApiModel):
     cot: list[str]
     dong: list[dict[str, str]]
+    dong_meta: list[OrderLineMeta] = Field(default_factory=list)
 
 
 class Findings(ApiModel):
@@ -363,6 +380,7 @@ class MedicalOrder(ApiModel):
     la_trong_tam: bool
     cot: list[str] = Field(default_factory=list)
     dong: list[dict[str, str]]
+    dong_meta: list[OrderLineMeta] = Field(default_factory=list)
 
 
 class TreatmentSheet(ApiModel):

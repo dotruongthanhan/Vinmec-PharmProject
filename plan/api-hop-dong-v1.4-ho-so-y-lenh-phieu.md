@@ -78,6 +78,13 @@ bằng ca đang mở; không suy từ trạng thái. `dong` là đúng cấu tr�
 Trạng thái, với chuỗi hiển thị định dạng như bảng cũ. `cot` khai báo tên
 cột để dùng lại thành phần bảng. Y lệnh lịch sử không có nhận định AI.
 
+Bảng y lệnh `BangYLenh` và `MedicalOrder` bổ sung `dong_meta: OrderLineMeta[]`
+(mặc định `[]`), song song với `dong`: cùng số phần tử và cùng thứ tự dòng.
+Mỗi phần tử chỉ có `chi_tiet_y_lenh_id: string`, `trang_thai_dong: string | null`
+(mã gốc `active`/`pending`/`discontinued`/`completed`), `bat_dau: string | null`,
+`ket_thuc: string | null` (ISO 8601 có múi giờ) và `cach_dung: string | null`
+(cắt tối đa 500 ký tự); trường tùy chọn thiếu giữ `null`, bảng rỗng trả `[]`.
+
 `phieu_dieu_tri` lấy bảng phiếu riêng, không suy từ `dien_bien`. Sắp theo
 đợt rồi `ngay_dieu_tri`, thời điểm và mã phiếu. `y_lenh_trong_ngay` là
 danh sách mã từ bảng nối, thứ tự mã ổn định; mỗi liên kết thuộc cùng đợt.

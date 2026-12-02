@@ -1,5 +1,6 @@
 import { MOCK_DRUGS } from './mockLookup.ts'
-import type { DongDanhMuc, QuyDinhChung, TraCuuBHYT, VanBanBHYT } from './types.ts'
+import type { ChiTietCa, CoSoBHYT, DongDanhMuc, KetQuaBHYTCa, KetQuaDongBHYT, NutKetQua, QuyDinhChung, TraCuuBHYT, VanBanBHYT } from './types.ts'
+import { flattenOrderLines } from '../lib/unifiedOrderLines.ts'
 
 /** Văn bản danh mục BHYT dùng cho dữ liệu mẫu chế độ demo (hợp đồng v1.11). */
 export const MOCK_VAN_BAN_BHYT: VanBanBHYT = {
@@ -511,9 +512,87 @@ const MOCK_BHYT_BY_ID: Record<string, MockBhytEntry> = {
 }
 
 const BHYT_ID_ALIASES: Record<string, string> = {
+  albumin_human_usp: 'albumin',
   isosorbid: 'isosorbide',
   isosorbide_dinitrate: 'isosorbide',
   isosorbide_mononitrate: 'isosorbide',
+}
+
+export const MOCK_CO_SO_BHYT: CoSoBHYT = {
+  ten_hien_thi: 'Bệnh viện X giả lập hạng I',
+  hang: 'I',
+  ma_hang_danh_muc: 'DB_I',
+  loai_benh_vien: 'da_khoa',
+  ghi_chu: 'Cơ sở giả lập cho MVP, không phải cơ sở thật',
+}
+
+/** Bổ sung mã dòng và ví dụ BHYT vào bản sao ca demo, không thay dữ liệu nguồn. */
+export function addMockBhytLines(detail: ChiTietCa): ChiTietCa {
+  for (const order of detail.danh_sach_y_lenh ?? []) {
+    order.dong_meta = order.dong.map((_, index) => ({
+      ...order.dong_meta?.[index],
+      chi_tiet_y_lenh_id: order.dong_meta?.[index]?.chi_tiet_y_lenh_id ??
+        `CT-${detail.ca_id.replace('-', '')}-${order.la_trong_tam ? '' : 'NEN-'}${String(index + 1).padStart(2, '0')}`,
+    }))
+  }
+  const focus = detail.danh_sach_y_lenh?.find((order) => order.la_trong_tam)
+  if (detail.ca_id === 'DEMO-02' && focus && !focus.dong_meta?.some((meta) => meta.chi_tiet_y_lenh_id?.endsWith('BHYT-DAT'))) {
+    for (const suffix of ['DAT', 'THIEU', 'TU-TUC']) {
+      focus.dong.push({
+        Thuốc: 'Albumin 20% 50 mL', Liều: '—', 'Tần suất': '—', 'Đường dùng': 'Tiêm truyền', 'Lịch dùng': '—',
+      })
+      focus.dong_meta!.push({ chi_tiet_y_lenh_id: `CT-DEMO02-BHYT-${suffix}` })
+    }
+  }
+  return detail
+}
+
+/** Kết quả minh họa, không thực hiện suy luận lâm sàng từ hồ sơ demo. */
+export function buildMockCaseBhyt(detail: ChiTietCa): KetQuaBHYTCa {
+  const dong = flattenOrderLines(detail).filter((line) => line.chiTietYLenhId).slice(0, 60).map((line): KetQuaDongBHYT => {
+    const id = line.chiTietYLenhId!
+    const isAlbumin = id.includes('BHYT-')
+    const isMeropenem = line.tenThuoc.toLowerCase().includes('meropenem')
+    const lookup = buildMockBhytThuoc(isAlbumin ? 'albumin' : isMeropenem ? 'meropenem' : line.tenThuoc.toLowerCase().split(' ')[0])
+    const row = lookup?.don_chat[0] ?? null
+    const ketLuan: KetQuaDongBHYT['ket_luan'] = id.endsWith('TU-TUC') ? 'khong_ap_dung'
+      : id.endsWith('BHYT-DAT') ? 'dat' : isMeropenem ? 'can_xem'
+        : row ? 'khong_du_du_lieu' : 'ngoai_danh_muc'
+    const summary: Record<KetQuaDongBHYT['ket_luan'], string> = {
+      dat: 'Ví dụ giả lập: Albumin 2,3 g/dl (≤ 2,5 g/dl) trong 7 ngày trước khi dùng.',
+      can_xem: 'Ví dụ giả lập: chưa có phiếu hội chẩn trước khi dùng Meropenem; chưa đạt điều kiện hội chẩn.',
+      khong_du_du_lieu: 'Ví dụ giả lập: chưa có albumin trong 7 ngày trước khi dùng; cần dược sĩ kiểm chứng.',
+      ngoai_danh_muc: 'Ví dụ giả lập: không tìm thấy thuốc trong danh mục BHYT demo.',
+      khong_ap_dung: 'Ví dụ giả lập: dòng thuốc tự túc, không áp dụng thanh toán BHYT.',
+    }
+    const labels: Record<KetQuaDongBHYT['ket_luan'], string> = {
+      dat: 'Đủ điều kiện ghi trong danh mục', can_xem: 'Chưa đạt điều kiện',
+      khong_du_du_lieu: 'Chưa đủ bằng chứng', ngoai_danh_muc: 'Ngoài danh mục BHYT', khong_ap_dung: 'Không áp dụng BHYT',
+    }
+    const node: NutKetQua | null = row && ketLuan !== 'khong_ap_dung' ? {
+      phep: 'tieu_chi', trang_thai: ketLuan === 'dat' ? 'dat' : ketLuan === 'can_xem' ? 'khong_dat' : 'khong_du_du_lieu',
+      ty_le: null, noi_dung: null, ngoai_pham_vi: false, con: [],
+      tieu_chi: {
+        tieu_chi_id: `${row.dong_id}:TC1`, loai: isMeropenem ? 'phieu_hoi_chan' : 'xet_nghiem_nguong',
+        mo_ta: isMeropenem ? 'Hội chẩn trước khi dùng (trừ cấp cứu)' : 'Albumin máu ≤ 2,5 g/dl',
+        doan_nguyen_van: row.ghi_chu_nguyen_van ?? '', trang_thai_duyet: 'cho_duoc_si_duyet',
+      },
+      giai_thich: summary[ketLuan],
+      bang_chung: ketLuan === 'dat' ? [{ loai: 'xet_nghiem', ban_ghi_id: null, mo_ta: 'Albumin 2,3 g/dl (giả lập)', sau_khi_dung: false }] : [],
+    } : null
+    return {
+      chi_tiet_y_lenh_id: id, ten_hien_thi: line.tenThuoc, nhom: line.laTrongTam ? 'cho_duyet' : 'dang_dung',
+      hoat_chat_ids: isAlbumin ? ['albumin_human_usp'] : row?.thanh_phan.map((part) => part.hoat_chat_id) ?? [],
+      nhom_duong_dung: row?.nhom_duong_dung[0] ?? null,
+      ket_luan: ketLuan, nhan_hien_thi: labels[ketLuan], tom_tat: summary[ketLuan],
+      dong_danh_muc: ketLuan === 'khong_ap_dung' ? null : row, dong_ung_vien: [],
+      ty_le_thanh_toan: ketLuan === 'dat' ? row?.ty_le_thanh_toan ?? null : null,
+      ty_le_neu_dat: ketLuan === 'khong_du_du_lieu' || ketLuan === 'can_xem' ? row?.ty_le_thanh_toan ?? null : null,
+      cac_ty_le_co_the: [], cay_ket_qua: node,
+      luu_y: [MOCK_QUY_DINH_CHUNG_BHYT[0].noi_dung], du_lieu_chua_duyet: row !== null,
+    }
+  })
+  return { ca_id: detail.ca_id, co_so: MOCK_CO_SO_BHYT, van_ban: MOCK_VAN_BAN_BHYT, dong, bi_cat: false, mien_tru: `${MOCK_MIEN_TRU_BHYT} Tỷ lệ chưa tính mức hưởng của thẻ.` }
 }
 
 /** Dựng kết quả tra cứu BHYT giả lập cho chế độ demo; trả null nếu hoạt chất không có trong MOCK_DRUGS. */

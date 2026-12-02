@@ -6,6 +6,7 @@ import type { DongDanhMuc, HangCoSoBHYT, TraCuuBHYT, VanBanBHYT } from '@/api/ty
 import { Badge } from '@/components/ui/badge'
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/features/states/StateViews'
 
 const DEFAULT_LEGAL_BASIS = 'Thông tư 20/2022/TT-BYT'
@@ -288,6 +289,7 @@ export interface BhytSectionViewProps {
   error: string | null
   errorCode?: string | null
   status?: number | null
+  notFoundTitle?: string
   onRetry?: () => void
 }
 
@@ -298,6 +300,7 @@ export function BhytSectionView({
   error,
   errorCode = null,
   status = null,
+  notFoundTitle,
   onRetry,
 }: BhytSectionViewProps) {
   const headingId = useId()
@@ -343,6 +346,8 @@ export function BhytSectionView({
         <InlineAlert tone="neutral" role="status" title="Chưa có dữ liệu BHYT">
           Danh mục thuốc BHYT chưa được nạp vào hệ thống.
         </InlineAlert>
+      ) : status === 404 && notFoundTitle ? (
+        <EmptyState role="status" icon={CircleHelp} title={notFoundTitle} description="Không có hoạt chất này trong dữ liệu tra cứu." />
       ) : error ? (
         <ErrorState title="Không tải được thông tin BHYT" message={error} onRetry={onRetry} />
       ) : data ? (
@@ -404,6 +409,7 @@ export function BhytSectionView({
 export interface BhytSectionProps {
   hoatChatId: string
   client?: Pick<ReviewApiClient, 'getBhytThuoc'>
+  notFoundTitle?: string
 }
 
 interface BhytLoadState {
@@ -416,7 +422,7 @@ interface BhytLoadState {
 }
 
 /** Khối tra cứu điều kiện chi trả BHYT độc lập theo hoạt chất; lỗi cục bộ không ảnh hưởng trang chi tiết thuốc. */
-export function BhytSection({ hoatChatId, client = apiClient }: BhytSectionProps) {
+export function BhytSection({ hoatChatId, client = apiClient, notFoundTitle }: BhytSectionProps) {
   const [state, setState] = useState<BhytLoadState>({
     key: hoatChatId,
     data: null,
@@ -492,6 +498,7 @@ export function BhytSection({ hoatChatId, client = apiClient }: BhytSectionProps
       error={current ? state.error : null}
       errorCode={current ? state.errorCode : null}
       status={current ? state.status : null}
+      notFoundTitle={notFoundTitle}
       onRetry={reload}
     />
   )

@@ -6,11 +6,13 @@ import type {
   DanhMucCongThuc,
   DanhSachCa,
   DanhSachThuoc,
+  DanhSachVanBanBHYT,
   DoanNguon,
   GuiCauHoi,
   GuiPhanHoi,
   HealthResponse,
   KetQuaAI,
+  KetQuaBHYTCa,
   KetQuaCongThuc,
   KetQuaGoiYThuoc,
   KetQuaTraTuongTac,
@@ -66,6 +68,8 @@ export interface ReviewApiClient {
   getDrug(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<ChiTietThuoc>
   /** Tra cứu điều kiện chi trả BHYT theo hoạt chất (hợp đồng v1.11). */
   getBhytThuoc(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<TraCuuBHYT>
+  getBhytVanBan(options?: { signal?: AbortSignal }): Promise<DanhSachVanBanBHYT>
+  getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa>
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac>
   getFormulas(options?: { signal?: AbortSignal }): Promise<DanhMucCongThuc>
   calculateFormula(ma: string, payload: TinhCongThucYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaCongThuc>
@@ -499,6 +503,14 @@ export class ApiClient implements ReviewApiClient {
 
   getBhytThuoc(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<TraCuuBHYT> {
     return this.request<TraCuuBHYT>(`/bhyt/thuoc/${encodeURIComponent(hoatChatId)}`, { signal: options?.signal })
+  }
+
+  getBhytVanBan(options?: { signal?: AbortSignal }): Promise<DanhSachVanBanBHYT> {
+    return this.request<DanhSachVanBanBHYT>('/bhyt/van-ban', { signal: options?.signal })
+  }
+
+  getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa> {
+    return this.request<KetQuaBHYTCa>(`/cases/${encodeURIComponent(caId)}/bhyt`, { signal: options?.signal })
   }
 
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac> {

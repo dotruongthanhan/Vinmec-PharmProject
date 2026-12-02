@@ -791,3 +791,68 @@ export interface TraCuuBHYT {
   mien_tru: string
   khop_qua_muoi?: boolean
 }
+
+// ---- Hợp đồng v1.11: đối chiếu BHYT theo ca ----
+
+export interface CoSoBHYT {
+  ten_hien_thi: string
+  hang: string
+  ma_hang_danh_muc: HangCoSoBHYT
+  loai_benh_vien: string
+  ghi_chu: string
+}
+
+export interface BangChungBHYT {
+  loai: 'xet_nghiem' | 'chan_doan' | 'sinh_hieu' | 'phieu_hoi_chan' | 'y_lenh' | 'nguoi_benh'
+  ban_ghi_id: string | null
+  mo_ta: string
+  sau_khi_dung: boolean
+}
+
+export interface TieuChiTomTat {
+  tieu_chi_id: string
+  loai: string
+  mo_ta: string
+  doan_nguyen_van: string
+  trang_thai_duyet: TrangThaiDuyetBHYT
+}
+
+export interface NutKetQua {
+  phep: 'tat_ca' | 'mot_trong' | 'mien_khi' | 'chi_ap_dung_tai' | 'tieu_chi'
+  trang_thai: 'dat' | 'khong_dat' | 'khong_du_du_lieu' | 'can_duoc_si_xem'
+  ty_le: number | null
+  noi_dung: Record<string, unknown> | null
+  ngoai_pham_vi: boolean
+  con: NutKetQua[]
+  tieu_chi: TieuChiTomTat | null
+  giai_thich: string
+  bang_chung: BangChungBHYT[]
+}
+
+export interface KetQuaDongBHYT {
+  chi_tiet_y_lenh_id: string
+  ten_hien_thi: string
+  nhom: 'cho_duyet' | 'dang_dung'
+  hoat_chat_ids: string[]
+  nhom_duong_dung: string | null
+  ket_luan: 'dat' | 'can_xem' | 'khong_du_du_lieu' | 'ngoai_danh_muc' | 'khong_ap_dung'
+  nhan_hien_thi: string
+  tom_tat: string
+  dong_danh_muc: DongDanhMuc | null
+  dong_ung_vien: string[]
+  ty_le_thanh_toan: number | null
+  ty_le_neu_dat: number | null
+  cac_ty_le_co_the: number[]
+  cay_ket_qua: NutKetQua | null
+  luu_y: string[]
+  du_lieu_chua_duyet: boolean
+}
+
+export interface KetQuaBHYTCa {
+  ca_id: string
+  co_so: CoSoBHYT
+  van_ban: VanBanBHYT
+  dong: KetQuaDongBHYT[]
+  bi_cat: boolean
+  mien_tru: string
+}

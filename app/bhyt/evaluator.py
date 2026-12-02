@@ -1492,13 +1492,13 @@ def _build_tom_tat(
 
     snippets: list[str] = []
     for leaf in chosen:
-        text = leaf.giai_thich.strip()
+        text = leaf.giai_thich.strip().rstrip(".")
         if text and text not in snippets:
             snippets.append(text)
             if len(snippets) >= 2:
                 break
     if snippets:
-        return _clip("; ".join(snippets))
+        return _clip("; ".join(snippets) + ".")
     return _clip(root.giai_thich)
 
 

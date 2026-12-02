@@ -1,5 +1,5 @@
 import { ApiError } from './client.ts'
-import { buildMockBhytThuoc } from './mockBhyt.ts'
+import { addMockBhytLines, buildMockBhytThuoc, buildMockCaseBhyt, MOCK_VAN_BAN_BHYT } from './mockBhyt.ts'
 import { MOCK_DRUGS, MOCK_FORMULAS, buildMockDrugDetail } from './mockLookup.ts'
 import { foldName } from '../lib/lookup.ts'
 import type { ReviewApiClient } from './client.ts'
@@ -19,12 +19,14 @@ import type {
   DanhMucCongThuc,
   DanhSachThuoc,
   DanhSachCa,
+  DanhSachVanBanBHYT,
   DoanNguon,
   GoiYThuoc,
   GuiCauHoi,
   GuiPhanHoi,
   HealthResponse,
   KetQuaAI,
+  KetQuaBHYTCa,
   KetQuaCongThuc,
   KetQuaGoiYThuoc,
   KetQuaTraTuongTac,
@@ -177,13 +179,15 @@ export class MockClient implements ReviewApiClient {
     return cloneData(this.casesData)
   }
 
-  async getCase(caId: string): Promise<ChiTietCa> {
+  async getCase(caId: string, options?: { signal?: AbortSignal }): Promise<ChiTietCa> {
+    options?.signal?.throwIfAborted()
     await this.waitDelay()
+    options?.signal?.throwIfAborted()
     const detail = this.detailsData[caId]
     if (!detail) {
       throw new ApiError('khong_tim_thay', `Không tìm thấy chi tiết ca ${caId}.`, 404)
     }
-    return cloneData(detail)
+    return addMockBhytLines(cloneData(detail))
   }
 
   async getRecord(caId: string, banGhiId: string): Promise<BanGhi> {
@@ -1176,6 +1180,22 @@ export class MockClient implements ReviewApiClient {
       throw new ApiError('khong_tim_thay', `Không tìm thấy hoạt chất ${hoatChatId}.`, 404)
     }
     return cloneData(result)
+  }
+
+  async getBhytVanBan(options?: { signal?: AbortSignal }): Promise<DanhSachVanBanBHYT> {
+    options?.signal?.throwIfAborted()
+    await this.waitDelay()
+    options?.signal?.throwIfAborted()
+    return cloneData({ dang_dung: MOCK_VAN_BAN_BHYT, khac: [] })
+  }
+
+  async getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa> {
+    options?.signal?.throwIfAborted()
+    await this.waitDelay()
+    options?.signal?.throwIfAborted()
+    const detail = this.detailsData[caId]
+    if (!detail) throw new ApiError('khong_tim_thay', 'Không tìm thấy ca.', 404)
+    return cloneData(buildMockCaseBhyt(addMockBhytLines(cloneData(detail))))
   }
 
   async checkInteractions(payload: TraTuongTacYeuCau): Promise<KetQuaTraTuongTac> {

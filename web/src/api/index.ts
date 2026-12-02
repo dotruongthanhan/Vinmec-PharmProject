@@ -3,6 +3,7 @@ import type { ReviewApiClient } from './client.ts'
 import { defaultAuthClient } from '@/features/auth/authClient'
 import { notifyAuthEvent } from '@/features/auth/authEvents'
 import { isActiveDemoMode } from '@/lib/demoSession'
+import { withCaseBhytPrefetch } from '@/features/bhyt/caseBhyt'
 
 export { ApiClient, ApiError } from './client.ts'
 export type { AuthHooks, FetchLike, ReviewApiClient } from './client.ts'
@@ -70,12 +71,14 @@ function createLazyMockClient(): ReviewApiClient {
     suggestDrugs: async (q, options) => (await load()).suggestDrugs(q, options),
     getDrug: async (hoatChatId, options) => (await load()).getDrug(hoatChatId, options),
     getBhytThuoc: async (hoatChatId, options) => (await load()).getBhytThuoc(hoatChatId, options),
+    getBhytVanBan: async (options) => (await load()).getBhytVanBan(options),
+    getCaseBhyt: async (caId, options) => (await load()).getCaseBhyt(caId, options),
     checkInteractions: async (payload, options) => (await load()).checkInteractions(payload, options),
     getFormulas: async (options) => (await load()).getFormulas(options),
     calculateFormula: async (ma, payload, options) => (await load()).calculateFormula(ma, payload, options),
   }
 }
 
-export const apiClient: ReviewApiClient = import.meta.env.VITE_USE_MOCK === '1'
+export const apiClient: ReviewApiClient = withCaseBhytPrefetch(import.meta.env.VITE_USE_MOCK === '1'
   ? createLazyMockClient()
-  : createHttpApiClient()
+  : createHttpApiClient())

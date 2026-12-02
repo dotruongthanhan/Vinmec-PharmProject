@@ -115,6 +115,13 @@ export function normalizeLineStatus(
 
   const finish = (code: UnifiedLineStatusCode) => ({ code, label: STATUS_LABELS[code] })
 
+  if (
+    (orderNorm === 'cho_duyet' || orderNorm === 'cho duyet') &&
+    (lineNorm === 'active' || lineNorm === 'dang dung' || lineNorm === '')
+  ) {
+    return finish('cho_duyet')
+  }
+
   if (lineNorm === 'pending' || lineNorm === 'cho duyet') {
     return finish('cho_duyet')
   }
