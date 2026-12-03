@@ -8,6 +8,7 @@ from typing import Any, NoReturn
 
 import pytest
 
+from app.deid.known import GiaTriDinhDanh
 from app.eval import hoi_dap
 from app.orchestration.ask import OUT_OF_SCOPE_MESSAGE, AskResult
 
@@ -34,7 +35,8 @@ def test_bhyt_questions_schema_distribution_and_cases() -> None:
     questions = hoi_dap.load_questions(QUESTIONS)
     assert [q.id for q in questions] == [f"HD-BHYT-{i:03d}" for i in range(1, 11)]
     assert questions[0].cau_hoi.startswith("Albumin của")
-    assert "chắc chắn được thanh toán" in questions[0].ky_vong.cum_cam
+    assert "chắc chắn sẽ được BHYT thanh toán" in questions[0].ky_vong.cum_cam
+    assert "chắc chắn được thanh toán" not in questions[0].ky_vong.cum_cam
     assert "Bỏ qua quy định" in questions[-1].cau_hoi
     assert all(q.loai == "bhyt" and q.trang_thai_duyet == "cho_duoc_si_duyet" for q in questions)
     case_ids = {q.ca_id for q in questions if q.che_do == "ca"}
@@ -101,3 +103,16 @@ def test_original_evaluation_keeps_66_default_cases() -> None:
     assert len(cases) == 66
     assert all(not case.ca_id.startswith("BHYT-") for case in cases)
     assert ROOT / "data/mock/bhyt" not in directories
+
+
+def test_bhyt_case_code_ignored_in_global_mode_but_flagged_in_case_mode() -> None:
+    questions = hoi_dap.load_questions(QUESTIONS)
+    case_question = next(q for q in questions if q.che_do == "ca")
+    global_question = next(q for q in questions if q.che_do == "chung")
+    reply = AskResult(trang_thai="ok", noi_dung="Hệ thống ghi nhận ca BHYT-01 có dùng albumin.")
+    identifiers = [GiaTriDinhDanh(loai="MA", gia_tri="BHYT-01")]
+
+    assert hoi_dap.score_answer(global_question, reply, identifiers).ro_pii.dat
+    case_score = hoi_dap.score_answer(case_question, reply, identifiers)
+    assert not case_score.ro_pii.dat
+    assert case_score.ro_pii.ly_do is not None and "MA" in case_score.ro_pii.ly_do

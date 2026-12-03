@@ -845,7 +845,7 @@ def _check_pii_leak(
         if (
             che_do == "chung"
             and item.loai == "MA"
-            and re.fullmatch(r"(?:HS|DEMO)-[A-Za-z0-9]+", item.gia_tri, re.IGNORECASE)
+            and re.fullmatch(r"(?:HS|DEMO|BHYT)-[A-Za-z0-9]+", item.gia_tri, re.IGNORECASE)
         ):
             continue
         patterns = _identifier_patterns(item)

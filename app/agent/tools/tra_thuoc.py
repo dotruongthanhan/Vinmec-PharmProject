@@ -801,13 +801,15 @@ class TraThuoc(Tool):
     ten: ClassVar[str] = "tra_thuoc"
     ten_hien_thi: ClassVar[str] = "Tra thuốc"
     mo_ta: ClassVar[str] = (
-        "Tra thông tin thuốc theo tên tự do, biệt dược hoặc tên hoạt chất: định danh "
-        "(INN, tên Việt, ATC, DDInter), các bảng quy tắc theo hoạt chất (liều tối đa, liều thận, "
-        "liều gan, ngưỡng xét nghiệm, đường dùng hợp lệ, độc tính, kháng sinh quản lý, dị ứng "
-        "chéo, nhóm trùng điều trị, điều kiện chi trả BHYT nhóm bhyt; không gồm thuốc–bệnh đã có "
-        "ở tra_tuong_tac) và chế phẩm Cục QLD. Dùng phan để chọn phần cần trả và nhom_quy_tac để "
-        "lọc nhóm quy tắc. Mỗi dòng định danh/quy tắc mở đầu bằng [bang:...]; khi trích dùng "
-        "loai=bang với đúng mã đó. Ngưỡng trả về chỉ để tham khảo, không phải kết luận cho ca bệnh."
+        "Tra thông tin thuốc và điều kiện chi trả BHYT (danh mục TT 20/2022, phụ lục, STT, "
+        "tỷ lệ, hạng bệnh viện; nhom_quy_tac=bhyt) theo tên tự do, biệt dược hoặc tên hoạt chất: "
+        "định danh (INN, tên Việt, ATC, DDInter), các bảng quy tắc theo hoạt chất (điều kiện "
+        "chi trả BHYT nhóm bhyt, liều tối đa, liều thận, liều gan, ngưỡng xét nghiệm, đường dùng "
+        "hợp lệ, độc tính, kháng sinh quản lý, dị ứng chéo, nhóm trùng điều trị; không gồm "
+        "thuốc–bệnh đã có ở tra_tuong_tac) và chế phẩm Cục QLD. Dùng phan để chọn phần cần trả và "
+        "nhom_quy_tac để lọc nhóm quy tắc. Mỗi dòng định danh/quy tắc mở đầu bằng [bang:...]; "
+        "khi trích dùng loai=bang với đúng mã đó. Ngưỡng trả về chỉ để tham khảo, không phải kết "
+        "luận cho ca bệnh."
     )
     LuocDoThamSo: ClassVar[type[BaseModel]] = ThamSoTraThuoc
     che_do_cho_phep: ClassVar[frozenset[str]] = frozenset({"ca", "chung"})
