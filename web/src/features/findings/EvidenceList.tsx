@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react'
+import { ExternalLink, Info } from 'lucide-react'
 import type { CanCu, ChiSo, TrichDan } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,11 @@ import { RecordId } from '@/components/ui/record-id'
 import { formatClinicalText } from '@/lib/displayFormat'
 import { stripPendingSourceNote } from '@/lib/orderDetail'
 import { findMetricByFormula } from '@/lib/presentation'
+import {
+  MISSING_SOURCE_LINK_NOTICE,
+  resolveDocumentSource,
+  safeHttpsUrl,
+} from '@/lib/sourceLink'
 import type { EvidenceTarget } from '@/lib/uiTypes'
 
 export interface EvidenceListProps {
@@ -78,11 +83,14 @@ export function EvidenceList({
       )
       return
     }
+    const docSource = ev.loai_ma === 'tai_lieu' ? resolveDocumentSource(ev) : null
     onOpenEvidence(
       {
         kind: 'document',
         moTa: formatClinicalText(ev.mo_ta),
         ghiChu: stripPendingSourceNote(ev.ghi_chu, hasCitations),
+        scrollUrl: docSource?.scrollUrl ? safeHttpsUrl(docSource.scrollUrl) : null,
+        nhanNguon: docSource?.label ?? null,
       },
       trigger,
     )
@@ -99,18 +107,26 @@ export function EvidenceList({
         {canCu.length > 0 || hasCitations ? (
           <ol className="flex flex-col">
             {canCu.map((ev, idx) => {
+              const docSource = ev.loai_ma === 'tai_lieu' ? resolveDocumentSource(ev) : null
+              const safeDocUrl = docSource?.scrollUrl ? safeHttpsUrl(docSource.scrollUrl) : null
+              const hasDocLink = safeDocUrl !== null
+
               const showRecordButton =
                 ev.mo_duoc && ev.loai_ma === 'du_lieu' && Boolean(ev.ban_ghi_id)
               const showCalcButton = ev.mo_duoc && ev.loai_ma === 'tinh_toan'
               const showDocButton = ev.loai_ma === 'tai_lieu' && !hasCitations
+              const showActionButton =
+                showRecordButton || showCalcButton || showDocButton || (ev.loai_ma === 'tai_lieu' && hasDocLink)
               const attachCitationsHere =
                 hasCitations && idx === firstDocumentIndex
 
               const btnLabel = showCalcButton
                 ? 'Xem phép tính'
-                : showDocButton
-                  ? 'Mở nguồn'
-                  : 'Mở bản ghi'
+                : ev.loai_ma === 'tai_lieu' && hasDocLink
+                  ? 'Xem chi tiết'
+                  : showDocButton
+                    ? 'Mở nguồn'
+                    : 'Mở bản ghi'
 
               const cleanNote = stripPendingSourceNote(ev.ghi_chu, hasCitations)
               const isLast =
@@ -140,13 +156,38 @@ export function EvidenceList({
                       <Badge tone="neutral" variant="outline">
                         {ev.loai_nhan}
                       </Badge>
-                      <span className="text-sm text-fg">{formatClinicalText(ev.mo_ta)}</span>
-                      {ev.ban_ghi_id && ev.loai_ma === 'du_lieu' ? (
-                        <RecordId id={ev.ban_ghi_id} />
-                      ) : null}
+                      {ev.loai_ma === 'tai_lieu' && hasDocLink && docSource ? (
+                        <>
+                          <a
+                            href={safeDocUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
+                          >
+                            <span>Mở đoạn nguồn: {docSource.label}</span>
+                            <ExternalLink
+                              className="size-3.5 shrink-0"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </a>
+                          {ev.nhan_nguon?.trim() &&
+                          ev.duong_dan_muc?.trim() &&
+                          ev.duong_dan_muc.trim() !== ev.nhan_nguon.trim() ? (
+                            <span className="text-xs text-fg-muted">{ev.duong_dan_muc.trim()}</span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-sm text-fg">{formatClinicalText(ev.mo_ta)}</span>
+                          {ev.ban_ghi_id && ev.loai_ma === 'du_lieu' ? (
+                            <RecordId id={ev.ban_ghi_id} />
+                          ) : null}
+                        </>
+                      )}
                     </div>
 
-                    {showRecordButton || showCalcButton || showDocButton ? (
+                    {showActionButton ? (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -157,6 +198,17 @@ export function EvidenceList({
                       </Button>
                     ) : null}
                   </div>
+
+                  {ev.loai_ma === 'tai_lieu' && !hasDocLink ? (
+                    <p className="mt-1 flex items-start gap-1.5 text-xs text-warning-fg">
+                      <Info
+                        className="mt-0.5 size-3.5 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>{MISSING_SOURCE_LINK_NOTICE}</span>
+                    </p>
+                  ) : null}
 
                   {attachCitationsHere ? (
                     <div className="mt-2 flex flex-col gap-2">
@@ -183,12 +235,14 @@ export function EvidenceList({
                                 )
                               }
                             >
-                              Mở nguồn
+                              {hasDocLink ? 'Xem chi tiết' : 'Mở nguồn'}
                             </Button>
                           </div>
-                          <blockquote className="border-l-2 border-line-strong pl-2.5 text-xs text-fg-muted whitespace-pre-wrap">
-                            {td.trich_nguyen_van}
-                          </blockquote>
+                          {!hasDocLink ? (
+                            <blockquote className="border-l-2 border-line-strong pl-2.5 text-xs text-fg-muted whitespace-pre-wrap">
+                              {td.trich_nguyen_van}
+                            </blockquote>
+                          ) : null}
                         </div>
                       ))}
                     </div>

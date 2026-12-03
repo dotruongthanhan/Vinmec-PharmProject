@@ -215,6 +215,11 @@ export interface CanCu {
   mo_duoc: boolean
   cong_thuc: string | null
   ghi_chu: string | null
+  url_goc?: string | null
+  nhan_nguon?: string | null
+  duong_dan_muc?: string | null
+  trich_nguyen_van?: string | null
+  trang_pdf?: number | null
 }
 
 export interface PhanHoiDaGhi {
@@ -251,6 +256,7 @@ export interface NhanDinh {
   dien_giai_ai: string | null
   de_xuat_ai: string | null
   trich_dan: TrichDan[]
+  loi_kiem_chung?: string[]
 }
 
 export interface KetQuaAI {
@@ -258,6 +264,7 @@ export interface KetQuaAI {
   nhan_dinh: {
     can_chu_y: NhanDinh[]
     dat: NhanDinh[]
+    ai_tong_hop?: NhanDinh[]
   } | null
   canh_bao: string[]
   thoi_gian_ms: number | null

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MOCK_CASE_DETAILS } from '../api/mockData.ts'
 import {
+  MAX_ASSISTANT_QUESTION_LENGTH,
+  buildExplainFindingPrompt,
   buildSuggestedQuestions,
   getAssistantInputState,
   shouldAcceptAssistantReply,
@@ -129,5 +131,35 @@ describe('hàm thuần điều khiển trạng thái Trợ lý AI', () => {
     const suggestions = buildSuggestedQuestions(detail, detail.nhan_dinh.can_chu_y)
     expect(suggestions).toHaveLength(3)
     expect(suggestions[0]).toContain('Meropenem 1 g')
+  })
+
+  it('buildExplainFindingPrompt tạo đúng định dạng và cắt gọn không vượt quá 1000 ký tự', () => {
+    const detail = MOCK_CASE_DETAILS['DEMO-02']
+    const finding = detail.nhan_dinh.can_chu_y[0]
+    const prompt = buildExplainFindingPrompt(finding)
+    expect(prompt.startsWith(`Hãy giải thích về nhận định "Meropenem 1 g – ${finding.yeu_to}": `)).toBe(true)
+    expect(prompt.length).toBeLessThanOrEqual(MAX_ASSISTANT_QUESTION_LENGTH)
+
+    const caseWidePrompt = buildExplainFindingPrompt({
+      ...finding,
+      thuoc: '',
+      nhan_xet: '  Thiếu   theo dõi   lâm sàng  ',
+    })
+    expect(caseWidePrompt).toBe(`Hãy giải thích về nhận định "${finding.yeu_to}": Thiếu theo dõi lâm sàng`)
+
+    const emptySummaryPrompt = buildExplainFindingPrompt({
+      ...finding,
+      thuoc: '',
+      nhan_xet: '   ',
+    })
+    expect(emptySummaryPrompt).toBe(`Hãy giải thích về nhận định "${finding.yeu_to}"`)
+
+    const longPrompt = buildExplainFindingPrompt({
+      ...finding,
+      nhan_xet: 'Nhận định lâm sàng rất dài cần tóm tắt gọn lại. '.repeat(35),
+    })
+    expect(longPrompt).toHaveLength(MAX_ASSISTANT_QUESTION_LENGTH)
+    expect(longPrompt.endsWith('…')).toBe(true)
+    expect(longPrompt.startsWith('Hãy giải thích về nhận định "')).toBe(true)
   })
 })

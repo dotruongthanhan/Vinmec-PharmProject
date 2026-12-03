@@ -92,6 +92,7 @@ export interface AssistantPanelProps {
   askProgress?: AskProgressSnapshot
   lastStatus: TrangThaiTraLoi | null
   focusedFinding: FocusedFindingContext | null
+  focusTriggerSeq?: number
   onClearFocusedFinding: () => void
   onSend: (caId: string, question: string, nhanDinhId?: string | null) => Promise<void>
   onStop: (caId: string) => void
@@ -243,6 +244,7 @@ export function AssistantPanel({
   askProgress = EMPTY_ASK_PROGRESS,
   lastStatus,
   focusedFinding,
+  focusTriggerSeq = 0,
   onClearFocusedFinding,
   onSend,
   onStop,
@@ -260,6 +262,7 @@ export function AssistantPanel({
 
   const activeChatId = detail?.ca_id ?? GLOBAL_CHAT_ID
   const [prevCaId, setPrevCaId] = useState<string>(activeChatId)
+  const [prevFocusTriggerSeq, setPrevFocusTriggerSeq] = useState<number>(focusTriggerSeq)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   if (prevCaId !== activeChatId) {
@@ -268,6 +271,13 @@ export function AssistantPanel({
     setSourceSelection(null)
     setSourceState(null)
     setActiveTab('hoi_dap')
+  }
+
+  if (prevFocusTriggerSeq !== focusTriggerSeq) {
+    setPrevFocusTriggerSeq(focusTriggerSeq)
+    if (focusTriggerSeq > 0) {
+      setActiveTab('hoi_dap')
+    }
   }
 
   useEffect(() => {

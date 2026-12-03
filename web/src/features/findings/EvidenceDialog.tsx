@@ -26,7 +26,11 @@ import { InlineAlert } from '@/components/ui/inline-alert'
 import { RecordId } from '@/components/ui/record-id'
 import { Skeleton } from '@/components/ui/skeleton'
 import { splitHighlightSegments } from '@/lib/aiReview'
-import { buildSourceLink } from '@/lib/sourceLink'
+import {
+  MISSING_SOURCE_LINK_NOTICE,
+  buildSourceLink,
+  safeHttpsUrl,
+} from '@/lib/sourceLink'
 import { formatClinicalText } from '@/lib/displayFormat'
 import type { EvidenceTarget } from '@/lib/uiTypes'
 
@@ -435,17 +439,54 @@ export function EvidenceDialog({
             </>
           ) : null}
 
-          {target?.kind === 'document' ? (
-            <div className="flex flex-col gap-3">
-              <h3 className="text-md font-semibold text-fg">Căn cứ tài liệu</h3>
-              <p className="text-sm leading-relaxed text-fg whitespace-pre-wrap">{target.moTa}</p>
-              <InlineAlert tone="neutral">
-                <span className="whitespace-pre-wrap">
-                  {target.ghiChu ?? 'Nguyên văn đoạn nguồn sẽ có khi nối kho tri thức.'}
-                </span>
-              </InlineAlert>
-            </div>
-          ) : null}
+          {target?.kind === 'document' ? (() => {
+            const safeDocUrl = safeHttpsUrl(target.scrollUrl)
+            const docLabel = target.nhanNguon?.trim() || 'Tài liệu nguồn'
+            return (
+              <div className="flex flex-col gap-3">
+                <h3 className="text-md font-semibold text-fg">
+                  {target.nhanNguon?.trim() ? docLabel : 'Căn cứ tài liệu'}
+                </h3>
+                {safeDocUrl ? (
+                  <div>
+                    <a
+                      href={safeDocUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
+                    >
+                      <span>Mở đoạn nguồn: {docLabel}</span>
+                      <ExternalLink
+                        className="size-3.5 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </div>
+                ) : (
+                  <>
+                    <InlineAlert tone="warning">
+                      <span>{MISSING_SOURCE_LINK_NOTICE}</span>
+                    </InlineAlert>
+                    <p className="text-sm leading-relaxed text-fg whitespace-pre-wrap">
+                      {target.moTa}
+                    </p>
+                  </>
+                )}
+                {target.ghiChu ? (
+                  <InlineAlert tone="neutral">
+                    <span className="whitespace-pre-wrap">{target.ghiChu}</span>
+                  </InlineAlert>
+                ) : !safeDocUrl ? (
+                  <InlineAlert tone="neutral">
+                    <span className="whitespace-pre-wrap">
+                      Nguyên văn đoạn nguồn sẽ có khi nối kho tri thức.
+                    </span>
+                  </InlineAlert>
+                ) : null}
+              </div>
+            )
+          })() : null}
         </DialogBody>
 
         <DialogFooter>

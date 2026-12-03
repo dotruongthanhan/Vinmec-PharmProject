@@ -44,6 +44,8 @@ export type EvidenceTarget =
       kind: 'document'
       moTa: string
       ghiChu: string | null
+      scrollUrl?: string | null
+      nhanNguon?: string | null
     }
   | {
       kind: 'source'

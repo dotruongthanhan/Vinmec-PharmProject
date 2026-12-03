@@ -1,4 +1,5 @@
 import type { ChiTietCa, NhanDinh, TrangThaiTraLoi } from '../api/types.ts'
+import { formatClinicalText } from './displayFormat.ts'
 import { extractShortDrugName } from './orderDetail.ts'
 
 export const MAX_ASSISTANT_QUESTION_LENGTH = 1000
@@ -128,4 +129,18 @@ export function buildSuggestedQuestions(
   }
 
   return suggestions.slice(0, 3)
+}
+
+/** Tạo prompt ngắn gọn yêu cầu Trợ lý AI giải thích một nhận định lâm sàng cụ thể. */
+export function buildExplainFindingPrompt(finding: NhanDinh): string {
+  const shortDrug = finding.thuoc ? extractShortDrugName(finding.thuoc) : ''
+  const subject = shortDrug ? `${shortDrug} – ${finding.yeu_to}` : finding.yeu_to
+  const summary = formatClinicalText(finding.nhan_xet).replace(/\s+/g, ' ').trim()
+  const prompt = summary
+    ? `Hãy giải thích về nhận định "${subject}": ${summary}`
+    : `Hãy giải thích về nhận định "${subject}"`
+  if (prompt.length > MAX_ASSISTANT_QUESTION_LENGTH) {
+    return `${prompt.slice(0, MAX_ASSISTANT_QUESTION_LENGTH - 1).trimEnd()}…`
+  }
+  return prompt
 }

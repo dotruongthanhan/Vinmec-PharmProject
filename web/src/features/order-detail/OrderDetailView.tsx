@@ -24,9 +24,9 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AiFindingsSection } from '@/features/findings/AiFindingsSection'
 import { AiStatusBar } from '@/features/findings/AiStatusBar'
-import { FindingCard } from '@/features/findings/FindingCard'
-import { PassedList } from '@/features/findings/PassedList'
+import { FactorsFindingsTable } from '@/features/findings/FactorsFindingsTable'
 import { FactorStatusIcon } from '@/features/sidebar/ReviewFactorNav'
 import { countAiSummary } from '@/lib/aiReview'
 import {
@@ -75,6 +75,7 @@ export interface OrderDetailViewProps {
   orderSelectionReady?: boolean
   aiTrangThai: TrangThaiAI
   aiKetQua: KetQuaAI | null
+  aiTongHop?: readonly NhanDinh[]
   aiThoiGianMs: number | null
   aiCanhBao: readonly string[]
   aiCacBuoc?: readonly BuocAI[]
@@ -256,6 +257,7 @@ export function OrderDetailView({
   orderSelectionReady = true,
   aiTrangThai,
   aiKetQua,
+  aiTongHop,
   aiThoiGianMs,
   aiCanhBao,
   aiCacBuoc,
@@ -273,7 +275,8 @@ export function OrderDetailView({
   const [searchParams, setSearchParams] = useSearchParams()
   const { state: locationState } = useLocation()
   const [selectedDrug, setSelectedDrug] = useState<string | null>(null)
-  const [passedOpenByScope, setPassedOpenByScope] = useState<Record<string, boolean>>({})
+  const [factorsOpenByScope, setFactorsOpenByScope] = useState<Record<string, boolean>>({})
+  const [aiOpenByScope, setAiOpenByScope] = useState<Record<string, boolean>>({})
   const [interactionOpen, setInteractionOpen] = useState<boolean>(false)
   const [prevCaId, setPrevCaId] = useState<string>(detail.ca_id)
   const [rejectedOrderId, setRejectedOrderId] = useState<string | null>(null)
@@ -321,7 +324,8 @@ export function OrderDetailView({
     setPrevCaId(detail.ca_id)
     setSelectedDrug(null)
     setExpandedSelection(null)
-    setPassedOpenByScope({})
+    setFactorsOpenByScope({})
+    setAiOpenByScope({})
     setRejectedOrderId(invalidOrderId)
     setFeedbackDrafts({})
     setPendingScrollTarget(null)
@@ -390,9 +394,61 @@ export function OrderDetailView({
     sessionFeedbackForCase,
   })
 
+  const resolvedAiItems = useMemo<NhanDinh[]>(() => {
+    const rawAiTongHop =
+      aiTongHop && aiTongHop.length > 0 ? aiTongHop : aiKetQua?.nhan_dinh?.ai_tong_hop
+    if (rawAiTongHop && rawAiTongHop.length > 0) {
+      return rawAiTongHop.map((item) => {
+        const recorded = sessionFeedbackForCase[item.nhan_dinh_id] ?? item.phan_hoi
+        return recorded === item.phan_hoi ? item : { ...item, phan_hoi: recorded }
+      })
+    }
+
+    const collected: NhanDinh[] = []
+    const seen = new Set<string>()
+    for (const item of [...allAttention, ...allPassed]) {
+      if (item.nguon_goc_ma !== 'luat') {
+        if (!seen.has(item.nhan_dinh_id)) {
+          seen.add(item.nhan_dinh_id)
+          collected.push(item)
+        }
+        continue
+      }
+      const hasAiNote =
+        (typeof item.dien_giai_ai === 'string' && item.dien_giai_ai.trim() !== '') ||
+        (typeof item.de_xuat_ai === 'string' && item.de_xuat_ai.trim() !== '')
+      if (hasAiNote) {
+        const syntheticId = `ai-dien-giai|${item.nhan_dinh_id}`
+        if (!seen.has(syntheticId)) {
+          seen.add(syntheticId)
+          collected.push({
+            ...item,
+            nhan_dinh_id: syntheticId,
+            nhan_xet: item.dien_giai_ai?.trim() || item.nhan_xet,
+            nguon_goc_ma: 'ai_da_kiem_chung',
+            nguon_goc_nhan: 'AI · đã kiểm chứng',
+          })
+        }
+      }
+    }
+    return collected
+  }, [aiTongHop, aiKetQua, sessionFeedbackForCase, allAttention, allPassed])
+
   const partitionedFindings = useMemo(
-    () => partitionFindingsByLine(unifiedLines, allAttention, allPassed),
-    [unifiedLines, allAttention, allPassed],
+    () => partitionFindingsByLine(unifiedLines, allAttention, allPassed, resolvedAiItems),
+    [unifiedLines, allAttention, allPassed, resolvedAiItems],
+  )
+
+  const caseWideRuleFindings = useMemo(
+    () =>
+      [...partitionedFindings.caseWideAttention, ...partitionedFindings.caseWidePassed].filter(
+        (item) => item.nguon_goc_ma === 'luat',
+      ),
+    [partitionedFindings],
+  )
+  const caseWideAttentionCount = useMemo(
+    () => caseWideRuleFindings.filter((item) => item.ket_luan_ma !== 'dat').length,
+    [caseWideRuleFindings],
   )
 
   const handleToggleLine = useCallback(
@@ -425,6 +481,11 @@ export function OrderDetailView({
       ? null
       : (sixFactors.find((factor) => factor.index === activeFactor) ?? null)
 
+  const allRuleFindings = useMemo(
+    () => [...allAttention, ...allPassed].filter((item) => item.nguon_goc_ma === 'luat'),
+    [allAttention, allPassed],
+  )
+
   const factorAttention = useMemo(
     () =>
       activeFactor === 'tong_quan'
@@ -432,31 +493,48 @@ export function OrderDetailView({
         : allAttention.filter((item) => factorIndexOf(item.yeu_to) === activeFactor),
     [activeFactor, allAttention],
   )
-  const factorPassed = useMemo(
+  const factorRuleFindings = useMemo(
     () =>
       activeFactor === 'tong_quan'
-        ? allPassed
-        : allPassed.filter((item) => factorIndexOf(item.yeu_to) === activeFactor),
-    [activeFactor, allPassed],
+        ? allRuleFindings
+        : allRuleFindings.filter((item) => factorIndexOf(item.yeu_to) === activeFactor),
+    [activeFactor, allRuleFindings],
+  )
+  const factorAiItems = useMemo(
+    () =>
+      activeFactor === 'tong_quan'
+        ? resolvedAiItems
+        : resolvedAiItems.filter((item) => factorIndexOf(item.yeu_to) === activeFactor),
+    [activeFactor, resolvedAiItems],
   )
 
+  const filteredRuleFindings = useMemo(
+    () => filterFindingsByDrug(factorRuleFindings, selectedDrug),
+    [factorRuleFindings, selectedDrug],
+  )
+  const filteredAiItems = useMemo(
+    () => filterFindingsByDrug(factorAiItems, selectedDrug),
+    [factorAiItems, selectedDrug],
+  )
   const filteredAttention = useMemo(
     () => filterFindingsByDrug(factorAttention, selectedDrug),
     [factorAttention, selectedDrug],
   )
-  const filteredPassed = useMemo(
-    () => filterFindingsByDrug(factorPassed, selectedDrug),
-    [factorPassed, selectedDrug],
-  )
 
-  const passedScopeKey = String(activeFactor)
-  const defaultPassedOpen = activeFactor !== 'tong_quan' && factorAttention.length === 0
-  const passedOpen = passedOpenByScope[passedScopeKey] ?? defaultPassedOpen
-  const handlePassedOpenChange = useCallback(
+  const reviewScopeKey = String(activeFactor)
+  const factorsOpen = factorsOpenByScope[reviewScopeKey] ?? true
+  const aiOpen = aiOpenByScope[reviewScopeKey] ?? false
+  const handleFactorsOpenChange = useCallback(
     (nextOpen: boolean) => {
-      setPassedOpenByScope((prev) => ({ ...prev, [passedScopeKey]: nextOpen }))
+      setFactorsOpenByScope((prev) => ({ ...prev, [reviewScopeKey]: nextOpen }))
     },
-    [passedScopeKey],
+    [reviewScopeKey],
+  )
+  const handleAiOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      setAiOpenByScope((prev) => ({ ...prev, [reviewScopeKey]: nextOpen }))
+    },
+    [reviewScopeKey],
   )
 
   const progressTotalCount = detail.chi_tiet.dien_bien.length + (detail.phieu_dieu_tri?.length ?? 0)
@@ -473,7 +551,8 @@ export function OrderDetailView({
         const bucket = partitionedFindings.byLineKey[line.key]
         return (
           bucket?.attention.some((item) => item.nhan_dinh_id === findingId) ||
-          bucket?.passed.some((item) => item.nhan_dinh_id === findingId)
+          bucket?.passed.some((item) => item.nhan_dinh_id === findingId) ||
+          bucket?.ai.some((item) => item.nhan_dinh_id === findingId)
         )
       })
       if (targetLine) {
@@ -491,17 +570,21 @@ export function OrderDetailView({
   const handleOpenFinding = useCallback(
     (findingId: string) => {
       setSelectedDrug(null)
-      const inPassed = allPassed.find((item) => item.nhan_dinh_id === findingId)
+      const inAi = resolvedAiItems.find((item) => item.nhan_dinh_id === findingId)
       const targetFinding =
-        allAttention.find((item) => item.nhan_dinh_id === findingId) ?? inPassed ?? null
+        allRuleFindings.find((item) => item.nhan_dinh_id === findingId) ??
+        inAi ??
+        allAttention.find((item) => item.nhan_dinh_id === findingId) ??
+        allPassed.find((item) => item.nhan_dinh_id === findingId) ??
+        null
       const targetFactor = targetFinding ? factorIndexOf(targetFinding.yeu_to) : null
+      const scopeKey =
+        activeFactor === 'tong_quan' ? 'tong_quan' : String(targetFactor ?? activeFactor)
 
-      if (inPassed) {
-        const scopeKey =
-          activeFactor === 'tong_quan'
-            ? 'tong_quan'
-            : String(targetFactor ?? activeFactor)
-        setPassedOpenByScope((prev) => ({ ...prev, [scopeKey]: true }))
+      if (inAi) {
+        setAiOpenByScope((prev) => ({ ...prev, [scopeKey]: true }))
+      } else if (targetFinding) {
+        setFactorsOpenByScope((prev) => ({ ...prev, [scopeKey]: true }))
       }
 
       if (
@@ -519,7 +602,7 @@ export function OrderDetailView({
 
       setPendingScrollTarget({ id: findingId, factor: null })
     },
-    [activeFactor, allAttention, allPassed, locationState, setSearchParams],
+    [activeFactor, allAttention, allPassed, allRuleFindings, locationState, resolvedAiItems, setSearchParams],
   )
 
   useEffect(() => {
@@ -548,7 +631,7 @@ export function OrderDetailView({
       cancelled = true
       cancelAnimationFrame(raf)
     }
-  }, [pendingScrollTarget, activeFactor, passedOpenByScope])
+  }, [pendingScrollTarget, activeFactor, expandedLineKey, factorsOpenByScope, aiOpenByScope])
 
   const selectedDrugFilterChip = selectedDrug ? (
     <div className="inline-flex items-center gap-1.5 rounded-sm border border-primary-line bg-primary-soft px-2.5 py-1 text-xs text-primary">
@@ -564,34 +647,6 @@ export function OrderDetailView({
       </button>
     </div>
   ) : null
-
-  const renderFindingCards = (includeOpenFactor: boolean) => (
-    <div className="flex flex-col gap-3">
-      {filteredAttention.map((finding) => {
-        const factorIdx = includeOpenFactor ? factorIndexOf(finding.yeu_to) : null
-        return (
-          <FindingCard
-            key={`${detail.ca_id}::${finding.nhan_dinh_id}`}
-            caId={detail.ca_id}
-            finding={finding}
-            chiSo={detail.chi_so}
-            nhomLyDo={detail.nhom_ly_do}
-            submitting={isFeedbackSubmitting(detail.ca_id, finding.nhan_dinh_id)}
-            feedbackError={getFeedbackError(detail.ca_id, finding.nhan_dinh_id)}
-            feedbackDraft={feedbackDrafts[finding.nhan_dinh_id] ?? EMPTY_FEEDBACK_DRAFT}
-            onFeedbackDraftChange={(draft) => updateFeedbackDraft(finding.nhan_dinh_id, draft)}
-            onSubmitFeedback={onSubmitFeedback}
-            onClearFeedbackError={onClearFeedbackError}
-            onOpenEvidence={onOpenEvidence}
-            onAskAboutFinding={onAskAboutFinding}
-            onOpenFactor={
-              factorIdx !== null ? () => handleSelectReviewFactor(factorIdx) : undefined
-            }
-          />
-        )
-      })}
-    </div>
-  )
 
   const hasSevereInFactor = factorAttention.some(
     (item) => item.muc_do_ma === 'nghiem_trong',
@@ -692,45 +747,53 @@ export function OrderDetailView({
             thuongLeMs={aiThuongLeMs}
           />
 
-          {partitionedFindings.caseWideAttention.length > 0 ? (
+          {caseWideRuleFindings.length > 0 || partitionedFindings.caseWideAi.length > 0 ? (
             <section aria-label="Nhận định chung toàn hồ sơ" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-semibold tracking-tight text-fg">
                   Nhận định chung toàn hồ sơ
                 </h2>
-                <Badge tone="neutral" variant="soft" className="border-transparent tabular-nums">
-                  {partitionedFindings.caseWideAttention.length} mục cần chú ý
-                </Badge>
+                {caseWideAttentionCount > 0 ? (
+                  <Badge tone="neutral" variant="soft" className="border-transparent tabular-nums">
+                    {caseWideAttentionCount} mục cần chú ý
+                  </Badge>
+                ) : null}
               </div>
-              <div className="flex flex-col gap-3">
-                {partitionedFindings.caseWideAttention.map((finding) => {
-                  const factorIdx = factorIndexOf(finding.yeu_to)
-                  return (
-                    <FindingCard
-                      key={`${detail.ca_id}::case-wide::${finding.nhan_dinh_id}`}
-                      caId={detail.ca_id}
-                      finding={finding}
-                      chiSo={detail.chi_so}
-                      nhomLyDo={detail.nhom_ly_do}
-                      submitting={isFeedbackSubmitting(detail.ca_id, finding.nhan_dinh_id)}
-                      feedbackError={getFeedbackError(detail.ca_id, finding.nhan_dinh_id)}
-                      feedbackDraft={feedbackDrafts[finding.nhan_dinh_id] ?? EMPTY_FEEDBACK_DRAFT}
-                      onFeedbackDraftChange={(draft) =>
-                        updateFeedbackDraft(finding.nhan_dinh_id, draft)
-                      }
-                      onSubmitFeedback={onSubmitFeedback}
-                      onClearFeedbackError={onClearFeedbackError}
-                      onOpenEvidence={onOpenEvidence}
-                      onAskAboutFinding={onAskAboutFinding}
-                      onOpenFactor={
-                        factorIdx !== null
-                          ? () => handleOpenFactorInReviewTab(factorIdx)
-                          : undefined
-                      }
-                    />
-                  )
-                })}
-              </div>
+              {caseWideRuleFindings.length > 0 ? (
+                <FactorsFindingsTable
+                  caId={detail.ca_id}
+                  findings={caseWideRuleFindings}
+                  chiSo={detail.chi_so}
+                  nhomLyDo={detail.nhom_ly_do}
+                  showDrugColumn
+                  feedbackDrafts={feedbackDrafts}
+                  onFeedbackDraftChange={updateFeedbackDraft}
+                  isFeedbackSubmitting={isFeedbackSubmitting}
+                  getFeedbackError={getFeedbackError}
+                  onSubmitFeedback={onSubmitFeedback}
+                  onClearFeedbackError={onClearFeedbackError}
+                  onOpenEvidence={onOpenEvidence}
+                  onAskAboutFinding={onAskAboutFinding}
+                  onOpenFactorInReviewTab={handleOpenFactorInReviewTab}
+                />
+              ) : null}
+              <AiFindingsSection
+                caId={detail.ca_id}
+                items={partitionedFindings.caseWideAi}
+                aiTrangThai={aiTrangThai}
+                chiSo={detail.chi_so}
+                showDrugColumn
+                nhomLyDo={detail.nhom_ly_do}
+                feedbackDrafts={feedbackDrafts}
+                onFeedbackDraftChange={updateFeedbackDraft}
+                isFeedbackSubmitting={isFeedbackSubmitting}
+                getFeedbackError={getFeedbackError}
+                onSubmitFeedback={onSubmitFeedback}
+                onClearFeedbackError={onClearFeedbackError}
+                onOpenEvidence={onOpenEvidence}
+                onAskAboutFinding={onAskAboutFinding}
+                onOpenFactorInReviewTab={handleOpenFactorInReviewTab}
+              />
             </section>
           ) : null}
 
@@ -776,6 +839,7 @@ export function OrderDetailView({
               onOpenEvidence={onOpenEvidence}
               onAskAboutFinding={onAskAboutFinding}
               onOpenFactorInReviewTab={handleOpenFactorInReviewTab}
+              aiTrangThai={aiTrangThai}
             />
             <p className="text-xs text-fg-subtle">
               Bấm một dòng thuốc để mở thông tin chi tiết và toàn bộ nhận định của thuốc đó.
@@ -908,7 +972,8 @@ export function OrderDetailView({
               />
 
               {Object.entries(feedbackDrafts).filter(([id]) =>
-                !allAttention.some((finding) => finding.nhan_dinh_id === id),
+                !allAttention.some((finding) => finding.nhan_dinh_id === id) &&
+                !resolvedAiItems.some((finding) => finding.nhan_dinh_id === id),
               ).map(([id, draft]) => (
                 <InlineAlert key={id} tone="neutral" title="Bản nháp phản hồi">
                   <div className="flex flex-col gap-1.5">
@@ -921,21 +986,50 @@ export function OrderDetailView({
                 </InlineAlert>
               ))}
 
-              {filteredAttention.length === 0 ? (
-                <InlineAlert tone="success">
-                  {selectedDrug
+              <FactorsFindingsTable
+                key={`factors-${detail.ca_id}-tong_quan`}
+                caId={detail.ca_id}
+                findings={filteredRuleFindings}
+                chiSo={detail.chi_so}
+                nhomLyDo={detail.nhom_ly_do}
+                showDrugColumn
+                open={factorsOpen}
+                onOpenChange={handleFactorsOpenChange}
+                feedbackDrafts={feedbackDrafts}
+                onFeedbackDraftChange={updateFeedbackDraft}
+                isFeedbackSubmitting={isFeedbackSubmitting}
+                getFeedbackError={getFeedbackError}
+                onSubmitFeedback={onSubmitFeedback}
+                onClearFeedbackError={onClearFeedbackError}
+                onOpenEvidence={onOpenEvidence}
+                onAskAboutFinding={onAskAboutFinding}
+                onOpenFactorInReviewTab={handleSelectReviewFactor}
+                emptyMessage={
+                  selectedDrug
                     ? `Không có nhận định cần chú ý cho ${selectedDrug}.`
-                    : `Không có mục cần chú ý trong phạm vi ${detail.nhan_dinh.so_luat_da_chay} luật đã chạy.`}
-                </InlineAlert>
-              ) : (
-                renderFindingCards(true)
-              )}
+                    : `Không có mục cần chú ý trong phạm vi ${detail.nhan_dinh.so_luat_da_chay} luật đã chạy.`
+                }
+              />
 
-              <PassedList
-                key={`passed-${detail.ca_id}-tong_quan`}
-                passed={filteredPassed}
-                open={passedOpen}
-                onOpenChange={handlePassedOpenChange}
+              <AiFindingsSection
+                key={`ai-${detail.ca_id}-tong_quan`}
+                caId={detail.ca_id}
+                items={filteredAiItems}
+                aiTrangThai={aiTrangThai}
+                chiSo={detail.chi_so}
+                showDrugColumn
+                open={aiOpen}
+                onOpenChange={handleAiOpenChange}
+                nhomLyDo={detail.nhom_ly_do}
+                feedbackDrafts={feedbackDrafts}
+                onFeedbackDraftChange={updateFeedbackDraft}
+                isFeedbackSubmitting={isFeedbackSubmitting}
+                getFeedbackError={getFeedbackError}
+                onSubmitFeedback={onSubmitFeedback}
+                onClearFeedbackError={onClearFeedbackError}
+                onOpenEvidence={onOpenEvidence}
+                onAskAboutFinding={onAskAboutFinding}
+                onOpenFactorInReviewTab={handleSelectReviewFactor}
               />
             </section>
           ) : (
@@ -978,21 +1072,48 @@ export function OrderDetailView({
                   />
                 ) : (
                   <>
-                    {filteredAttention.length === 0 ? (
-                      <InlineAlert tone="success">
-                        {selectedDrug
+                    <FactorsFindingsTable
+                      key={`factors-${detail.ca_id}-${currentFactor.index}`}
+                      caId={detail.ca_id}
+                      findings={filteredRuleFindings}
+                      chiSo={detail.chi_so}
+                      nhomLyDo={detail.nhom_ly_do}
+                      showDrugColumn
+                      open={factorsOpen}
+                      onOpenChange={handleFactorsOpenChange}
+                      feedbackDrafts={feedbackDrafts}
+                      onFeedbackDraftChange={updateFeedbackDraft}
+                      isFeedbackSubmitting={isFeedbackSubmitting}
+                      getFeedbackError={getFeedbackError}
+                      onSubmitFeedback={onSubmitFeedback}
+                      onClearFeedbackError={onClearFeedbackError}
+                      onOpenEvidence={onOpenEvidence}
+                      onAskAboutFinding={onAskAboutFinding}
+                      emptyMessage={
+                        selectedDrug
                           ? `Không có nhận định cần chú ý cho ${selectedDrug} ở yếu tố ${currentFactor.index} (${currentFactor.title}).`
-                          : `Không có mục cần chú ý ở yếu tố ${currentFactor.index} (${currentFactor.title}) trong phạm vi ${detail.nhan_dinh.so_luat_da_chay} luật đã chạy.`}
-                      </InlineAlert>
-                    ) : (
-                      renderFindingCards(false)
-                    )}
+                          : `Không có mục cần chú ý ở yếu tố ${currentFactor.index} (${currentFactor.title}) trong phạm vi ${detail.nhan_dinh.so_luat_da_chay} luật đã chạy.`
+                      }
+                    />
 
-                    <PassedList
-                      key={`passed-${detail.ca_id}-${currentFactor.index}`}
-                      passed={filteredPassed}
-                      open={passedOpen}
-                      onOpenChange={handlePassedOpenChange}
+                    <AiFindingsSection
+                      key={`ai-${detail.ca_id}-${currentFactor.index}`}
+                      caId={detail.ca_id}
+                      items={filteredAiItems}
+                      aiTrangThai={aiTrangThai}
+                      chiSo={detail.chi_so}
+                      showDrugColumn
+                      open={aiOpen}
+                      onOpenChange={handleAiOpenChange}
+                      nhomLyDo={detail.nhom_ly_do}
+                      feedbackDrafts={feedbackDrafts}
+                      onFeedbackDraftChange={updateFeedbackDraft}
+                      isFeedbackSubmitting={isFeedbackSubmitting}
+                      getFeedbackError={getFeedbackError}
+                      onSubmitFeedback={onSubmitFeedback}
+                      onClearFeedbackError={onClearFeedbackError}
+                      onOpenEvidence={onOpenEvidence}
+                      onAskAboutFinding={onAskAboutFinding}
                     />
                   </>
                 )}

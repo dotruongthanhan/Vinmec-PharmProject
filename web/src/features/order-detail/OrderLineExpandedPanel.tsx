@@ -1,14 +1,9 @@
-import { Fragment, useState } from 'react'
-import type { ChiSo, GuiPhanHoi, NhanDinh } from '@/api/types'
+import type { ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
-import { InlineAlert } from '@/components/ui/inline-alert'
-import { FindingCard } from '@/features/findings/FindingCard'
-import { PassedList } from '@/features/findings/PassedList'
-import { factorIndexOf } from '@/lib/orderDetail'
+import { AiFindingsSection } from '@/features/findings/AiFindingsSection'
+import { FactorsFindingsTable } from '@/features/findings/FactorsFindingsTable'
 import type { FactorIndex } from '@/lib/orderDetail'
-import type { FeedbackDraft } from '@/lib/uiTypes'
-import { EMPTY_FEEDBACK_DRAFT } from '@/lib/uiTypes'
-import type { EvidenceTarget } from '@/lib/uiTypes'
+import type { EvidenceTarget, FeedbackDraft } from '@/lib/uiTypes'
 import type { UnifiedLineStatusCode, UnifiedOrderLine } from '@/lib/unifiedOrderLines'
 import { InfoRows } from './DetailSections'
 import type { InfoItem } from './DetailSections'
@@ -31,6 +26,8 @@ export interface OrderLineExpandedPanelProps {
   line: UnifiedOrderLine
   attention: readonly NhanDinh[]
   passed: readonly NhanDinh[]
+  aiItems?: readonly NhanDinh[]
+  aiTrangThai?: TrangThaiAI
   chiSo: readonly ChiSo[]
   nhomLyDo: readonly string[]
   feedbackDrafts: Readonly<Record<string, FeedbackDraft>>
@@ -50,6 +47,8 @@ export function OrderLineExpandedPanel({
   line,
   attention,
   passed,
+  aiItems,
+  aiTrangThai,
   chiSo,
   nhomLyDo,
   feedbackDrafts,
@@ -62,7 +61,10 @@ export function OrderLineExpandedPanel({
   onAskAboutFinding,
   onOpenFactorInReviewTab,
 }: OrderLineExpandedPanelProps) {
-  const [passedOpen, setPassedOpen] = useState(false)
+  const ruleFindings = [...attention, ...passed].filter((f) => f.nguon_goc_ma === 'luat')
+  const resolvedAiItems =
+    aiItems ?? [...attention, ...passed].filter((f) => f.nguon_goc_ma !== 'luat')
+  const ruleAttentionCount = ruleFindings.filter((f) => f.ket_luan_ma !== 'dat').length
 
   const summaryDose = [line.lieu, line.tanSuat, line.duongDung]
     .filter((v) => v && v !== '—')
@@ -107,65 +109,58 @@ export function OrderLineExpandedPanel({
     <div className="ui3-panel min-w-0 break-words flex flex-col gap-4 rounded-md border border-line bg-surface p-4 shadow-xs">
       <InfoRows items={metadataItems} />
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-sm font-semibold text-fg">Nhận định thuốc</h3>
-          <Badge tone={attention.length > 0 ? 'neutral' : 'success'} variant="soft">
-            {attention.length} mục cần chú ý
+          <Badge tone={ruleAttentionCount > 0 ? 'neutral' : 'success'} variant="soft">
+            {ruleAttentionCount} mục cần chú ý
           </Badge>
         </div>
 
-        {attention.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            {attention.map((finding) => {
-              const factorIdx = onOpenFactorInReviewTab
-                ? factorIndexOf(finding.yeu_to)
-                : null
-              return (
-                <Fragment key={`${caId}::${line.key}::${finding.nhan_dinh_id}`}>
-                  <FindingCard
-                    caId={caId}
-                    finding={finding}
-                    chiSo={chiSo}
-                    nhomLyDo={nhomLyDo}
-                    submitting={isFeedbackSubmitting(caId, finding.nhan_dinh_id)}
-                    feedbackError={getFeedbackError(caId, finding.nhan_dinh_id)}
-                    feedbackDraft={feedbackDrafts[finding.nhan_dinh_id] ?? EMPTY_FEEDBACK_DRAFT}
-                    onFeedbackDraftChange={(draft) =>
-                      onFeedbackDraftChange(finding.nhan_dinh_id, draft)
-                    }
-                    onSubmitFeedback={onSubmitFeedback}
-                    onClearFeedbackError={onClearFeedbackError}
-                    onOpenEvidence={onOpenEvidence}
-                    onAskAboutFinding={onAskAboutFinding}
-                    onOpenFactor={
-                      factorIdx !== null && onOpenFactorInReviewTab
-                        ? () => onOpenFactorInReviewTab(factorIdx)
-                        : undefined
-                    }
-                  />
-                </Fragment>
-              )
-            })}
-          </div>
-        ) : line.trangThaiCode === 'da_huy' || line.trangThaiCode === 'dung_xong' ? (
+        {ruleFindings.length === 0 &&
+        resolvedAiItems.length === 0 &&
+        (line.trangThaiCode === 'da_huy' || line.trangThaiCode === 'dung_xong') ? (
           <p className="text-xs text-fg-subtle">
             Chưa ghi nhận nhận định thẩm định cho dòng thuốc thuộc y lệnh lịch sử này.
           </p>
         ) : (
-          <InlineAlert tone="success">
-            Không có nhận định cần chú ý cho {line.tenThuoc}.
-          </InlineAlert>
+          <>
+            <FactorsFindingsTable
+              caId={caId}
+              findings={ruleFindings}
+              chiSo={chiSo}
+              nhomLyDo={nhomLyDo}
+              showDrugColumn={false}
+              feedbackDrafts={feedbackDrafts}
+              onFeedbackDraftChange={onFeedbackDraftChange}
+              isFeedbackSubmitting={isFeedbackSubmitting}
+              getFeedbackError={getFeedbackError}
+              onSubmitFeedback={onSubmitFeedback}
+              onClearFeedbackError={onClearFeedbackError}
+              onOpenEvidence={onOpenEvidence}
+              onAskAboutFinding={onAskAboutFinding}
+              onOpenFactorInReviewTab={onOpenFactorInReviewTab}
+              emptyMessage={`Không có nhận định cần chú ý cho ${line.tenThuoc}.`}
+            />
+            <AiFindingsSection
+              caId={caId}
+              items={resolvedAiItems}
+              aiTrangThai={aiTrangThai}
+              chiSo={chiSo}
+              showDrugColumn={false}
+              nhomLyDo={nhomLyDo}
+              feedbackDrafts={feedbackDrafts}
+              onFeedbackDraftChange={onFeedbackDraftChange}
+              isFeedbackSubmitting={isFeedbackSubmitting}
+              getFeedbackError={getFeedbackError}
+              onSubmitFeedback={onSubmitFeedback}
+              onClearFeedbackError={onClearFeedbackError}
+              onOpenEvidence={onOpenEvidence}
+              onAskAboutFinding={onAskAboutFinding}
+              onOpenFactorInReviewTab={onOpenFactorInReviewTab}
+            />
+          </>
         )}
-
-        {passed.length > 0 ? (
-          <PassedList
-            key={`passed-${caId}-${line.key}`}
-            passed={passed}
-            open={passedOpen}
-            onOpenChange={setPassedOpen}
-          />
-        ) : null}
       </div>
     </div>
   )

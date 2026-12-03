@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Fragment } from 'react'
-import type { ChiSo, GuiPhanHoi, NhanDinh } from '@/api/types'
+import type { ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import {
   DataTable,
@@ -60,6 +60,7 @@ export interface UnifiedOrderLinesTableProps {
   onOpenEvidence: (target: EvidenceTarget, trigger: HTMLButtonElement) => void
   onAskAboutFinding: (finding: NhanDinh) => void
   onOpenFactorInReviewTab?: (factor: FactorIndex) => void
+  aiTrangThai?: TrangThaiAI
 }
 
 /** Bảng Chi tiết y lệnh gộp 9 cột: không STT, không Kết quả thẩm định, bôi màu cả dòng & mở rộng 1 thuốc/lúc. */
@@ -80,6 +81,7 @@ export function UnifiedOrderLinesTable({
   onOpenEvidence,
   onAskAboutFinding,
   onOpenFactorInReviewTab,
+  aiTrangThai,
 }: UnifiedOrderLinesTableProps) {
   if (lines.length === 0) {
     return <p className="text-sm text-fg-subtle">Không có dòng thuốc.</p>
@@ -207,6 +209,8 @@ export function UnifiedOrderLinesTable({
                       line={line}
                       attention={bucket.attention}
                       passed={bucket.passed}
+                      aiItems={bucket.ai}
+                      aiTrangThai={aiTrangThai}
                       chiSo={chiSo}
                       nhomLyDo={nhomLyDo}
                       feedbackDrafts={feedbackDrafts}

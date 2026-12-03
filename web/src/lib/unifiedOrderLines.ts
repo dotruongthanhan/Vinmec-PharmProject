@@ -50,12 +50,14 @@ export interface UnifiedOrderLine {
 export interface LineFindingBucket {
   attention: NhanDinh[]
   passed: NhanDinh[]
+  ai: NhanDinh[]
 }
 
 export interface PartitionedFindings {
   byLineKey: Record<string, LineFindingBucket>
   caseWideAttention: NhanDinh[]
   caseWidePassed: NhanDinh[]
+  caseWideAi: NhanDinh[]
 }
 
 const MISSING = 'Chưa ghi nhận'
@@ -285,10 +287,11 @@ export function partitionFindingsByLine(
   lines: readonly UnifiedOrderLine[],
   allAttention: readonly NhanDinh[],
   allPassed: readonly NhanDinh[],
+  allAi: readonly NhanDinh[] = [],
 ): PartitionedFindings {
   const byLineKey: Record<string, LineFindingBucket> = {}
   for (const line of lines) {
-    byLineKey[line.key] = { attention: [], passed: [] }
+    byLineKey[line.key] = { attention: [], passed: [], ai: [] }
   }
 
   const linesById = new Map<string, UnifiedOrderLine>()
@@ -308,7 +311,7 @@ export function partitionFindingsByLine(
 
   const assignList = (
     items: readonly NhanDinh[],
-    targetField: 'attention' | 'passed',
+    targetField: 'attention' | 'passed' | 'ai',
     caseWideOut: NhanDinh[],
   ) => {
     for (const finding of items) {
@@ -346,10 +349,12 @@ export function partitionFindingsByLine(
 
   const caseWideAttention: NhanDinh[] = []
   const caseWidePassed: NhanDinh[] = []
+  const caseWideAi: NhanDinh[] = []
   assignList(allAttention, 'attention', caseWideAttention)
   assignList(allPassed, 'passed', caseWidePassed)
+  assignList(allAi, 'ai', caseWideAi)
 
-  return { byLineKey, caseWideAttention, caseWidePassed }
+  return { byLineKey, caseWideAttention, caseWidePassed, caseWideAi }
 }
 
 /** Xác định mức cảnh báo cao nhất của một dòng thuốc để tô nền màu sáng dễ đọc. */

@@ -294,26 +294,36 @@ describe('useReviewFindings và OrderDetailView theo ?yt=', () => {
     expect(yt3Html).not.toContain('Các mục đạt')
   })
 
-  it('OrderDetailView với ?yt=1 mở sẵn PassedList khi yếu tố không có mục cần chú ý', () => {
+  it('OrderDetailView với ?yt=1 mở sẵn bảng Các yếu tố (không có Các mục đạt) và đóng sẵn Nhận định của AI', () => {
     const detail = MOCK_CASE_DETAILS['DEMO-02']
     const html = renderOrderView(detail, '?tab=tham_dinh&yt=1')
 
     expect(html).toContain('1. Dị ứng, quá mẫn')
-    expect(html).toContain('Không có mục cần chú ý ở yếu tố 1 (Dị ứng, quá mẫn)')
-    expect(html).toContain('Các mục đạt (1)')
+    expect(html).toContain('Các yếu tố (1)')
+    expect(html).toContain('1 đạt')
+    expect(html).not.toContain('Các mục đạt')
     expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('Người bệnh đã được khai thác: không có tiền sử dị ứng')
+    expect(html).toContain('Giải thích nhận định')
+    expect(html).toContain('Nhận định của AI')
+    expect(html).toContain('(0)')
+    expect(html).toContain('aria-expanded="false"')
     expect(html).not.toContain('Không có hoạt chất trùng lặp')
   })
 
-  it('OrderDetailView với ?yt=abc hoặc ?yt=tong_quan quay về Tổng quan có nút Mở mục N và không có SixFactorStrip', () => {
+  it('OrderDetailView với ?yt=abc hoặc ?yt=tong_quan quay về Tổng quan có bảng Các yếu tố, Nhận định của AI và Mở mục N', () => {
     const detail = MOCK_CASE_DETAILS['DEMO-02']
     for (const query of ['?tab=tham_dinh&yt=abc', '?tab=tham_dinh&yt=tong_quan']) {
       const html = renderOrderView(detail, query)
       expect(html).toContain('Nhận định')
       expect(html).toContain('1 mục cần chú ý')
+      expect(html).toContain('Các yếu tố (4)')
+      expect(html).toContain('1 cần chú ý')
+      expect(html).toContain('3 đạt')
       expect(html).toContain('Mở mục 6')
-      expect(html).toContain('Các mục đạt (3)')
+      expect(html).toContain('Nhận định của AI')
+      expect(html).toContain('(0)')
+      expect(html).not.toContain('Các mục đạt')
       expect(html).not.toContain('Bảy yếu tố thẩm định')
       expect(html).not.toContain('Yếu tố 4 · Tương tác thuốc')
     }

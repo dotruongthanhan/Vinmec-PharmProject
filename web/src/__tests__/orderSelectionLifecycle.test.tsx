@@ -9,7 +9,7 @@ import { OrderChoices, OrderSelector, TreatmentSheets } from '../features/order-
 import { UnifiedOrderLinesTable } from '../features/order-detail/UnifiedOrderLinesTable'
 import { Popover } from '../components/ui/popover'
 import { FeedbackBar } from '../features/findings/FeedbackBar'
-import { FindingCard } from '../features/findings/FindingCard'
+import { FactorsFindingsTable } from '../features/findings/FactorsFindingsTable'
 import { useCases } from '../state/useCases'
 import { useCaseDetail } from '../state/useCaseDetail'
 import { EMPTY_FEEDBACK_DRAFT } from '../lib/uiTypes'
@@ -82,8 +82,9 @@ type Element = ReactElement<{
   onToggleLine?: (key: string) => void
   onSelect?: (id: string) => void
   onFollowOrder?: () => void
-  feedbackDraft?: FeedbackDraft
-  onFeedbackDraftChange?: (draft: FeedbackDraft) => void
+  findings?: readonly { nhan_dinh_id: string }[]
+  feedbackDrafts?: Readonly<Record<string, FeedbackDraft>>
+  onFeedbackDraftChange?: (nhanDinhId: string, draft: FeedbackDraft) => void
   onValueChange?: (value: string) => void
   onClick?: (event: { button: number }) => void
   onChange?: (event: { target: { value: string } }) => void
@@ -352,12 +353,20 @@ describe('làm mới danh sách và ca đang mở', () => {
 
   it('giữ bản nháp khi nhận định rời danh sách cần chú ý', () => {
     navigation.params = new URLSearchParams('tab=tham_dinh')
-    const findingCard = (tree: ReactNode) => elements(tree).find((item) => item.type === FindingCard)
-    const draft: FeedbackDraft = { ...EMPTY_FEEDBACK_DRAFT, pendingAction: 'can_sua', note: 'Bản nháp giả lập' }
-    findingCard(render())!.props.onFeedbackDraftChange!(draft)
+    const factorsTable = (tree: ReactNode) =>
+      elements(tree).find((item) => item.type === FactorsFindingsTable)
+    const findingId = detail.nhan_dinh.can_chu_y[0].nhan_dinh_id
+    const draft: FeedbackDraft = {
+      ...EMPTY_FEEDBACK_DRAFT,
+      pendingAction: 'can_sua',
+      note: 'Bản nháp giả lập',
+    }
+    factorsTable(render())!.props.onFeedbackDraftChange!(findingId, draft)
     const refreshed = render({ ...detail, nhan_dinh: { ...detail.nhan_dinh, can_chu_y: [] } })
-    expect(findingCard(refreshed)).toBeUndefined()
+    expect(
+      factorsTable(refreshed)?.props.findings?.some((item) => item.nhan_dinh_id === findingId),
+    ).toBe(false)
     expect(elements(refreshed).some((item) => item.props.children === draft.note)).toBe(true)
-    expect(findingCard(render())?.props.feedbackDraft).toEqual(draft)
+    expect(factorsTable(render())?.props.feedbackDrafts?.[findingId]).toEqual(draft)
   })
 })

@@ -18,6 +18,7 @@ import { SidebarNav } from '@/features/sidebar/SidebarNav'
 import type { SidebarReviewNav } from '@/features/sidebar/SidebarNav'
 import { DetailSkeleton, ErrorState } from '@/features/states/StateViews'
 import { mergeFindingsFeedback } from '@/lib/aiReview'
+import { buildExplainFindingPrompt } from '@/lib/assistant'
 import { extractOrderCode } from '@/lib/displayFormat'
 import {
   extractShortDrugName,
@@ -91,6 +92,7 @@ export function WorkspacePage() {
   const [sortField, setSortField] = useState<OrderSortField>('ket_qua')
   const [sortDirection, setSortDirection] = useState<OrderSortDirection>('desc')
   const [focusedFinding, setFocusedFinding] = useState<FocusedFindingContext | null>(null)
+  const [focusTriggerSeq, setFocusTriggerSeq] = useState<number>(0)
   const [dialogState, setDialogState] = useState<DialogState>({
     target: null,
     triggerEl: null,
@@ -372,19 +374,31 @@ export function WorkspacePage() {
     setDialogState({ target: null, triggerEl: null })
   }, [])
 
-  const handleAskAboutFinding = useCallback((finding: NhanDinh) => {
-    const shortDrug = finding.thuoc ? extractShortDrugName(finding.thuoc) : ''
-    const label = shortDrug ? `${shortDrug} · ${finding.yeu_to}` : finding.yeu_to
-    setFocusedFinding({
-      nhanDinhId: finding.nhan_dinh_id,
-      label,
-    })
-    setAssistantCollapsed(false)
-    saveChatCollapsed(false)
-    if (typeof window !== 'undefined' && window.innerWidth < 1180) {
-      setDrawerAssistantOpen(true)
-    }
-  }, [])
+  const hoiThemEnabled = activePatient
+    ? Boolean(activePatient.che_do.hoi_them)
+    : Boolean(casesData?.che_do.hoi_them ?? true)
+
+  const handleAskAboutFinding = useCallback(
+    (finding: NhanDinh) => {
+      const shortDrug = finding.thuoc ? extractShortDrugName(finding.thuoc) : ''
+      const label = shortDrug ? `${shortDrug} · ${finding.yeu_to}` : finding.yeu_to
+      setFocusedFinding({
+        nhanDinhId: finding.nhan_dinh_id,
+        label,
+      })
+      setFocusTriggerSeq((seq) => seq + 1)
+      setAssistantCollapsed(false)
+      saveChatCollapsed(false)
+      if (typeof window !== 'undefined' && window.innerWidth < 1180) {
+        setDrawerAssistantOpen(true)
+      }
+      const prompt = buildExplainFindingPrompt(finding)
+      if (hoiThemEnabled && activeCaseId && !chat.isSending(activeCaseId)) {
+        void chat.sendQuestion(activeCaseId, prompt, finding.nhan_dinh_id)
+      }
+    },
+    [activeCaseId, chat, hoiThemEnabled],
+  )
 
   const handleOpenSettings = useCallback(() => {
     setDrawerSidebarOpen(false)
@@ -481,6 +495,7 @@ export function WorkspacePage() {
             askProgress={chat.getProgress(currentChatId)}
             lastStatus={chat.getLastStatus(currentChatId)}
             focusedFinding={focusedFinding}
+            focusTriggerSeq={focusTriggerSeq}
             onClearFocusedFinding={() => setFocusedFinding(null)}
             onSend={chat.sendQuestion}
             onStop={chat.stopQuestion}
@@ -557,6 +572,7 @@ export function WorkspacePage() {
             orderSelectionReady={orderSelectionReady}
             aiTrangThai={ai.trangThai}
             aiKetQua={ai.ketQua}
+            aiTongHop={ai.ketQua?.nhan_dinh?.ai_tong_hop}
             aiThoiGianMs={ai.thoiGianMs}
             aiCanhBao={ai.canhBao}
             aiCacBuoc={ai.cacBuoc}
