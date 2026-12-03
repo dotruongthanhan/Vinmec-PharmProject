@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+import time
 from collections.abc import Callable
 from functools import cached_property
 from pathlib import Path
@@ -47,7 +48,24 @@ if TYPE_CHECKING:
 _ROOT = Path(__file__).resolve().parents[1]
 _RULE_CONTEXT_LOCK = Lock()
 _SHARED_RULE_CONTEXT: RuleContext | None = None
+_RULE_CONTEXT_RETRY_AT = 0.0
+_RULE_CONTEXT_RETRY_COOLDOWN_SECONDS = 15.0
+_BULK_INDEX_TIMEOUT_MS = 30_000
 _NOT_FOUND = object()
+
+
+def _raise_bulk_statement_timeout(conn: Any) -> None:
+    """Nâng statement_timeout cục bộ cho một giao dịch đọc nạp toàn bộ chỉ mục qua đường hầm."""
+    if isinstance(conn, psycopg.Connection):
+        conn.execute(f"SET LOCAL statement_timeout = {_BULK_INDEX_TIMEOUT_MS}")
+
+
+def _safe_db_error_tag(exc: BaseException) -> str:
+    """Chỉ trả tên lớp ngoại lệ và mã SQLSTATE (nếu có), không ghi URL hay dữ liệu."""
+    sqlstate = getattr(exc, "sqlstate", None)
+    if isinstance(sqlstate, str) and sqlstate:
+        return f"{type(exc).__name__} (sqlstate={sqlstate})"
+    return type(exc).__name__
 
 
 class _LockedCachedProperty(cached_property):
@@ -83,6 +101,8 @@ class Container:
         assert_tracer_settings_allowed(settings.tracer)
         self.settings = settings
         self._lock = RLock()
+        self._tra_cuu_error: str | None = None
+        self._tuong_tac_error: str | None = None
 
     @_LockedCachedProperty
     def tracer(self) -> Tracer:
@@ -174,17 +194,20 @@ class Container:
                 return None
             try:
                 with read_pool.connection(url) as conn:
+                    _raise_bulk_statement_timeout(conn)
                     return DrugResolver.from_db(conn)
             except (OSError, psycopg.Error, sqlite3.Error, ValueError, ConfigError) as exc:
+                self._tra_cuu_error = _safe_db_error_tag(exc)
                 logging.getLogger(__name__).debug(
-                    "Không nạp được chỉ mục tra cứu từ DB: %s", type(exc).__name__
+                    "Không nạp được chỉ mục tra cứu từ DB: %s", self._tra_cuu_error
                 )
                 return None
         try:
             return DrugResolver.from_index(path)
         except (OSError, sqlite3.Error, ValueError) as exc:
+            self._tra_cuu_error = type(exc).__name__
             logging.getLogger(__name__).debug(
-                "Không nạp được chỉ mục tra cứu: %s", type(exc).__name__
+                "Không nạp được chỉ mục tra cứu: %s", self._tra_cuu_error
             )
             return None
 
@@ -202,17 +225,20 @@ class Container:
                 return None
             try:
                 with read_pool.connection(url) as conn:
+                    _raise_bulk_statement_timeout(conn)
                     return InteractionStore.from_db(conn, db_url=url)
             except (OSError, psycopg.Error, sqlite3.Error, ValueError, ConfigError) as exc:
+                self._tuong_tac_error = _safe_db_error_tag(exc)
                 logging.getLogger(__name__).debug(
-                    "Không nạp được bảng tương tác từ DB: %s", type(exc).__name__
+                    "Không nạp được bảng tương tác từ DB: %s", self._tuong_tac_error
                 )
                 return None
         try:
             return InteractionStore.from_path(path)
         except (OSError, sqlite3.Error, ValueError) as exc:
+            self._tuong_tac_error = type(exc).__name__
             logging.getLogger(__name__).debug(
-                "Không nạp được bảng tương tác: %s", type(exc).__name__
+                "Không nạp được bảng tương tác: %s", self._tuong_tac_error
             )
             return None
 
@@ -230,10 +256,10 @@ class Container:
             else "ddinter.sqlite"
         )
         missing = [
-            name
-            for name, dependency in (
-                (tra_cuu_source, ctx.resolver),
-                (tuong_tac_source, ctx.interactions),
+            f"{name} ({err})" if err else name
+            for name, dependency, err in (
+                (tra_cuu_source, ctx.resolver, self._tra_cuu_error),
+                (tuong_tac_source, ctx.interactions, self._tuong_tac_error),
             )
             if dependency is None
         ]
@@ -364,9 +390,19 @@ def build_container(profile: str | None = None) -> Container:
 
 
 def get_rule_context() -> RuleContext:
-    """Giữ chỉ mục dùng chung cho API, DB và Streamlit trong tiến trình."""
-    global _SHARED_RULE_CONTEXT
+    """Giữ chỉ mục dùng chung trong tiến trình; tự thử nạp lại sau thời gian chờ nếu thiếu."""
+    global _SHARED_RULE_CONTEXT, _RULE_CONTEXT_RETRY_AT
     with _RULE_CONTEXT_LOCK:
-        if _SHARED_RULE_CONTEXT is None:
-            _SHARED_RULE_CONTEXT = build_container().rule_context
-        return _SHARED_RULE_CONTEXT
+        cached = _SHARED_RULE_CONTEXT
+        if cached is not None:
+            if cached.resolver is not None and cached.interactions is not None:
+                return cached
+            if time.monotonic() < _RULE_CONTEXT_RETRY_AT:
+                return cached
+        ctx = build_container().rule_context
+        _SHARED_RULE_CONTEXT = ctx
+        if ctx.resolver is None or ctx.interactions is None:
+            _RULE_CONTEXT_RETRY_AT = time.monotonic() + _RULE_CONTEXT_RETRY_COOLDOWN_SECONDS
+        else:
+            _RULE_CONTEXT_RETRY_AT = 0.0
+        return ctx

@@ -476,14 +476,26 @@ class CaseService:
         return case
 
     def _review(self, case: CaBenh) -> KetQuaThamDinh:
-        """Tính và giữ kết quả riêng cho mỗi ca."""
-        if case.ca_id not in self._results:
+        """Tính và giữ kết quả riêng cho mỗi ca; chạy lại nếu trước đó yếu tố 4 chưa nạp được."""
+        cached = self._results.get(case.ca_id)
+        if cached is not None:
+            if any(item.yeu_to == 4 for item in cached.phat_hien):
+                return cached
+            ctx = container_mod.get_rule_context()
+            if ctx.resolver is None or ctx.interactions is None:
+                return cached
             if self._renal_rules is None:
                 self._renal_rules = load_renal_rules(self._renal_rules_path)
-            ctx = container_mod.get_rule_context()
             self._results[case.ca_id] = run_case(
                 case, self._renal_rules, resolver=ctx.resolver, interactions=ctx.interactions
             )
+            return self._results[case.ca_id]
+        if self._renal_rules is None:
+            self._renal_rules = load_renal_rules(self._renal_rules_path)
+        ctx = container_mod.get_rule_context()
+        self._results[case.ca_id] = run_case(
+            case, self._renal_rules, resolver=ctx.resolver, interactions=ctx.interactions
+        )
         return self._results[case.ca_id]
 
     def _prefetch_interactions(self, cases: Sequence[CaBenh]) -> None:
@@ -511,7 +523,12 @@ class CaseService:
         with self._lock:
             assert self._cases is not None
             cases = list(self._cases.values())
-            uncached = [case for case in cases if case.ca_id not in self._results]
+            uncached = [
+                case
+                for case in cases
+                if case.ca_id not in self._results
+                or not any(item.yeu_to == 4 for item in self._results[case.ca_id].phat_hien)
+            ]
             if uncached:
                 self._prefetch_interactions(uncached)
             results = {case.ca_id: self._review(case) for case in cases}
