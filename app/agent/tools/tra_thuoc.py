@@ -15,6 +15,8 @@ from app.rules.renal_dose import RenalDrugRule, derive_draw_bounds, select_renal
 
 if TYPE_CHECKING:
     from app.api import schemas as s
+    from app.bhyt.models import DongDanhMuc
+    from app.bhyt.store import BhytStore
 
 _TEN = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 PhanTraThuoc = Literal["dinh_danh", "quy_tac", "che_pham"]
@@ -28,12 +30,14 @@ NhomQuyTac = Literal[
     "khang_sinh_quan_ly",
     "di_ung_cheo",
     "nhom_trung_dieu_tri",
+    "bhyt",
 ]
 
 _MAX_CAN_CU = 20
 _MAX_DONG = _MAX_CAN_CU
 _MAX_KY_TU_NOI_DUNG = 6500
 _MAX_KY_TU_TRUONG = 220
+_MAX_KY_TU_GHI_CHU_BHYT = 1500
 _MAX_KHOA = 120
 _MAX_UNG_VIEN = 5
 _MAX_CHE_PHAM = 5
@@ -80,6 +84,13 @@ _NHAN_BANG: dict[str, str] = {
     "khang_sinh_quan_ly": "Danh mục kháng sinh quản lý (QĐ 5631/QĐ-BYT)",
     "di_ung_cheo": "Bảng dị ứng chéo theo nhóm",
     "nhom_dieu_tri_trung": "Bảng nhóm trùng điều trị theo ATC",
+    "bhyt_danh_muc_dong": "Danh mục thuốc BHYT",
+}
+_HANG_BHYT_VI: dict[str, str] = {
+    "DB_I": "Hạng ĐB, I",
+    "II": "Hạng II",
+    "III_IV": "Hạng III, IV",
+    "PK_TRAM": "PK, trạm",
 }
 _KHOP_VI: dict[str, str] = {
     "chinh_xac": "chính xác",
@@ -91,6 +102,7 @@ _TRANG_THAI_VI: dict[str, str] = {
     "chua_duoc_si_duyet": "chưa dược sĩ duyệt",
     "da_duyet": "đã duyệt",
     "da_duoc_si_duyet": "đã dược sĩ duyệt",
+    "tu_choi": "từ chối",
 }
 _KHONG_NGUONG_VI: dict[str, str] = {
     "khong_can_chinh": "nhãn không nêu chỉnh liều",
@@ -733,24 +745,124 @@ def _format_che_pham_block(info_ten: str, products: s.DanhSachChePham) -> list[s
     return lines
 
 
+def _fmt_bhyt_dong(hid: str, row: DongDanhMuc, so_hieu: str) -> str:
+    """Định dạng một dòng danh mục BHYT kèm đường dùng, hạng, tỷ lệ, dấu sao và ghi chú."""
+    header = f"{hid} · BHYT ({so_hieu}, Phụ lục {row.phu_luc}, STT {row.stt}, dòng {row.dong_id})"
+    ten_label = (
+        f"phối hợp: {_cat(row.ten_hoat_chat_van_ban, 160)}"
+        if row.la_phoi_hop
+        else _cat(row.ten_hoat_chat_van_ban, 160)
+    )
+    duong_dung = f"đường dùng: {_cat(row.duong_dung_van_ban, 120)}"
+
+    if row.noi_dung_cho_phep is not None and row.noi_dung_cho_phep.hang:
+        hang_text = ", ".join(_HANG_BHYT_VI.get(h, h) for h in row.noi_dung_cho_phep.hang)
+        noi_dung_text = f"cơ sở được dùng: {hang_text}"
+    elif row.noi_dung_cho_phep is not None and row.noi_dung_cho_phep.cap:
+        noi_dung_text = f"cấp chuyên môn: {', '.join(row.noi_dung_cho_phep.cap)}"
+    else:
+        noi_dung_text = "cơ sở được dùng: không ghi cột hạng (Phụ lục II)"
+
+    if row.co_ty_le_theo_nhanh:
+        if row.ty_le_cac_gia_tri:
+            rates = ", ".join(f"{val}%" for val in row.ty_le_cac_gia_tri)
+            ty_le_text = f"tỷ lệ thanh toán theo chỉ định: {rates} (chưa tính mức hưởng của thẻ)"
+        else:
+            ty_le_text = "tỷ lệ thanh toán theo nhánh chỉ định (chưa tính mức hưởng của thẻ)"
+    elif row.ty_le_thanh_toan is not None:
+        ty_le_text = (
+            f"tỷ lệ thanh toán của thuốc: {row.ty_le_thanh_toan}% (chưa tính mức hưởng của thẻ)"
+        )
+    else:
+        ty_le_text = "tỷ lệ thanh toán của thuốc: chưa xác định (chưa tính mức hưởng của thẻ)"
+
+    dau_sao_text = (
+        "dấu (*): phải hội chẩn trước khi dùng (trừ cấp cứu)"
+        if row.can_hoi_chan
+        else "dấu (*): không"
+    )
+    ghi_chu_text = (
+        f"ghi chú nguyên văn: {_cat(row.ghi_chu_nguyen_van, _MAX_KY_TU_GHI_CHU_BHYT)}"
+        if row.ghi_chu_nguyen_van
+        else "ghi chú nguyên văn: không có điều kiện riêng"
+    )
+    trang_thai_text = f"trạng thái: {_TRANG_THAI_VI.get(row.trang_thai, _cat(row.trang_thai, 80))}"
+
+    parts = [header, ten_label, duong_dung, noi_dung_text, ty_le_text, dau_sao_text, ghi_chu_text]
+    if row.khop_theo_ten or any(tp.do_tin_cay_anh_xa == "can_duyet" for tp in row.thanh_phan):
+        parts.append("ánh xạ hoạt chất chờ duyệt")
+    parts.append(trang_thai_text)
+    return " · ".join(parts)
+
+
 class TraThuoc(Tool):
     """Tra định danh thuốc, bảng quy tắc theo hoạt chất và chế phẩm Cục QLD."""
 
     ten: ClassVar[str] = "tra_thuoc"
     ten_hien_thi: ClassVar[str] = "Tra thuốc"
     mo_ta: ClassVar[str] = (
-        "Tra thông tin thuốc theo tên tự do, biệt dược hoặc tên hoạt chất: định danh "
-        "(INN, tên Việt, ATC, DDInter), các bảng quy tắc theo hoạt chất (liều tối đa, liều thận, "
-        "liều gan, ngưỡng xét nghiệm, đường dùng hợp lệ, độc tính, kháng sinh quản lý, dị ứng "
-        "chéo, nhóm trùng điều trị; không gồm thuốc–bệnh đã có ở tra_tuong_tac) và chế phẩm Cục "
-        "QLD. Dùng phan để chọn phần cần trả và nhom_quy_tac để lọc nhóm quy tắc. Mỗi dòng định "
-        "danh/quy tắc mở đầu bằng [bang:...]; khi trích dùng loai=bang với đúng mã đó. Ngưỡng "
-        "trả về chỉ để tham khảo, không phải kết luận cho ca bệnh."
+        "Tra thông tin thuốc và điều kiện chi trả BHYT (danh mục TT 20/2022, phụ lục, STT, "
+        "tỷ lệ, hạng bệnh viện; nhom_quy_tac=bhyt) theo tên tự do, biệt dược hoặc tên hoạt chất: "
+        "định danh (INN, tên Việt, ATC, DDInter), các bảng quy tắc theo hoạt chất (điều kiện "
+        "chi trả BHYT nhóm bhyt, liều tối đa, liều thận, liều gan, ngưỡng xét nghiệm, đường dùng "
+        "hợp lệ, độc tính, kháng sinh quản lý, dị ứng chéo, nhóm trùng điều trị; không gồm "
+        "thuốc–bệnh đã có ở tra_tuong_tac) và chế phẩm Cục QLD. Dùng phan để chọn phần cần trả và "
+        "nhom_quy_tac để lọc nhóm quy tắc. Mỗi dòng định danh/quy tắc mở đầu bằng [bang:...]; "
+        "khi trích dùng loai=bang với đúng mã đó. Ngưỡng trả về chỉ để tham khảo, không phải kết "
+        "luận cho ca bệnh."
     )
     LuocDoThamSo: ClassVar[type[BaseModel]] = ThamSoTraThuoc
     che_do_cho_phep: ClassVar[frozenset[str]] = frozenset({"ca", "chung"})
     goi_ra_ngoai: ClassVar[bool] = False
     so_can_cu_toi_da: ClassVar[int] = _MAX_CAN_CU
+
+    def __init__(self, bhyt_store: BhytStore | None = None) -> None:
+        self._bhyt_store = bhyt_store
+
+    def _tra_bhyt(
+        self,
+        hid: str,
+        ten_inn: str,
+        used_ma: set[str],
+        seen_rules: set[tuple[str, str, str]],
+        *,
+        explicit: bool,
+    ) -> tuple[list[_Dong], str | None]:
+        """Tra cứu danh mục BHYT của một hoạt chất; chưa nạp dữ liệu thì không báo lỗi."""
+        from app.bhyt.store import BhytChuaNapError, HoatChatKhongTonTaiError, get_bhyt_store
+
+        store = self._bhyt_store if self._bhyt_store is not None else get_bhyt_store()
+        try:
+            result = store.tra_cuu(hid)
+        except (BhytChuaNapError, HoatChatKhongTonTaiError):
+            if explicit:
+                return [], f"{ten_inn}: chưa có dữ liệu BHYT."
+            return [], None
+
+        all_bhyt = [*result.don_chat, *result.phoi_hop]
+        if not all_bhyt:
+            if explicit:
+                if result.so_dong_chua_anh_xa > 0:
+                    msg = (
+                        f"{ten_inn}: không tìm thấy trong danh mục BHYT ({result.van_ban.so_hieu})"
+                        f"; còn {result.so_dong_chua_anh_xa} dòng chưa nhận diện được hoạt chất, "
+                        "cần tra bảng gốc."
+                    )
+                    return [], msg
+                return [], f"{ten_inn}: không thuộc danh mục BHYT ({result.van_ban.so_hieu})."
+            return [], None
+
+        rows: list[_Dong] = []
+        nhan = f"{_NHAN_BANG['bhyt_danh_muc_dong']} ({result.van_ban.so_hieu})"
+        for item in all_bhyt:
+            body = _fmt_bhyt_dong(hid, item, result.van_ban.so_hieu)
+            dedup_sig = ("bhyt_danh_muc_dong", item.dong_id, body)
+            if dedup_sig in seen_rules:
+                continue
+            seen_rules.add(dedup_sig)
+            ma = _make_ma("bhyt_danh_muc_dong", item.dong_id, used_ma)
+            rows.append(_Dong(ma, nhan, body))
+        return rows, None
 
     def chay(self, tham_so: BaseModel, ctx: ToolContext) -> KetQuaCongCu:
         """Phân giải tên thuốc và gom đúng các phần được yêu cầu; lỗi lookup trả loi_cong_cu."""
@@ -837,40 +949,62 @@ class TraThuoc(Tool):
                 dinh_danh_rows.append(_Dong(ma, _NHAN_DINH_DANH, body))
 
             if "quy_tac" in phan_set:
-                raw_rules = lookup.drug_rules(hid, identity.ma_atc)
-                filtered = [
-                    rule
-                    for rule in raw_rules
-                    if rule.nhom != "thuoc_benh" and (not nhom_loc or rule.nhom in nhom_loc)
-                ]
-                ordered = sorted(
-                    filtered,
-                    key=lambda item: 1 if item.phan in _LOW_PRIORITY_SECTIONS else 0,
-                )
-                if not ordered:
-                    if nhom_loc:
+                want_bhyt = not nhom_loc or "bhyt" in nhom_loc
+                clinical_groups = nhom_loc - {"bhyt"}
+                want_clinical = not nhom_loc or bool(clinical_groups)
+                ordered: list[s.QuyTacDong] = []
+                if want_clinical:
+                    raw_rules = lookup.drug_rules(hid, identity.ma_atc)
+                    filtered = [
+                        rule
+                        for rule in raw_rules
+                        if rule.nhom != "thuoc_benh"
+                        and (not nhom_loc or rule.nhom in clinical_groups)
+                    ]
+                    ordered = sorted(
+                        filtered,
+                        key=lambda item: 1 if item.phan in _LOW_PRIORITY_SECTIONS else 0,
+                    )
+                    per_section_idx: dict[tuple[str, str], int] = {}
+                    for rule in ordered:
+                        sec_key = (rule.bang_luat, rule.phan)
+                        per_section_idx[sec_key] = per_section_idx.get(sec_key, 0) + 1
+                        body = _tom_tat_quy_tac(hid, rule)
+                        dedup_sig = (rule.bang_luat, rule.phan, body)
+                        if dedup_sig in seen_rules:
+                            continue
+                        seen_rules.add(dedup_sig)
+                        raw_khoa = _row_key(hid, rule, per_section_idx[sec_key])
+                        ma = _make_ma(rule.bang_luat, raw_khoa, used_ma)
+                        nhan = _NHAN_BANG.get(rule.bang_luat, f"Bảng quy tắc ({rule.bang_luat})")
+                        dong = _Dong(ma, nhan, body)
+                        if rule.bang_luat == "quy_tac_lieu_than" and rule.phan == "quy_tac":
+                            dong.bo_du_lieu = _renal_dataset(rule.du_lieu, ma)
+                        quy_tac_rows.append(dong)
+
+                bhyt_rows: list[_Dong] = []
+                bhyt_note: str | None = None
+                if want_bhyt:
+                    bhyt_rows, bhyt_note = self._tra_bhyt(
+                        hid,
+                        identity.ten_inn,
+                        used_ma,
+                        seen_rules,
+                        explicit="bhyt" in nhom_loc,
+                    )
+                    quy_tac_rows.extend(bhyt_rows)
+
+                if bhyt_note is not None:
+                    notes.append(bhyt_note)
+                if want_clinical and not ordered:
+                    if clinical_groups:
+                        requested = [g for g in tham_so.nhom_quy_tac if g != "bhyt"]
                         notes.append(
                             f"{identity.ten_inn}: không có quy tắc thuộc nhóm "
-                            f"{', '.join(tham_so.nhom_quy_tac)} trong kho."
+                            f"{', '.join(requested)} trong kho."
                         )
-                    else:
+                    elif not bhyt_rows:
                         notes.append(f"{identity.ten_inn}: chưa có quy tắc nào trong kho.")
-                per_section_idx: dict[tuple[str, str], int] = {}
-                for rule in ordered:
-                    sec_key = (rule.bang_luat, rule.phan)
-                    per_section_idx[sec_key] = per_section_idx.get(sec_key, 0) + 1
-                    body = _tom_tat_quy_tac(hid, rule)
-                    dedup_sig = (rule.bang_luat, rule.phan, body)
-                    if dedup_sig in seen_rules:
-                        continue
-                    seen_rules.add(dedup_sig)
-                    raw_khoa = _row_key(hid, rule, per_section_idx[sec_key])
-                    ma = _make_ma(rule.bang_luat, raw_khoa, used_ma)
-                    nhan = _NHAN_BANG.get(rule.bang_luat, f"Bảng quy tắc ({rule.bang_luat})")
-                    dong = _Dong(ma, nhan, body)
-                    if rule.bang_luat == "quy_tac_lieu_than" and rule.phan == "quy_tac":
-                        dong.bo_du_lieu = _renal_dataset(rule.du_lieu, ma)
-                    quy_tac_rows.append(dong)
 
             if "che_pham" in phan_set:
                 products = lookup.drug_products(hid, limit=_MAX_CHE_PHAM)

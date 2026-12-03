@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
+import { BhytLookupRoute } from '@/features/bhyt/BhytLookupRoute'
 import { NotFoundPage } from './NotFoundPage'
 
 const LandingPage = lazy(() => import('@/features/landing/LandingPage'))
@@ -9,6 +10,7 @@ const WorkspacePage = lazy(() => import('./WorkspacePage').then((module) => ({ d
 
 const DrugSearchPage = lazy(() => import('@/features/lookup/DrugSearchPage'))
 const DrugDetailPage = lazy(() => import('@/features/lookup/DrugDetailPage'))
+const BhytLookupPage = lazy(() => import('@/features/bhyt/BhytLookupPage'))
 const InteractionLookupPage = lazy(() => import('@/features/lookup/InteractionLookupPage'))
 const FormulaListPage = lazy(() => import('@/features/lookup/FormulaPages').then((module) => ({ default: module.FormulaListPage })))
 const FormulaPage = lazy(() => import('@/features/lookup/FormulaPages').then((module) => ({ default: module.FormulaPage })))
@@ -38,6 +40,10 @@ export function AppRoutes() {
         {import.meta.env.DEV && MauMinhHoaPage ? (
           <Route path="/app/mau-minh-hoa" element={<MauMinhHoaPage />} />
         ) : null}
+        <Route element={<BhytLookupRoute />}>
+          <Route path="/app/bhyt" element={<BhytLookupPage />} />
+          <Route path="/app/bhyt/:hoat_chat_id" element={<BhytLookupPage />} />
+        </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<WorkspacePage />} />
           <Route path="/app/ho-so/*" element={<Navigate to="/app" replace />} />

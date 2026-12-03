@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
-import type { ChiSo, GuiPhanHoi, NhanDinh } from '@/api/types'
+import type { ChiSo, GuiPhanHoi, KetQuaBHYTCa, KetQuaDongBHYT, NhanDinh } from '@/api/types'
+import { BhytLineDetails } from '@/features/bhyt/CaseBhytView'
 import { Badge } from '@/components/ui/badge'
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { FindingCard } from '@/features/findings/FindingCard'
@@ -29,6 +30,8 @@ const MISSING = 'Chưa ghi nhận'
 export interface OrderLineExpandedPanelProps {
   caId: string
   line: UnifiedOrderLine
+  bhytResult?: KetQuaDongBHYT | null
+  bhytCase?: KetQuaBHYTCa | null
   attention: readonly NhanDinh[]
   passed: readonly NhanDinh[]
   chiSo: readonly ChiSo[]
@@ -48,6 +51,8 @@ export interface OrderLineExpandedPanelProps {
 export function OrderLineExpandedPanel({
   caId,
   line,
+  bhytResult,
+  bhytCase,
   attention,
   passed,
   chiSo,
@@ -167,6 +172,7 @@ export function OrderLineExpandedPanel({
           />
         ) : null}
       </div>
+      {bhytResult && bhytCase ? <BhytLineDetails key={`${line.key}-${bhytResult.nhom}`} result={bhytResult} caseResult={bhytCase} /> : null}
     </div>
   )
 }

@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 import psycopg
 
+from app.bhyt.models import CoSoBHYT
+from app.bhyt.store import BhytStore, build_bhyt_store, load_co_so_bhyt
 from app.config.settings import (
     Settings,
     assert_tracer_settings_allowed,
@@ -41,6 +43,7 @@ from app.tracing import Tracer, khoi_tao_tracer, lay_tracer_mac_dinh
 
 if TYPE_CHECKING:
     from app.agent.asker import AgenticAsker
+    from app.bhyt.ai_evidence import BhytEvidenceFinder
     from app.orchestration.ask import CaseAsker
     from app.orchestration.evidence import LazyRetrieverFactory
 
@@ -217,6 +220,33 @@ class Container:
             return None
 
     @_LockedCachedProperty
+    def bhyt_store(self) -> BhytStore:
+        """Dựng kho tra cứu BHYT lười theo cấu hình `bhyt.nguon`."""
+        return build_bhyt_store(self.settings)
+
+    @_LockedCachedProperty
+    def bhyt_co_so(self) -> CoSoBHYT:
+        """Đọc cấu hình cơ sở BHYT (giả lập cho MVP) theo `bhyt.co_so`."""
+        return load_co_so_bhyt(self._resolve_path(self.settings.bhyt.co_so))
+
+    @_LockedCachedProperty
+    def bhyt_evidence_finder(self) -> BhytEvidenceFinder:
+        """Dựng bộ tìm trích dẫn BHYT riêng, không phụ thuộc kho truy xuất."""
+        from app.bhyt.ai_evidence import BhytEvidenceFinder
+        from app.llm.setup import build_llm
+
+        llm: LLMClient | None = None
+        if self.settings.bhyt.ai.bat:
+            try:
+                llm = build_llm(self)
+            except ConfigError:
+                pass
+        return BhytEvidenceFinder(
+            llm, settings=self.settings.bhyt.ai, case_settings=self.settings.case_context,
+            model_name=self.settings.llm.model,
+        )
+
+    @_LockedCachedProperty
     def rule_context(self) -> RuleContext:
         ctx = RuleContext(self.renal_rules, self.drug_resolver, self.interaction_store)
         tra_cuu_source = (
@@ -329,7 +359,7 @@ class Container:
         danh_muc.dang_ky(LayDuLieuCa())
         danh_muc.dang_ky(TimDoanNguon(self.evidence_retriever, DrugNameIndex.load().resolve))
         danh_muc.dang_ky(DocDoanMoRong(self.evidence_retriever))
-        danh_muc.dang_ky(TraThuoc())
+        danh_muc.dang_ky(TraThuoc(bhyt_store=self.bhyt_store))
         danh_muc.dang_ky(TinhChiSo())
         danh_muc.dang_ky(VeBieuDo())
 
@@ -342,6 +372,7 @@ class Container:
             case_settings=self.settings.case_context,
             renal_rules=self.renal_rules,
             max_turns=self.settings.agent.max_turns,
+            che_do_chung=self.settings.agent.che_do_chung,
         )
 
 

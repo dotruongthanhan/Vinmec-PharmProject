@@ -691,3 +691,192 @@ export interface KetQuaCongThuc {
   tham_khao: string
   trang_thai: string
 }
+
+// ---- Hợp đồng v1.11: tra cứu điều kiện chi trả BHYT của thuốc (mốc 1) ----
+
+export type HangCoSoBHYT = 'DB_I' | 'II' | 'III_IV' | 'PK_TRAM'
+
+export type DoTinCayTrichBHYT =
+  | 'ban_chinh_thuc'
+  | 'html_thu_cap_da_doi_chieu'
+  | 'html_thu_cap_chua_doi_chieu'
+
+export type TrangThaiDuyetBHYT = 'cho_duoc_si_duyet' | 'da_duyet' | 'tu_choi'
+
+export type DoTinCayAnhXaBHYT = 'tu_dong' | 'chac_chan' | 'can_duyet'
+
+export interface VanBanBHYT {
+  van_ban_id: string
+  so_hieu: string
+  ngay_ky: string | null
+  hieu_luc_tu: string | null
+  hieu_luc_den: string | null
+  nguon_lay: string | null
+  sha256: string | null
+  ngay_lay: string | null
+}
+
+export interface DanhSachVanBanBHYT {
+  dang_dung: VanBanBHYT | null
+  khac: VanBanBHYT[]
+}
+
+export interface ThanhPhanBHYT {
+  hoat_chat_id: string
+  ten: string
+  cach_khop?: string | null
+  do_tin_cay_anh_xa?: DoTinCayAnhXaBHYT | string | null
+}
+
+export interface NoiDungChoPhepBHYT {
+  hang?: HangCoSoBHYT[] | null
+  cap?: string[] | null
+}
+
+export interface TieuChi {
+  tieu_chi_id: string
+  loai: string
+  mo_ta: string
+  doan_nguyen_van: string
+  tham_so: Record<string, unknown>
+  may_kiem_duoc: boolean
+  trang_thai: TrangThaiDuyetBHYT | string
+}
+
+export interface DongDanhMuc {
+  dong_id: string
+  phu_luc: 'I' | 'II' | string
+  stt: number
+  thu_tu_dong: number
+  nhom_tac_dung: string | null
+  ten_hoat_chat_van_ban: string
+  la_phoi_hop: boolean
+  dang_thay_the: boolean
+  thanh_phan_thieu: string[]
+  thanh_phan: ThanhPhanBHYT[]
+  khop_theo_ten: boolean
+  duong_dung_van_ban: string
+  nhom_duong_dung: string[]
+  noi_dung_cho_phep: NoiDungChoPhepBHYT | null
+  can_hoi_chan: boolean
+  ty_le_thanh_toan: number | null
+  co_ty_le_theo_nhanh: boolean
+  ty_le_cac_gia_tri?: number[] | null
+  ghi_chu_nguyen_van: string | null
+  ghi_chu_dung_chung?: string[] | null
+  tieu_chi: TieuChi[]
+  bieu_thuc_dieu_kien: Record<string, unknown> | null
+  trang_pdf_vbhn15: number | null
+  do_tin_cay_trich: DoTinCayTrichBHYT | string
+  trang_thai: TrangThaiDuyetBHYT | string
+}
+
+export interface QuyDinhChung {
+  ma: string
+  noi_dung: string
+  can_cu: string
+  ap_dung: 'luu_y' | 'kiem_duoc' | string
+}
+
+export interface TraCuuBHYT {
+  hoat_chat_id: string
+  ten_hien_thi: string
+  van_ban: VanBanBHYT | null
+  thuoc_danh_muc: boolean
+  so_dong_chua_anh_xa: number
+  don_chat: DongDanhMuc[]
+  phoi_hop: DongDanhMuc[]
+  quy_dinh_chung: QuyDinhChung[]
+  ghi_chu_ty_le: string
+  mien_tru: string
+  khop_qua_muoi?: boolean
+}
+
+// ---- Hợp đồng v1.11: đối chiếu BHYT theo ca ----
+
+export interface CoSoBHYT {
+  ten_hien_thi: string
+  hang: string
+  ma_hang_danh_muc: HangCoSoBHYT
+  loai_benh_vien: string
+  ghi_chu: string
+}
+
+export interface BangChungBHYT {
+  loai: 'xet_nghiem' | 'chan_doan' | 'sinh_hieu' | 'phieu_hoi_chan' | 'y_lenh' | 'nguoi_benh'
+  ban_ghi_id: string | null
+  mo_ta: string
+  sau_khi_dung: boolean
+}
+
+export interface TieuChiTomTat {
+  tieu_chi_id: string
+  loai: string
+  mo_ta: string
+  doan_nguyen_van: string
+  trang_thai_duyet: TrangThaiDuyetBHYT
+}
+
+export interface NutKetQua {
+  phep: 'tat_ca' | 'mot_trong' | 'mien_khi' | 'chi_ap_dung_tai' | 'tieu_chi'
+  trang_thai: 'dat' | 'khong_dat' | 'khong_du_du_lieu' | 'can_duoc_si_xem'
+  ty_le: number | null
+  noi_dung: Record<string, unknown> | null
+  ngoai_pham_vi: boolean
+  con: NutKetQua[]
+  tieu_chi: TieuChiTomTat | null
+  giai_thich: string
+  bang_chung: BangChungBHYT[]
+}
+
+export interface KetQuaDongBHYT {
+  chi_tiet_y_lenh_id: string
+  ten_hien_thi: string
+  nhom: 'cho_duyet' | 'dang_dung'
+  hoat_chat_ids: string[]
+  nhom_duong_dung: string | null
+  ket_luan: 'dat' | 'can_xem' | 'khong_du_du_lieu' | 'ngoai_danh_muc' | 'khong_ap_dung'
+  nhan_hien_thi: string
+  tom_tat: string
+  dong_danh_muc: DongDanhMuc | null
+  dong_ung_vien: string[]
+  ty_le_thanh_toan: number | null
+  ty_le_neu_dat: number | null
+  cac_ty_le_co_the: number[]
+  cay_ket_qua: NutKetQua | null
+  luu_y: string[]
+  du_lieu_chua_duyet: boolean
+}
+
+export interface KetQuaBHYTCa {
+  ca_id: string
+  co_so: CoSoBHYT
+  van_ban: VanBanBHYT
+  dong: KetQuaDongBHYT[]
+  bi_cat: boolean
+  mien_tru: string
+}
+
+// ---- Hợp đồng v1.11 mục 6.3: bằng chứng AI, không sửa kết quả bộ luật ----
+export interface BangChungBHYTAI {
+  tieu_chi_id: string
+  nhan_dinh: 'co_bang_chung' | 'khong_thay'
+  ban_ghi_id: string | null
+  loai_ban_ghi: 'dien_bien' | 'phieu_hoi_chan' | 'chan_doan' | null
+  trich_doan: string | null
+  nhan: 'AI tìm thấy, chờ dược sĩ xác nhận' | 'AI không thấy trong văn bản tự do'
+}
+
+export interface KetQuaBHYTAI {
+  ca_id: string
+  trang_thai: 'chua_chay' | 'dang_chay' | 'xong' | 'loi' | 'tat'
+  dong: {
+    chi_tiet_y_lenh_id: string
+    nhom: 'cho_duyet' | 'dang_dung'
+    bang_chung_ai: BangChungBHYTAI[]
+  }[]
+  so_lan_goi_llm: number
+  canh_bao: string[]
+  mo_hinh: string | null
+  thoi_gian_ms: number | null
+}

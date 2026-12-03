@@ -3,6 +3,7 @@
 import csv
 import json
 from collections import Counter
+from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -140,21 +141,28 @@ def source_name(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
-def read_cases(root: Path) -> list[tuple[Path, dict[str, Any]]]:
+def read_cases(
+    root: Path, thu_muc: Sequence[str] | None = None
+) -> list[tuple[Path, dict[str, Any]]]:
     paths = []
-    for directory in ("demo", "hoso_gia_lap"):
+    directories = ("demo", "hoso_gia_lap") if thu_muc is None else thu_muc
+    for directory in directories:
+        if directory not in ("demo", "hoso_gia_lap", "bhyt"):
+            raise SourceError("Thư mục ca không hợp lệ")
         found = sorted(
             path
             for path in (root / "data/mock" / directory).glob("*.json")
             if not path.name.startswith("_")
         )
-        if not found:
+        if not found and directory != "bhyt":
             raise SourceError(f"thiếu data/mock/{directory}/*.json")
         paths.extend(found)
     return [(path, read_json(path)) for path in paths]
 
 
-def add_catalog(batch: Batch, root: Path) -> list[dict[str, Any]]:
+def add_catalog(
+    batch: Batch, root: Path, thu_muc: Sequence[str] | None = None
+) -> list[dict[str, Any]]:
     path = root / "data/kb/hoat_chat.json"
     catalog = read_json(path)["hoat_chat"]
     valid_catalog = []
@@ -163,7 +171,8 @@ def add_catalog(batch: Batch, root: Path) -> list[dict[str, Any]]:
         if batch.add("tri_thuc.hoat_chat", row, source_name(path, root)):
             valid_catalog.append(row)
             known.add(row["hoat_chat_id"])
-    for path, case in read_cases(root):
+    cases = read_cases(root) if thu_muc is None else read_cases(root, thu_muc=thu_muc)
+    for path, case in cases:
         for row in case.get("danh_muc_hoat_chat", []):
             code = normalize_ingredient(row["hoat_chat_id"])
             if code in known:
@@ -246,6 +255,7 @@ def add_encounter(
         ("xet_nghiem", "ket_qua_xet_nghiem"),
         ("vi_sinh", "vi_sinh"),
         ("dien_bien", "dien_bien"),
+        ("phieu_hoi_chan", "phieu_hoi_chan"),
     ):
         for row in encounter.get(key, []):
             raw = {**row, "dot_dieu_tri_id": encounter_id}
@@ -302,10 +312,11 @@ def add_gold(batch: Batch, path: Path, root: Path, order_id: str) -> None:
             )
 
 
-def prepare_cases(root: Path) -> Batch:
+def prepare_cases(root: Path, thu_muc: Sequence[str] | None = None) -> Batch:
     batch = Batch(tuple(name for name in TABLES if name.startswith("nghiep_vu.")))
-    add_catalog(batch, root)
-    for path, case in read_cases(root):
+    add_catalog(batch, root, thu_muc)
+    cases = read_cases(root) if thu_muc is None else read_cases(root, thu_muc=thu_muc)
+    for path, case in cases:
         source = source_name(path, root)
         patient = case.get("nguoi_benh", {})
         patient_id = patient.get("nguoi_benh_id")
@@ -373,7 +384,19 @@ def prepare_cases(root: Path) -> Batch:
             encounters = [{**case, **case.get("dot_dieu_tri", {}), "y_lenh": orders}]
         for encounter in encounters:
             add_encounter(batch, encounter, patient_id, source, new_format=new_format)
-        add_gold(batch, path, root, order_id)
+        # Ca BHYT có đáp án bộ chấm riêng, không tạo nhận định của 7 yếu tố.
+        if path.parent.name != "bhyt":
+            add_gold(batch, path, root, order_id)
+    if thu_muc is not None:
+        used_ids = {
+            row["hoat_chat_id"]
+            for name in ("nghiep_vu.thuoc_hoat_chat", "nghiep_vu.di_ung", "nghiep_vu.khang_sinh_do")
+            for row in batch.rows[name]
+            if row.get("hoat_chat_id")
+        }
+        batch.rows["tri_thuc.hoat_chat"] = [
+            row for row in batch.rows["tri_thuc.hoat_chat"] if row["hoat_chat_id"] in used_ids
+        ]
     batch.reject_orphans()
     return batch
 
@@ -389,6 +412,9 @@ def prepare_administrative(root: Path) -> Batch:
     """Chỉ chuẩn bị hai bảng hành chính; không đọc tri thức/đáp án."""
     batch = Batch(tuple(ADMINISTRATIVE_COLUMNS))
     for path, case in read_cases(root):
+        # Lệnh hành chính T45 chỉ cập nhật bộ hồ sơ có đầy đủ phần hành chính T45.
+        if path.parent.name == "bhyt":
+            continue
         source = source_name(path, root)
         patient = case.get("nguoi_benh", {})
         admin = case.get("hanh_chinh", {})

@@ -20,13 +20,16 @@ from app.ui import view_model as vm
 _ROOT = Path(__file__).resolve().parents[2]
 
 
-def _order_lines(rows: Rows) -> dict[str, list[dict[str, str]]]:
-    """Cùng cấu trúc dòng bảng cũ; giữ lịch dùng và trạng thái nguồn."""
+def _order_lines(
+    rows: Rows,
+) -> tuple[dict[str, list[dict[str, str]]], dict[str, list[s.OrderLineMeta]]]:
+    """Giữ dòng bảng cũ và meta nguồn theo cùng thứ tự sắp xếp."""
     drugs = {row["thuoc_id"]: row for row in rows.get("nghiep_vu.thuoc", [])}
     schedules: dict[str, list[Row]] = defaultdict(list)
     for row in rows.get("nghiep_vu.lich_dung", []):
         schedules[row["chi_tiet_y_lenh_id"]].append(row)
     result: dict[str, list[dict[str, str]]] = defaultdict(list)
+    metadata: dict[str, list[s.OrderLineMeta]] = defaultdict(list)
     for row in sorted(
         rows.get("nghiep_vu.chi_tiet_y_lenh", []),
         key=lambda row: (str(row["bat_dau"]), row["chi_tiet_y_lenh_id"]),
@@ -66,7 +69,16 @@ def _order_lines(rows: Rows) -> dict[str, list[dict[str, str]]]:
                 "Trạng thái": vm.label_of(vm.NHAN_TRANG_THAI_DONG, line.trang_thai_dong),
             }
         )
-    return result
+        metadata[row["y_lenh_id"]].append(
+            s.OrderLineMeta(
+                chi_tiet_y_lenh_id=line.chi_tiet_y_lenh_id,
+                trang_thai_dong=line.trang_thai_dong,
+                bat_dau=line.bat_dau,
+                ket_thuc=line.ket_thuc,
+                cach_dung=line.cach_dung,
+            )
+        )
+    return result, metadata
 
 
 def build_medical_record(rows: Rows, patient_id: str, case_id: str) -> s.MedicalRecord:
@@ -76,7 +88,7 @@ def build_medical_record(rows: Rows, patient_id: str, case_id: str) -> s.Medical
         for row in rows.get("nghiep_vu.dot_dieu_tri", [])
         if row["nguoi_benh_id"] == patient_id
     }
-    lines = _order_lines(rows)
+    lines, metadata = _order_lines(rows)
     orders = []
     for row in rows.get("nghiep_vu.y_lenh", []):
         if row["dot_dieu_tri_id"] not in encounters:
@@ -86,6 +98,7 @@ def build_medical_record(rows: Rows, patient_id: str, case_id: str) -> s.Medical
             thu_tu_dot=encounters[row["dot_dieu_tri_id"]].get("thu_tu"),
             la_trong_tam=row.get("ca_id") == case_id,
             dong=lines[row["y_lenh_id"]],
+            dong_meta=metadata[row["y_lenh_id"]],
         )
         data["cot"] = list(data["dong"][0]) if data["dong"] else []
         orders.append(s.MedicalOrder.model_validate(data))

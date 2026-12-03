@@ -24,6 +24,8 @@ from app.agent.tools.registry import DanhMucCongCu
 from app.agent.tools.tra_thuoc import ThamSoTraThuoc
 from app.api import lookup
 from app.api import schemas as s
+from app.bhyt import store as bhyt_store_mod
+from app.bhyt.store import BhytChuaNapError, FileBhytStore, IngredientInfo
 from app.container import build_container
 from app.core.progress import TienTrinh, tien_trinh_hien_tai
 from app.db.read_pool import read_pool
@@ -126,6 +128,16 @@ def _stub_acetaminophen(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(lookup, "suggest_drugs", fake_suggest)
     monkeypatch.setattr(lookup, "_catalog", lambda: {"acetaminophen": row})
+
+    class _EmptyBhytStore:
+        def tra_cuu(self, hoat_chat_id: str) -> Any:
+            del hoat_chat_id
+            raise BhytChuaNapError("chưa nạp")
+
+        def van_ban(self) -> Any:
+            raise BhytChuaNapError("chưa nạp")
+
+    monkeypatch.setattr(bhyt_store_mod, "get_bhyt_store", lambda settings=None: _EmptyBhytStore())
 
 
 # ------------------------------------------------------------------ chức năng (dữ liệu tệp thật)
@@ -658,3 +670,176 @@ def test_approved_meropenem_draw_bounds_follow_tier_selection() -> None:
         ]
         assert len(matching) == 1
         assert matching[0]["khuyen_cao"] == selected.khuyen_cao
+
+
+# ------------------------------------------------------------------ nhóm BHYT (mốc 1)
+
+
+def _stub_bhyt_drugs(monkeypatch: pytest.MonkeyPatch) -> FileBhytStore:
+    """Giả lập suggest_drugs, _catalog và FileBhytStore bằng dữ liệu mẫu BHYT."""
+    catalog = {
+        "albumin": {
+            "hoat_chat_id": "albumin",
+            "ten_inn": "Albumin",
+            "ten_viet": "Albumin",
+            "rxcui": None,
+            "ma_atc_json": '["B05AA01"]',
+            "loai": "sinh_pham",
+            "ddinter_id": None,
+            "so_che_pham": 3,
+        },
+        "meropenem": {
+            "hoat_chat_id": "meropenem",
+            "ten_inn": "meropenem",
+            "ten_viet": "Meropenem",
+            "rxcui": None,
+            "ma_atc_json": '["J01DH02"]',
+            "loai": "thuoc",
+            "ddinter_id": None,
+            "so_che_pham": 5,
+        },
+    }
+
+    def fake_suggest(q: str, limit: int = 8) -> s.KetQuaGoiYThuoc:
+        del limit
+        key = q.strip().lower()
+        if key in catalog:
+            row = catalog[key]
+            return s.KetQuaGoiYThuoc(
+                ket_qua=[
+                    s.GoiYThuoc(
+                        nhan=str(row["ten_viet"] or row["ten_inn"]),
+                        loai="hoat_chat",
+                        hoat_chat_ids=[key],
+                        ten_hoat_chat=[str(row["ten_inn"])],
+                        gia_tri_gui=key,
+                        khop="chinh_xac",
+                    )
+                ],
+                goi_y_sua=None,
+            )
+        return s.KetQuaGoiYThuoc(ket_qua=[], goi_y_sua=None)
+
+    monkeypatch.setattr(lookup, "suggest_drugs", fake_suggest)
+    monkeypatch.setattr(lookup, "_catalog", lambda: catalog)
+
+    fixture_path = ROOT / "tests/bhyt/fixtures/danh_muc_mau.jsonl"
+    quy_dinh_path = ROOT / "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+    infos = {
+        hid: IngredientInfo(hid, str(row["ten_inn"]), str(row["ten_viet"]))
+        for hid, row in catalog.items()
+    }
+    store = FileBhytStore(fixture_path, quy_dinh_path, ingredient_lookup=infos.get)
+    monkeypatch.setattr(bhyt_store_mod, "get_bhyt_store", lambda settings=None: store)
+    return store
+
+
+def test_tra_thuoc_bhyt_group_returns_citation_and_required_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = _stub_bhyt_drugs(monkeypatch)
+    tool = TraThuoc(bhyt_store=store)
+
+    alb = tool.chay(
+        ThamSoTraThuoc.model_validate(
+            {"ten": "albumin", "phan": ["quy_tac"], "nhom_quy_tac": ["bhyt"]}
+        ),
+        _ctx(),
+    )
+    assert alb.trang_thai == "ok"
+    assert [cc.ma for cc in alb.can_cu] == ["bang:bhyt_danh_muc_dong:tt-20-2022:pl1:463:1"]
+    assert all(len(cc.ma) <= 120 for cc in alb.can_cu)
+    assert "Tiêm truyền" in alb.noi_dung
+    assert "Hạng ĐB, I" in alb.noi_dung
+    assert "70%" in alb.noi_dung
+    assert "chưa tính mức hưởng của thẻ" in alb.noi_dung
+    assert "≤ 2,5 g/dl" in alb.noi_dung
+    assert "chờ dược sĩ duyệt" in alb.noi_dung
+    assert len(alb.noi_dung) <= 6500
+
+    mero = tool.chay(
+        ThamSoTraThuoc.model_validate(
+            {"ten": "meropenem", "phan": ["quy_tac"], "nhom_quy_tac": ["bhyt"]}
+        ),
+        _ctx(),
+    )
+    assert mero.trang_thai == "ok"
+    assert [cc.ma for cc in mero.can_cu] == ["bang:bhyt_danh_muc_dong:tt-20-2022:pl1:237:1"]
+    assert "phải hội chẩn trước khi dùng" in mero.noi_dung.lower()
+
+
+def test_tra_thuoc_bhyt_missing_data_returns_notice_without_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_bhyt_drugs(monkeypatch)
+    empty_store = FileBhytStore(
+        tmp_path / "chua_nap.jsonl",
+        ingredient_lookup={"albumin": IngredientInfo("albumin", "Albumin", "Albumin")}.get,
+    )
+    tool = TraThuoc(bhyt_store=empty_store)
+    res = tool.chay(
+        ThamSoTraThuoc.model_validate(
+            {"ten": "albumin", "phan": ["quy_tac"], "nhom_quy_tac": ["bhyt"]}
+        ),
+        _ctx(),
+    )
+    assert res.trang_thai == "khong_co"
+    assert res.ma_loi is None
+    assert "chưa có dữ liệu BHYT" in res.noi_dung
+
+
+def test_tra_thuoc_bhyt_citation_passes_graph_verification(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_bhyt_drugs(monkeypatch)
+    ma_bhyt = "bang:bhyt_danh_muc_dong:tt-20-2022:pl1:463:1"
+
+    def bhyt_plans(answer: str) -> list[dict[str, Any]]:
+        call = {
+            "hanh_dong": "goi_cong_cu",
+            "goi": [
+                {
+                    "cong_cu": "tra_thuoc",
+                    "tham_so": {
+                        "ten": "albumin",
+                        "phan": ["quy_tac"],
+                        "nhom_quy_tac": ["bhyt"],
+                    },
+                }
+            ],
+        }
+        reply = {
+            "hanh_dong": "tra_loi",
+            "tra_loi": {
+                "pham_vi": "trong",
+                "tra_loi": answer,
+                "trich_dan": [{"so": 1, "loai": "bang", "ma": ma_bhyt, "trich_nguyen_van": None}],
+            },
+        }
+        return [call, reply, reply]
+
+    good = _run_graph(
+        FakeLLM(
+            bhyt_plans(
+                "Albumin thuộc danh mục BHYT với tỷ lệ thanh toán của thuốc 70% "
+                "(chưa tính mức hưởng của thẻ) khi nồng độ albumin máu ≤ 2,5 g/dl [1]."
+            )
+        ),
+        "Điều kiện thanh toán BHYT của albumin là gì?",
+    )
+    assert good.trang_thai == "ok"
+    assert good.cong_cu_da_goi == ["tra_thuoc"]
+    assert len(good.trich_dan) == 1
+
+    bad = _run_graph(
+        FakeLLM(
+            bhyt_plans(
+                "Albumin thuộc danh mục BHYT với tỷ lệ thanh toán 99% "
+                "khi nồng độ albumin máu ≤ 9,9 g/dl [1]."
+            )
+        ),
+        "Điều kiện thanh toán BHYT của albumin là gì?",
+    )
+    assert bad.trang_thai != "ok"
+    assert bad.trich_dan == []

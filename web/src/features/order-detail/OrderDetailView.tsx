@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AiStatusBar } from '@/features/findings/AiStatusBar'
 import { FindingCard } from '@/features/findings/FindingCard'
 import { PassedList } from '@/features/findings/PassedList'
+import { useCaseBhyt } from '@/features/bhyt/useCaseBhyt'
 import { FactorStatusIcon } from '@/features/sidebar/ReviewFactorNav'
 import { countAiSummary } from '@/lib/aiReview'
 import {
@@ -270,6 +271,7 @@ export function OrderDetailView({
   onOpenEvidence,
   onAskAboutFinding,
 }: OrderDetailViewProps) {
+  const bhyt = useCaseBhyt(detail.ca_id)
   const [searchParams, setSearchParams] = useSearchParams()
   const { state: locationState } = useLocation()
   const [selectedDrug, setSelectedDrug] = useState<string | null>(null)
@@ -761,6 +763,7 @@ export function OrderDetailView({
             />
             <UnifiedOrderLinesTable
               caId={detail.ca_id}
+              bhyt={bhyt}
               lines={unifiedLines}
               partitioned={partitionedFindings}
               expandedLineKey={expandedLineKey}

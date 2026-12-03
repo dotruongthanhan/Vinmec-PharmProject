@@ -1,4 +1,4 @@
-"""Đối chiếu 66 ca qua ánh xạ thật, không mở PostgreSQL trong test."""
+"""Đối chiếu ca qua ánh xạ thật, không mở PostgreSQL trong test."""
 
 import copy
 import re
@@ -113,7 +113,7 @@ def test_missing_reference_isolated_with_field_name(batch: Batch, missing: str) 
     rows[table].pop(0)
     cases, errors = reader.build_cases(rows)
     assert cases and errors
-    assert len(cases) + len(errors) == 66
+    assert len(cases) + len(errors) == len(CASE_IDS)
     assert all(missing in error for _, error in errors)
 
 
@@ -121,7 +121,7 @@ def test_bad_clinical_value_isolated_without_echoing_input(batch: Batch) -> None
     rows = copy.deepcopy(batch.rows)
     rows["nghiep_vu.sinh_hieu"][0]["gia_tri"] = "KHONG_DUOC_LO_DU_LIEU"
     cases, errors = reader.build_cases(rows)
-    assert len(cases) == 65 and len(errors) == 1
+    assert len(cases) == len(CASE_IDS) - 1 and len(errors) == 1
     assert "gia_tri" in errors[0][1]
     assert "KHONG_DUOC_LO_DU_LIEU" not in str(errors)
 
@@ -201,11 +201,11 @@ def test_read_queries_are_batched_and_read_only(
     )
     assert connection.read_only is True
     assert connection.isolation_level == psycopg.IsolationLevel.REPEATABLE_READ
-    assert len(statements) == len(rows) == 15
-    assert len(reader.build_cases(rows)[0]) == 66
+    assert len(statements) == len(rows) == 16
+    assert len(reader.build_cases(rows)[0]) == len(CASE_IDS)
     for table in rows:
         assert table in TABLES
-    connection.transaction.assert_called_once()
+    assert connection.transaction.call_count == 2
 
 
 @pytest.mark.parametrize("failure", [ConfigError("DATABASE_URL"), "", "   "])
@@ -254,11 +254,12 @@ def test_cache_refresh_and_review(batch: Batch, monkeypatch: pytest.MonkeyPatch)
     cases, _ = service.list_cases()
     service.list_cases()
     query.assert_called_once()
-    actual = service.review(cases[0]).model_dump(exclude={"thoi_gian_ms"})
+    case = next(case for case in cases if case.ca_id == "DEMO-01")
+    actual = service.review(case).model_dump(exclude={"thoi_gian_ms"})
     context = get_rule_context()
     assert context.resolver is not None and context.interactions is not None
     expected = run_case(
-        cases[0],
+        case,
         load_renal_rules(RULES),
         resolver=context.resolver,
         interactions=context.interactions,
@@ -286,5 +287,5 @@ def test_verify_reports_real_mismatches(
     monkeypatch.setattr(reader, "read_case_rows", Mock(return_value=rows))
     assert reader.verify_read(ROOT) == int(drift)
     output = capsys.readouterr().out
-    assert ("Khớp 65/66" if drift else "Khớp 66/66") in output
+    assert f"Khớp {len(CASE_IDS) - int(drift)}/{len(CASE_IDS)}" in output
     assert "123.987654321" not in output

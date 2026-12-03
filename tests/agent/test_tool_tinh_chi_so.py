@@ -396,7 +396,7 @@ def test_crcl_prompt_paths_drop_unwanted_precision(
         priority_chunk_ids=set(),
     )
     monkeypatch.setattr(nodes, "chuan_bi_ngu_canh_ca", lambda *a, **k: context)
-    ctx = SimpleNamespace(ca=ca, ket_qua_luat=None, ai_result=None, nhan_dinh_id=None)
+    ctx = SimpleNamespace(che_do="ca", ca=ca, ket_qua_luat=None, ai_result=None, nhan_dinh_id=None)
     node = nodes.ChuanBiNguCanh(
         CaseContextSettings(max_chars=20000, notes_latest_n=2), lambda: None  # type: ignore[arg-type]
     )
