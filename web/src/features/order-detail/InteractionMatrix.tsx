@@ -4,7 +4,12 @@ import type { BangYLenh, CapChiTiet, MaTranTuongTac, NhanDinh } from '@/api/type
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { cn } from '@/lib/cn'
-import { INTERACTION_LEVEL_META, buildInteractionMatrix, summarizeInteraction } from '@/lib/detailTables'
+import {
+  INTERACTION_LEVEL_META,
+  buildInteractionMatrix,
+  formatPairDescription,
+  summarizeInteraction,
+} from '@/lib/detailTables'
 import type { InteractionLevel, InteractionPair } from '@/lib/detailTables'
 
 const LEVEL_ORDER: readonly InteractionLevel[] = [
@@ -343,9 +348,15 @@ export function InteractionMatrix({
                   <LevelChip level={pair.level} />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-fg">
-                      {data.drugs[pair.a].name} + {data.drugs[pair.b].name}
+                      {data.drugs[pair.a].name} × {data.drugs[pair.b].name}
                     </span>
-                    <span className="block text-sm text-fg-muted">{pair.finding?.nhan_xet ?? pair.summary ?? pair.reason}</span>
+                    <span className="block text-sm text-fg-muted">
+                      {formatPairDescription(
+                        pair.finding?.nhan_xet ?? pair.summary ?? pair.reason,
+                        data.drugs[pair.a].name,
+                        data.drugs[pair.b].name,
+                      )}
+                    </span>
                     {(() => {
                       const keyA = data.drugs[pair.a].key
                       const keyB = data.drugs[pair.b].key

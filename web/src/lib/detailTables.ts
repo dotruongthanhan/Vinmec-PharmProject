@@ -264,6 +264,34 @@ export function buildInteractionMatrix(
   return { drugs, pairs, untested, foods: [], source: null, note: null }
 }
 
+/** Bỏ tiền tố lặp "Thuốc A × Thuốc B: " ở đầu mô tả cặp và viết hoa chữ cái đầu. */
+export function formatPairDescription(
+  raw: string | null | undefined,
+  drugA: string,
+  drugB: string,
+): string {
+  const text = (raw ?? '').trim()
+  if (!text) return ''
+  const a = drugA.trim()
+  const b = drugB.trim()
+  const prefixes = [
+    `${a} × ${b}:`,
+    `${b} × ${a}:`,
+    `${a} + ${b}:`,
+    `${b} + ${a}:`,
+  ]
+  let body = text
+  const lower = text.toLocaleLowerCase('vi')
+  for (const prefix of prefixes) {
+    if (lower.startsWith(prefix.toLocaleLowerCase('vi'))) {
+      body = text.slice(prefix.length).trim()
+      break
+    }
+  }
+  if (!body) return text
+  return body.charAt(0).toLocaleUpperCase('vi') + body.slice(1)
+}
+
 /** Tóm tắt một dòng cho tiêu đề ma trận khi đang thu gọn, ví dụ "3 thuốc · 1 cặp nghiêm trọng". */
 export function summarizeInteraction(data: InteractionMatrixData): string {
   const drugs = `${data.drugs.length} thuốc`

@@ -251,7 +251,7 @@ function MedicalRecordTabContent({
   )
 }
 
-/** Màn hình chi tiết hồ sơ y lệnh: thanh 6 thẻ dính trên cùng, mặc định mở ở tab Y lệnh. */
+/** Màn hình chi tiết hồ sơ y lệnh: thanh 7 thẻ dính trên cùng, mặc định mở ở tab Y lệnh. */
 export function OrderDetailView({
   detail,
   orderSelectionReady = true,
@@ -284,6 +284,7 @@ export function OrderDetailView({
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{
     id: string
     factor: FactorIndex | null
+    tab?: DetailTabId
   } | null>(null)
   const tabTriggerRefs = useRef<Partial<Record<OrderDetailTab, HTMLButtonElement | null>>>({})
   const requestedOrderId = searchParams.get('yl')
@@ -545,6 +546,16 @@ export function OrderDetailView({
     [detail.chi_tiet.y_lenh.thong_tin_text],
   )
 
+  const interactionFlaggedCount = useMemo(() => {
+    if (!detail.ma_tran_tuong_tac) return null
+    return detail.ma_tran_tuong_tac.cap.filter(
+      (pair) =>
+        pair.muc === 'nghiem_trong' ||
+        pair.muc === 'can_luu_y' ||
+        pair.muc === 'thieu_du_lieu',
+    ).length
+  }, [detail.ma_tran_tuong_tac])
+
   const handleOpenFindingInOrderTab = useCallback(
     (findingId: string) => {
       const targetLine = unifiedLines.find((line) => {
@@ -562,9 +573,19 @@ export function OrderDetailView({
           key: targetLine.key,
         })
       }
-      setPendingScrollTarget({ id: findingId, factor: null })
+      if (activeTab !== 'y_lenh') {
+        handleTabChange('y_lenh')
+      }
+      setPendingScrollTarget({ id: findingId, factor: null, tab: 'y_lenh' })
     },
-    [detail.ca_id, partitionedFindings.byLineKey, requestedOrderId, unifiedLines],
+    [
+      activeTab,
+      detail.ca_id,
+      handleTabChange,
+      partitionedFindings.byLineKey,
+      requestedOrderId,
+      unifiedLines,
+    ],
   )
 
   const handleOpenFinding = useCallback(
@@ -609,6 +630,9 @@ export function OrderDetailView({
     if (!pendingScrollTarget) {
       return
     }
+    if (pendingScrollTarget.tab && activeTab !== pendingScrollTarget.tab) {
+      return
+    }
     if (
       pendingScrollTarget.factor !== null &&
       activeFactor !== 'tong_quan' &&
@@ -631,7 +655,7 @@ export function OrderDetailView({
       cancelled = true
       cancelAnimationFrame(raf)
     }
-  }, [pendingScrollTarget, activeFactor, expandedLineKey, factorsOpenByScope, aiOpenByScope])
+  }, [pendingScrollTarget, activeTab, activeFactor, expandedLineKey, factorsOpenByScope, aiOpenByScope])
 
   const selectedDrugFilterChip = selectedDrug ? (
     <div className="inline-flex items-center gap-1.5 rounded-sm border border-primary-line bg-primary-soft px-2.5 py-1 text-xs text-primary">
@@ -677,6 +701,16 @@ export function OrderDetailView({
                 }}
               >
                 Y lệnh ({unifiedLines.length})
+              </TabsTrigger>
+              <TabsTrigger
+                value="tuong_tac"
+                ref={(el) => {
+                  tabTriggerRefs.current.tuong_tac = el
+                }}
+              >
+                {interactionFlaggedCount !== null
+                  ? `Ma trận tương tác (${interactionFlaggedCount})`
+                  : 'Ma trận tương tác'}
               </TabsTrigger>
               <TabsTrigger
                 value="xet_nghiem"
@@ -797,26 +831,6 @@ export function OrderDetailView({
             </section>
           ) : null}
 
-          <section
-            id="order-interaction-section"
-            aria-label="Ma trận tương tác thuốc"
-            className="flex flex-col gap-2.5"
-          >
-            <InteractionSection
-              open={interactionOpen}
-              onOpenChange={setInteractionOpen}
-              choDuyet={detail.chi_tiet.y_lenh.cho_duyet}
-              dangDung={detail.chi_tiet.y_lenh.dang_dung}
-              maTranTuongTac={detail.ma_tran_tuong_tac}
-              nhanDinh={{
-                can_chu_y: allAttention,
-                dat: allPassed,
-                yeu_to_chua_kiem: detail.nhan_dinh.yeu_to_chua_kiem,
-              }}
-              onOpenFinding={handleOpenFindingInOrderTab}
-            />
-          </section>
-
           <section aria-label="Chi tiết y lệnh" className="flex flex-col gap-2.5">
             <SectionHeading
               title="Chi tiết y lệnh"
@@ -844,6 +858,28 @@ export function OrderDetailView({
             <p className="text-xs text-fg-subtle">
               Bấm một dòng thuốc để mở thông tin chi tiết và toàn bộ nhận định của thuốc đó.
             </p>
+          </section>
+        </TabsContent>
+
+        <TabsContent value="tuong_tac" className="flex flex-col gap-6">
+          <section
+            id="order-interaction-section"
+            aria-label="Ma trận tương tác thuốc"
+            className="flex flex-col gap-2.5"
+          >
+            <InteractionSection
+              open={interactionOpen}
+              onOpenChange={setInteractionOpen}
+              choDuyet={detail.chi_tiet.y_lenh.cho_duyet}
+              dangDung={detail.chi_tiet.y_lenh.dang_dung}
+              maTranTuongTac={detail.ma_tran_tuong_tac}
+              nhanDinh={{
+                can_chu_y: allAttention,
+                dat: allPassed,
+                yeu_to_chua_kiem: detail.nhan_dinh.yeu_to_chua_kiem,
+              }}
+              onOpenFinding={handleOpenFindingInOrderTab}
+            />
           </section>
         </TabsContent>
 

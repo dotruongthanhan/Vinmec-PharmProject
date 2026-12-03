@@ -212,7 +212,7 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
     expect(html).toContain('Nhận định thuốc')
   })
 
-  it('OrderDetailView mặc định mở tab Y lệnh, đặt Nhận định chung & Ma trận tương tác ở đầu tab và ẩn khối Thông tin y lệnh / Chọn y lệnh', () => {
+  it('OrderDetailView mặc định mở tab Y lệnh, tách Ma trận tương tác ra tab riêng giữa Y lệnh và Xét nghiệm', () => {
     const demo03 = MOCK_CASE_DETAILS['DEMO-03']
     const detailWithGeneral: ChiTietCa = {
       ...demo03,
@@ -230,40 +230,53 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
         ],
       },
     }
-    const html = renderToStaticMarkup(
-      <TooltipProvider>
-        <MemoryRouter initialEntries={['/app/y-lenh/DEMO-03']}>
-          <OrderDetailView
-            detail={detailWithGeneral}
-            aiTrangThai="tat"
-            aiKetQua={null}
-            aiThoiGianMs={null}
-            aiCanhBao={[]}
-            sessionFeedbackForCase={{}}
-            onRerunAi={vi.fn()}
-            isFeedbackSubmitting={() => false}
-            getFeedbackError={() => null}
-            onSubmitFeedback={async () => true}
-            onClearFeedbackError={vi.fn()}
-            onOpenEvidence={vi.fn()}
-            onAskAboutFinding={vi.fn()}
-          />
-        </MemoryRouter>
-      </TooltipProvider>,
-    )
+    const renderAt = (url: string) =>
+      renderToStaticMarkup(
+        <TooltipProvider>
+          <MemoryRouter initialEntries={[url]}>
+            <OrderDetailView
+              detail={detailWithGeneral}
+              aiTrangThai="tat"
+              aiKetQua={null}
+              aiThoiGianMs={null}
+              aiCanhBao={[]}
+              sessionFeedbackForCase={{}}
+              onRerunAi={vi.fn()}
+              isFeedbackSubmitting={() => false}
+              getFeedbackError={() => null}
+              onSubmitFeedback={async () => true}
+              onClearFeedbackError={vi.fn()}
+              onOpenEvidence={vi.fn()}
+              onAskAboutFinding={vi.fn()}
+            />
+          </MemoryRouter>
+        </TooltipProvider>,
+      )
 
-    // 6 tab (bỏ Phiếu điều trị, giữ Thẩm định)
+    const html = renderAt('/app/y-lenh/DEMO-03')
+
+    // 7 tab: Ma trận tương tác nằm giữa Y lệnh và Xét nghiệm
     expect(html).not.toContain('Phiếu điều trị (')
     expect(html).toContain('<span>Thẩm định</span>')
     expect(html).not.toContain('Chọn y lệnh')
     expect(html).not.toContain('Thông tin y lệnh')
+    const orderTabIdx = html.indexOf('Y lệnh (')
+    const matrixTabIdx = html.indexOf('Ma trận tương tác')
+    const labTabIdx = html.indexOf('Xét nghiệm (')
+    expect(orderTabIdx).toBeGreaterThan(-1)
+    expect(matrixTabIdx).toBeGreaterThan(orderTabIdx)
+    expect(labTabIdx).toBeGreaterThan(matrixTabIdx)
 
-    // Nhận định chung toàn hồ sơ + Ma trận tương tác nằm trước bảng Chi tiết y lệnh
+    // Tab Y lệnh không còn lồng Ma trận tương tác; Nhận định chung nằm trước Chi tiết y lệnh
     const generalIdx = html.indexOf('Nhận định chung toàn hồ sơ')
-    const matrixIdx = html.indexOf('Yếu tố 4 · Tương tác thuốc')
     const tableIdx = html.indexOf('Chi tiết y lệnh')
     expect(generalIdx).toBeGreaterThan(-1)
-    expect(matrixIdx).toBeGreaterThan(generalIdx)
-    expect(tableIdx).toBeGreaterThan(matrixIdx)
+    expect(tableIdx).toBeGreaterThan(generalIdx)
+    expect(html).not.toContain('Yếu tố 4 · Tương tác thuốc')
+
+    // Tab Ma trận tương tác (?tab=tuong_tac) hiển thị mục Yếu tố 4 · Tương tác thuốc
+    const interactionTabHtml = renderAt('/app/y-lenh/DEMO-03?tab=tuong_tac')
+    expect(interactionTabHtml).toContain('Yếu tố 4 · Tương tác thuốc')
   })
+
 })

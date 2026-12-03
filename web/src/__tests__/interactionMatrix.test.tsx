@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { InteractionSection } from '../features/order-detail/InteractionSection.tsx'
 import { InteractionMatrix } from '../features/order-detail/InteractionMatrix.tsx'
+import { formatPairDescription } from '../lib/detailTables.ts'
 import type { MaTranTuongTac } from '../api/types.ts'
 
 describe('ma trận có cấu trúc', () => {
@@ -57,7 +58,7 @@ describe('mục Yếu tố 4 thu gọn', () => {
     expect(html).toContain('Đối chiếu từng cặp thuốc')
     expect(html).toContain('THUỐC TRONG Y LỆNH')
     expect(html).toContain('Nghiêm trọng')
-    expect(html).toContain('Thuốc P1 + Thuốc P2')
+    expect(html).toContain('Thuốc P1 × Thuốc P2')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toMatch(/aria-controls="([^"]+)"/)
     expect(html).toContain('Ma trận tương tác')
@@ -68,8 +69,26 @@ describe('mục Yếu tố 4 thu gọn', () => {
     expect(hidden.slice(0, gridEnd)).toContain('<table')
     // Chú giải và thẻ cặp nằm ngoài phần ẩn (thẻ cặp sau lưới).
     expect(html.indexOf('Nghiêm trọng')).toBeLessThan(html.indexOf('hidden=""'))
-    expect(hidden.slice(gridEnd)).toContain('Thuốc P1 + Thuốc P2')
-    expect(hidden.slice(0, gridEnd)).not.toContain('Thuốc P1 + Thuốc P2')
+    expect(hidden.slice(gridEnd)).toContain('Thuốc P1 × Thuốc P2')
+    expect(hidden.slice(0, gridEnd)).not.toContain('Thuốc P1 × Thuốc P2')
+  })
+
+  it('bỏ tiền tố cặp thuốc lặp ở dòng mô tả và viết hoa chữ đầu', () => {
+    expect(
+      formatPairDescription(
+        'Vancocin 1 g (Vancomycin) × Tazocin 4,5 g (Piperacillin/Tazobactam): tương tác mức nặng (DDInter: Major, cơ chế Synergy). Nguồn sàng lọc, cần đối chiếu nhãn.',
+        'Vancocin 1 g (Vancomycin)',
+        'Tazocin 4,5 g (Piperacillin/Tazobactam)',
+      ),
+    ).toBe('Tương tác mức nặng (DDInter: Major, cơ chế Synergy). Nguồn sàng lọc, cần đối chiếu nhãn.')
+
+    expect(
+      formatPairDescription(
+        'Vancocin 1 g (Vancomycin) × Propofol 1% 200 mg/20 mL (Propofol): chưa đủ dữ liệu tương tác: DDInter ghi mức chưa rõ (Unknown).',
+        'Propofol 1% 200 mg/20 mL (Propofol)',
+        'Vancocin 1 g (Vancomycin)',
+      ),
+    ).toBe('Chưa đủ dữ liệu tương tác: DDInter ghi mức chưa rõ (Unknown).')
   })
 
   it('mở: aria-expanded=true, không còn phần hidden', () => {
@@ -92,4 +111,5 @@ describe('mục Yếu tố 4 thu gọn', () => {
     expect(html).not.toContain('aria-expanded')
     expect(html).not.toContain('hidden=""')
   })
+
 })

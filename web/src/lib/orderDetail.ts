@@ -100,6 +100,7 @@ export function hasSevereByFactor(
 const VALID_DETAIL_TABS: ReadonlySet<string> = new Set<DetailTabId>([
   'ho_so_benh_an',
   'y_lenh',
+  'tuong_tac',
   'xet_nghiem',
   'vi_sinh',
   'dien_bien',

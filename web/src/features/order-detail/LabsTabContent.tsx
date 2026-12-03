@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, FileText } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDown, ArrowUp, ChevronRight, FileText } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import type { ChiTietXetNghiemDong } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -33,7 +33,7 @@ function labAssessmentLabel(lab: ChiTietXetNghiemDong): string {
   return 'Ngoài tham chiếu'
 }
 
-/** Tab Xét nghiệm: bảng phẳng theo từng lần đo (7 cột), mặc định không đồ thị, click hàng mở đồ thị có điểm in đậm. */
+/** Tab Xét nghiệm: bảng phẳng theo từng lần đo (7 cột), bấm hàng mở rộng đồ thị diễn biến ngay bên dưới chỉ số đó. */
 export function LabsTabContent({ labs, orderTimeText }: LabsTabContentProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
 
@@ -48,13 +48,6 @@ export function LabsTabContent({ labs, orderTimeText }: LabsTabContentProps) {
       </div>
     )
   }
-
-  const selectedLab =
-    selectedIndex !== null && selectedIndex >= 0 && selectedIndex < labs.length
-      ? labs[selectedIndex]
-      : null
-  const isNumericSelected =
-    selectedLab !== null && parseVietnameseNumber(selectedLab.gia_tri_text) !== null
 
   const toggleRow = (idx: number) => {
     setSelectedIndex((prev) => (prev === idx ? null : idx))
@@ -83,100 +76,119 @@ export function LabsTabContent({ labs, orderTimeText }: LabsTabContentProps) {
           <DataTableBody>
             {labs.map((lab, idx) => {
               const isSelected = selectedIndex === idx
+              const isNumeric = parseVietnameseNumber(lab.gia_tri_text) !== null
               const parsedValue = parseTrendValue(lab.gia_tri_text)
               const dir = parseTrendValue(lab.huong ?? '').direction ?? parsedValue.direction
               const Arrow = dir === 'up' ? ArrowUp : dir === 'down' ? ArrowDown : null
 
               return (
-                <DataTableRow
-                  key={`${lab.ten}-${lab.thoi_diem_text}-${idx}`}
-                  tabIndex={0}
-                  aria-selected={isSelected}
-                  data-selected={isSelected ? 'true' : undefined}
-                  onClick={() => toggleRow(idx)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      toggleRow(idx)
-                    }
-                  }}
-                  className={cn(
-                    'cursor-pointer',
-                    isSelected && 'bg-primary-soft/65 hover:bg-primary-soft border-l-2 border-l-primary font-bold',
-                  )}
-                >
-                  <DataTableCell className={cn('text-fg-subtle', isSelected && 'font-bold text-fg')}>
-                    {idx + 1}
-                  </DataTableCell>
-                  <DataTableCell className={cn('font-medium', isSelected && 'font-bold')}>
-                    {lab.ten}
-                  </DataTableCell>
-                  <DataTableCell className={cn('ui3-labs-wide text-fg-subtle', isSelected && 'font-bold text-fg')}>
-                    {formatClinicalText(lab.don_vi || '—')}
-                  </DataTableCell>
-                  <DataTableCell
-                    align="right"
+                <Fragment key={`${lab.ten}-${lab.thoi_diem_text}-${idx}`}>
+                  <DataTableRow
+                    tabIndex={0}
+                    aria-selected={isSelected}
+                    aria-expanded={isSelected}
+                    data-selected={isSelected ? 'true' : undefined}
+                    onClick={() => toggleRow(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        toggleRow(idx)
+                      }
+                    }}
                     className={cn(
-                      'break-words',
-                      lab.ngoai_nguong && 'bg-danger-bg/60 font-semibold text-danger-fg',
-                      isSelected && 'font-bold',
+                      'cursor-pointer',
+                      isSelected && 'bg-primary-soft/65 hover:bg-primary-soft border-l-2 border-l-primary font-bold',
                     )}
                   >
-                    <span className="inline-flex items-center justify-end gap-1">
-                      {lab.ngoai_nguong && Arrow ? (
-                        <Arrow className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                      ) : null}
-                      {formatClinicalText(parsedValue.text)} <span className="ui3-labs-compact">{formatClinicalText(lab.don_vi || '—')}</span>
-                    </span>
-                    <div className="ui3-labs-compact text-xs text-fg-muted">{formatClinicalText(lab.khoang_tham_chieu || '—')}</div>
-                  </DataTableCell>
-                  <DataTableCell className={cn('ui3-labs-wide text-fg-muted tabular-nums', isSelected && 'font-bold text-fg')}>
-                    {formatClinicalText(lab.khoang_tham_chieu || '—')}
-                  </DataTableCell>
-                  <DataTableCell className={cn('break-words tabular-nums', isSelected && 'font-bold')}>
-                    {formatReadableDateTime(lab.thoi_diem_text)}
-                  </DataTableCell>
-                  <DataTableCell className={cn('break-words whitespace-normal', isSelected && 'font-bold')}>
-                    {lab.ngoai_nguong ? (
-                      <Badge tone="danger" variant="soft" className="max-w-full whitespace-normal">
-                        {labAssessmentLabel(lab)}
-                      </Badge>
-                    ) : (
-                      <span className={cn('text-xs text-fg-subtle', isSelected && 'font-bold text-fg')}>
-                        Trong tham chiếu
+                    <DataTableCell className={cn('text-fg-subtle', isSelected && 'font-bold text-fg')}>
+                      {idx + 1}
+                    </DataTableCell>
+                    <DataTableCell className={cn('font-medium', isSelected && 'font-bold')}>
+                      <span className="inline-flex items-center gap-1.5">
+                        <ChevronRight
+                          className={cn(
+                            'size-3.5 shrink-0 text-fg-subtle transition-transform duration-150',
+                            isSelected && 'rotate-90 text-primary',
+                          )}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span>{lab.ten}</span>
                       </span>
-                    )}
-                  </DataTableCell>
-                </DataTableRow>
+                    </DataTableCell>
+                    <DataTableCell className={cn('ui3-labs-wide text-fg-subtle', isSelected && 'font-bold text-fg')}>
+                      {formatClinicalText(lab.don_vi || '—')}
+                    </DataTableCell>
+                    <DataTableCell
+                      align="right"
+                      className={cn(
+                        'break-words',
+                        lab.ngoai_nguong && 'bg-danger-bg/60 font-semibold text-danger-fg',
+                        isSelected && 'font-bold',
+                      )}
+                    >
+                      <span className="inline-flex items-center justify-end gap-1">
+                        {lab.ngoai_nguong && Arrow ? (
+                          <Arrow className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                        ) : null}
+                        {formatClinicalText(parsedValue.text)} <span className="ui3-labs-compact">{formatClinicalText(lab.don_vi || '—')}</span>
+                      </span>
+                      <div className="ui3-labs-compact text-xs text-fg-muted">{formatClinicalText(lab.khoang_tham_chieu || '—')}</div>
+                    </DataTableCell>
+                    <DataTableCell className={cn('ui3-labs-wide text-fg-muted tabular-nums', isSelected && 'font-bold text-fg')}>
+                      {formatClinicalText(lab.khoang_tham_chieu || '—')}
+                    </DataTableCell>
+                    <DataTableCell className={cn('break-words tabular-nums', isSelected && 'font-bold')}>
+                      {formatReadableDateTime(lab.thoi_diem_text)}
+                    </DataTableCell>
+                    <DataTableCell className={cn('break-words whitespace-normal', isSelected && 'font-bold')}>
+                      {lab.ngoai_nguong ? (
+                        <Badge tone="danger" variant="soft" className="max-w-full whitespace-normal">
+                          {labAssessmentLabel(lab)}
+                        </Badge>
+                      ) : (
+                        <span className={cn('text-xs text-fg-subtle', isSelected && 'font-bold text-fg')}>
+                          Trong tham chiếu
+                        </span>
+                      )}
+                    </DataTableCell>
+                  </DataTableRow>
+
+                  {isSelected ? (
+                    <tr className="border-b border-line bg-surface-muted/40">
+                      {([['wide', 7], ['compact', 5]] as const).map(([mode, span]) => (
+                        <td key={mode} colSpan={span} className={`ui3-labs-detail-${mode} !p-0`}>
+                          <div
+                            className="ui3-expanded p-3"
+                            aria-label={`Diễn biến ${lab.ten} của bệnh nhân`}
+                          >
+                            {isNumeric ? (
+                              <SingleLabTrendChart
+                                xetNghiem={labs}
+                                metricName={lab.ten}
+                                orderTimeText={orderTimeText}
+                                selectedMatch={{
+                                  thoiDiemText: lab.thoi_diem_text,
+                                  giaTriText: lab.gia_tri_text,
+                                }}
+                                onClose={() => setSelectedIndex(null)}
+                              />
+                            ) : (
+                              <InlineAlert tone="neutral" title={`Diễn biến ${lab.ten} của bệnh nhân`}>
+                                Kết quả định tính ({formatClinicalText(lab.gia_tri_text)}) không có trục số để vẽ đồ thị.
+                              </InlineAlert>
+                            )}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                  ) : null}
+                </Fragment>
               )
             })}
           </DataTableBody>
         </DataTable>
       </section>
-
-      {selectedLab ? (
-        <section
-          aria-label={`Diễn biến ${selectedLab.ten} của bệnh nhân`}
-          className="flex flex-col gap-2.5"
-        >
-          {isNumericSelected ? (
-            <SingleLabTrendChart
-              xetNghiem={labs}
-              metricName={selectedLab.ten}
-              orderTimeText={orderTimeText}
-              selectedMatch={{
-                thoiDiemText: selectedLab.thoi_diem_text,
-                giaTriText: selectedLab.gia_tri_text,
-              }}
-              onClose={() => setSelectedIndex(null)}
-            />
-          ) : (
-            <InlineAlert tone="neutral" title={`Diễn biến ${selectedLab.ten} của bệnh nhân`}>
-              Kết quả định tính ({formatClinicalText(selectedLab.gia_tri_text)}) không có trục số để vẽ đồ thị.
-            </InlineAlert>
-          )}
-        </section>
-      ) : null}
     </div>
   )
 }

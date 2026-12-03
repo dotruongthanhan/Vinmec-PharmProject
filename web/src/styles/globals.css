@@ -310,7 +310,7 @@
 @container (min-width: 0px) {
   .ui3-lines-compact, .ui3-labs-compact, .ui3-orders-compact { display: none; }
   .ui3-lines-heading-compact { display: none; }
-  .ui3-detail-medium, .ui3-detail-narrow { display: none; }
+  .ui3-detail-medium, .ui3-detail-narrow, .ui3-labs-detail-compact { display: none; }
   .ui3-expanded { position: sticky; left: 0; width: min(100%, calc(100cqw - 50px)); box-sizing: border-box; }
   .ui3-panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui3-panel dl > div { min-width: 0; overflow-wrap: break-word; }
@@ -338,7 +338,8 @@
 @container (max-width: 759px) {
   .ui3-labs-table { table-layout: fixed; }
   .ui3-labs-table th, .ui3-labs-table td { white-space: normal; overflow-wrap: break-word; padding: 8px 4px; }
-  .ui3-labs-wide { display: none; }
+  .ui3-labs-wide, .ui3-labs-detail-wide { display: none; }
+  .ui3-labs-detail-compact { display: table-cell; }
   .ui3-labs-compact { display: inline; }
   div.ui3-labs-compact { display: block; }
 }

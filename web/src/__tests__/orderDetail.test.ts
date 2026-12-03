@@ -124,6 +124,7 @@ describe('trạng thái sáu yếu tố thẩm định', () => {
     expect(parseDetailTabParam('')).toBe('y_lenh')
     expect(parseDetailTabParam('khong-hop-le')).toBe('y_lenh')
     expect(parseDetailTabParam('phieu_dieu_tri')).toBe('dien_bien')
+    expect(parseDetailTabParam('tuong_tac')).toBe('tuong_tac')
     expect(parseDetailTabParam('tham_dinh')).toBe('tham_dinh')
   })
 })
