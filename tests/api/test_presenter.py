@@ -249,3 +249,196 @@ def test_duplicate_finding_feedback_is_tracked_independently(
         assert done["nhan_dinh"]["can_chu_y"][0]["phan_hoi"]["phan_hoi"] == "dong_y"
         assert done["nhan_dinh"]["can_chu_y"][1]["phan_hoi"]["phan_hoi"] == "bac_bo"
         assert client.get("/api/cases").json()["cases"][0]["da_phan_hoi_het"] is True
+
+
+def test_present_finding_forwards_and_filters_document_url_metadata() -> None:
+    from app.api.presenter import _present_finding
+    from app.rules.types import CanCu
+    from app.ui import view_model as vm
+
+    case = load_case(ROOT / "data/mock/demo/DEMO-02.json")
+    result = run_case(case, load_renal_rules(ROOT / "data/kb/quy_tac_lieu_than.json"))
+    finding = result.phat_hien[0].model_copy(
+        update={
+            "can_cu": [
+                CanCu(
+                    loai="tai_lieu",
+                    ban_ghi_id="TL-HTTPS",
+                    mo_ta="Nguồn HTTPS hợp lệ",
+                    url_goc="https://dailymed.nlm.nih.gov/drug.html",
+                    nhan_nguon="Nhãn FDA",
+                    duong_dan_muc="Dosage > Renal",
+                    trich_nguyen_van="Reduce dose by 50%.",
+                    trang_pdf=4,
+                ),
+                CanCu(
+                    loai="tai_lieu",
+                    ban_ghi_id="TL-HTTP",
+                    mo_ta="Nguồn HTTP không an toàn",
+                    url_goc="http://insecure.example.com/doc.pdf",
+                    nhan_nguon="Nguồn HTTP",
+                ),
+                CanCu(
+                    loai="tai_lieu",
+                    ban_ghi_id="TL-JS",
+                    mo_ta="Nguồn javascript",
+                    url_goc="javascript:alert(1)",
+                    nhan_nguon="Nguồn JS",
+                ),
+                CanCu(
+                    loai="tai_lieu",
+                    ban_ghi_id="TL-NONE",
+                    mo_ta="Nguồn chưa có URL",
+                    url_goc=None,
+                    nhan_nguon="Không có URL",
+                ),
+            ]
+        }
+    )
+    row = vm.finding_rows(case, [finding])[0]
+    presented = _present_finding(case, finding, row, [])
+
+    docs = presented.can_cu
+    assert len(docs) == 4
+    assert docs[0].url_goc == "https://dailymed.nlm.nih.gov/drug.html"
+    assert docs[0].nhan_nguon == "Nhãn FDA"
+    assert docs[0].duong_dan_muc == "Dosage > Renal"
+    assert docs[0].trich_nguyen_van == "Reduce dose by 50%."
+    assert docs[0].trang_pdf == 4
+    assert docs[0].ghi_chu is None
+
+    for unsafe_doc in docs[1:]:
+        assert unsafe_doc.url_goc is None
+        assert unsafe_doc.ghi_chu == "Nguyên văn đoạn nguồn sẽ có khi nối kho tri thức."
+
+
+def test_present_ai_result_populates_ai_tong_hop_and_keeps_unverified_out_of_rules() -> None:
+    from app.api.presenter import ai_finding_id, present_ai_result, present_case
+    from app.core.types import Chunk
+    from app.llm.schema import KetQuaLLM, NhanDinhCuoi, NhanDinhDeXuat, TrichDanNguon
+
+    case = load_case(ROOT / "data/mock/demo/DEMO-02.json")
+    rule_result = run_case(case, load_renal_rules(ROOT / "data/kb/quy_tac_lieu_than.json"))
+    base_case = present_case(case, rule_result, [])
+    first_rule = rule_result.phat_hien[0]
+    line_id = first_rule.chi_tiet_y_lenh_id[0]
+
+    chunk = Chunk(
+        doan_trich_id="DT-MERO-01",
+        tai_lieu_id="TL-MERO",
+        muc_cha_id=None,
+        nhom_nguon="nhan_thuoc",
+        nguon="openfda",
+        tang_tin_cay=3,
+        hoat_chat_ids=["meropenem"],
+        muc="lieu_than",
+        duong_dan_muc="Dosage > Renal",
+        loai_noi_dung="van_ban",
+        ngon_ngu="en",
+        phien_ban_nguon="20261102",
+        url_goc="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=mero",
+        noi_dung_goc="administer one-half the recommended dose every 12 hours.",
+        noi_dung_nhung="administer one-half the recommended dose every 12 hours.",
+    )
+
+    verified_dat = NhanDinhDeXuat(
+        chi_tiet_y_lenh_id=[line_id],
+        yeu_to=4,
+        ket_luan="dat",
+        muc_do=None,
+        nhan_xet="Đường dùng tĩnh mạch phù hợp hồ sơ.",
+        ban_ghi_ids=["XN-DEMO02-01"],
+        trich_dan=[
+            TrichDanNguon(
+                doan_trich_id="DT-MERO-01",
+                trich_nguyen_van="administer one-half the recommended dose every 12 hours.",
+            )
+        ],
+    )
+    unverified_dx = NhanDinhDeXuat(
+        chi_tiet_y_lenh_id=[line_id],
+        yeu_to=5,
+        ket_luan="can_xem",
+        muc_do="can_luu_y",
+        nhan_xet="Cần kiểm tra lại liều 750 mg khi dùng kéo dài.",
+        ban_ghi_ids=[],
+        trich_dan=[],
+        de_xuat="Đối chiếu lại y lệnh.",
+    )
+
+    llm = KetQuaLLM(
+        trang_thai="ok",
+        so_lan_goi=1,
+        phien_ban_prompt="v1",
+        nhan_dinh=[
+            NhanDinhCuoi(
+                nguon_goc="luat",
+                phat_hien=first_rule,
+                dien_giai=NhanDinhDeXuat(
+                    chi_tiet_y_lenh_id=list(first_rule.chi_tiet_y_lenh_id),
+                    yeu_to=first_rule.yeu_to,
+                    ket_luan=first_rule.ket_luan,
+                    muc_do=first_rule.muc_do,
+                    nhan_xet="CrCl thấp nên cần giảm nửa liều theo nhãn FDA.",
+                    ban_ghi_ids=["XN-DEMO02-01"],
+                    trich_dan=[
+                        TrichDanNguon(
+                            doan_trich_id="DT-MERO-01",
+                            trich_nguyen_van=(
+                                "administer one-half the recommended dose every 12 hours."
+                            ),
+                        )
+                    ],
+                    de_xuat="Giảm nửa liều mỗi 12 giờ.",
+                ),
+            ),
+            *[NhanDinhCuoi(nguon_goc="luat", phat_hien=ph) for ph in rule_result.phat_hien[1:]],
+            NhanDinhCuoi(nguon_goc="ai_da_kiem_chung", de_xuat=verified_dat),
+            NhanDinhCuoi(
+                nguon_goc="ai_chua_kiem_chung",
+                de_xuat=unverified_dx,
+                loi_kiem_chung=["khong_co_can_cu", "so_khong_co_nguon:750"],
+            ),
+        ],
+    )
+
+    ai_body = present_ai_result(case, rule_result, llm, [], chunks=[chunk])
+    assert ai_body.trang_thai == "xong"
+    assert ai_body.nhan_dinh is not None
+
+    rule_attention_ids = {row.nhan_dinh_id for row in base_case.nhan_dinh.can_chu_y}
+    rule_passed_ids = {row.nhan_dinh_id for row in base_case.nhan_dinh.dat}
+    ai_attention_ids = {row.nhan_dinh_id for row in ai_body.nhan_dinh.can_chu_y}
+    ai_passed_ids = {row.nhan_dinh_id for row in ai_body.nhan_dinh.dat}
+
+    assert rule_attention_ids.issubset(ai_attention_ids)
+    assert rule_passed_ids.issubset(ai_passed_ids)
+
+    verified_dat_id = ai_finding_id(verified_dat)
+    unverified_id = ai_finding_id(unverified_dx)
+
+    assert verified_dat_id in ai_passed_ids
+    assert unverified_id not in ai_attention_ids
+    assert unverified_id not in ai_passed_ids
+
+    tong_hop = ai_body.nhan_dinh.ai_tong_hop
+    assert len(tong_hop) == 3
+
+    exp_row = next(row for row in tong_hop if row.ma_luat == first_rule.ma_luat)
+    assert exp_row.nguon_goc_ma == "ai_da_kiem_chung"
+    assert exp_row.nguon_goc_nhan == "AI · đã kiểm chứng"
+    assert exp_row.loi_kiem_chung == []
+
+    verified_row = next(row for row in tong_hop if row.nhan_dinh_id == verified_dat_id)
+    assert verified_row.ket_luan_ma == "dat"
+    assert verified_row.nguon_goc_ma == "ai_da_kiem_chung"
+    assert verified_row.nguon_goc_nhan == "AI · đã kiểm chứng"
+    assert verified_row.loi_kiem_chung == []
+
+    unverified_row = next(row for row in tong_hop if row.nhan_dinh_id == unverified_id)
+    assert unverified_row.nguon_goc_ma == "ai_chua_kiem_chung"
+    assert unverified_row.nguon_goc_nhan == "AI · chưa có trích nguồn"
+    assert unverified_row.loi_kiem_chung == [
+        "Chưa gắn căn cứ hoặc trích nguồn tài liệu",
+        "Có con số cần đối chiếu lại trong hồ sơ",
+    ]

@@ -15,7 +15,14 @@ from app.rules.d4_config import (
     is_line_excluded,
     try_load_default_drug_disease_config,
 )
-from app.rules.types import CanCu, PhatHien, line_label, normalize_text, pending_lines
+from app.rules.types import (
+    CanCu,
+    PhatHien,
+    line_label,
+    normalize_text,
+    pending_lines,
+    safe_https_url,
+)
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -73,10 +80,15 @@ def _build_tai_lieu_evidence(pair: DrugDiseasePair) -> CanCu:
         parts.append(pair.noi_dung)
     if pair.url:
         parts.append(pair.url)
+    label = f"DDInter 2.0 ({pair.ddinter_id})" if pair.ddinter_id else "DDInter 2.0"
     return CanCu(
         loai="tai_lieu",
         ban_ghi_id=pair.ddinter_id,
         mo_ta=" — ".join(parts),
+        url_goc=safe_https_url(pair.url),
+        nhan_nguon=label,
+        duong_dan_muc=pair.ten_benh or None,
+        trich_nguyen_van=pair.noi_dung or None,
     )
 
 
@@ -209,6 +221,7 @@ def check(
                                         f"{_DDINTER_LICENSE} — đã kiểm "
                                         f"{len(comparable_pairs)} cặp bệnh của {hc_key}"
                                     ),
+                                    nhan_nguon="DDInter 2.0",
                                 ),
                             ]
                         ),
@@ -237,6 +250,7 @@ def check(
                                         f"{_DDINTER_LICENSE} — đã đối chiếu "
                                         f"{len(comparable_pairs)} cặp bệnh của {hc_key}"
                                     ),
+                                    nhan_nguon="DDInter 2.0",
                                 ),
                             ]
                         ),

@@ -565,7 +565,10 @@ def _priority_finding_raw(
 
     if ai_result is not None and ai_result.llm.trang_thai == "ok":
         for item in ai_result.llm.nhan_dinh:
-            if item.nguon_goc == "ai_da_kiem_chung" and item.de_xuat is not None:
+            if (
+                item.nguon_goc in ("ai_da_kiem_chung", "ai_chua_kiem_chung")
+                and item.de_xuat is not None
+            ):
                 dx = item.de_xuat
                 aid = _ai_finding_id(dx.yeu_to, dx.nhan_xet, dx.chi_tiet_y_lenh_id)
                 if aid == nhan_dinh_id:

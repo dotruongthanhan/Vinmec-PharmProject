@@ -20,7 +20,10 @@ from app.orchestration.ask import (
     HONEST_FALLBACK_MESSAGE,
     NOT_READY_MESSAGE,
     CaseAsker,
+    _ai_finding_id,
+    _format_priority_finding,
     _has_injection_directive,
+    _priority_finding_raw,
 )
 from app.pipeline import run_case
 from app.providers.fakes import FakeLLM
@@ -741,3 +744,71 @@ def test_injection_patterns_do_not_increase_false_positives_on_real_chunks() -> 
         f"Dương tính giả tăng trên chunks.jsonl: trước={len(before_ids)}, "
         f"sau={len(after_ids)}, đoạn mới={newly_flagged}"
     )
+
+
+def test_priority_finding_raw_matches_unverified_ai_finding_by_nhan_dinh_id() -> None:
+    from app.deid.session import DeidSession
+    from app.llm.case_context import RecordIdMap
+
+    container = build_container("test")
+    case = container.case_repo.get("DEMO-02")
+    rule_result = run_case(case, container.renal_rules)
+    line_id = rule_result.phat_hien[0].chi_tiet_y_lenh_id[0]
+
+    unverified_dx = NhanDinhDeXuat(
+        chi_tiet_y_lenh_id=[line_id],
+        yeu_to=5,
+        ket_luan="can_xem",
+        muc_do="can_luu_y",
+        nhan_xet="Cần kiểm tra lại tốc độ truyền tĩnh mạch.",
+        ban_ghi_ids=["XN-DEMO02-01"],
+        trich_dan=[
+            TrichDanNguon(
+                doan_trich_id="DT-UNVER-01",
+                trich_nguyen_van="administer over 30 minutes.",
+            )
+        ],
+        de_xuat="Xác nhận tốc độ truyền trên y lệnh.",
+    )
+    target_id = _ai_finding_id(
+        unverified_dx.yeu_to,
+        unverified_dx.nhan_xet,
+        unverified_dx.chi_tiet_y_lenh_id,
+    )
+    ai_out = KetQuaLLM(
+        trang_thai="ok",
+        nhan_dinh=[
+            *[NhanDinhCuoi(nguon_goc="luat", phat_hien=ph) for ph in rule_result.phat_hien],
+            NhanDinhCuoi(
+                nguon_goc="ai_chua_kiem_chung",
+                de_xuat=unverified_dx,
+                loi_kiem_chung=["khong_co_can_cu"],
+            ),
+        ],
+        so_lan_goi=1,
+        canh_bao=[],
+        phien_ban_prompt="tong_hop.v1",
+        mo_hinh="model-test",
+    )
+    ai_run = AiRunResult(
+        llm=ai_out,
+        doan=[_sample_chunk("DT-UNVER-01", "administer over 30 minutes.")],
+        canh_bao=[],
+        thoi_gian_ms=10.0,
+    )
+
+    ids = RecordIdMap()
+    session = DeidSession()
+    block, chunk_ids = _priority_finding_raw(target_id, rule_result, ai_run, ids, session)
+    assert block.startswith("NHẬN ĐỊNH ĐANG ĐƯỢC HỎI (ƯU TIÊN)")
+    assert f"- nhan_dinh_id: {target_id}" in block
+    assert "Cần kiểm tra lại tốc độ truyền tĩnh mạch." in block
+    assert "Xác nhận tốc độ truyền trên y lệnh." in block
+    assert "DT-UNVER-01" in block
+    assert chunk_ids == {"DT-UNVER-01"}
+
+    formatted, formatted_chunks = _format_priority_finding(
+        target_id, rule_result, ai_run, RecordIdMap(), DeidSession()
+    )
+    assert f"- nhan_dinh_id: {target_id}" in formatted
+    assert formatted_chunks == {"DT-UNVER-01"}

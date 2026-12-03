@@ -15,7 +15,7 @@ from app.rules.d5_config import (
     is_same_route_or_iv,
     try_load_default_route_config,
 )
-from app.rules.types import CanCu, PhatHien, line_label, pending_lines
+from app.rules.types import CanCu, PhatHien, line_label, pending_lines, safe_https_url
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -70,16 +70,28 @@ def _build_source_evidence(rule: RouteRule, src: RouteSource) -> CanCu:
         sdk = src.vi_du_so_dang_ky or "không rõ"
         url = src.url or _DAV_URL
         desc = f"DAV dạng bào chế: {count} sản phẩm (VD SĐK: {sdk}) — {url} (chờ dược sĩ duyệt)"
+        url_goc = safe_https_url(url)
+        nhan_nguon = f"DAV dạng bào chế (VD SĐK: {sdk})"
     elif src.loai == "ndc_openfda":
         routes = _format_route_goc(src)
         query = src.truy_van or src.url or "https://api.fda.gov/drug/ndc.json"
         desc = f"openFDA NDC route_goc=[{routes}] — {query} (chờ dược sĩ duyệt)"
+        url_goc = safe_https_url(src.url) or safe_https_url(query)
+        nhan_nguon = "openFDA NDC"
     else:
         name = src.ten_nhan or src.loai
         routes = _format_route_goc(src)
         url = src.url or src.truy_van or src.url_api or "https://open.fda.gov"
         desc = f"{name} (route_goc=[{routes}]) — {url} (chờ dược sĩ duyệt)"
-    return CanCu(loai="tai_lieu", ban_ghi_id=row_id, mo_ta=desc)
+        url_goc = safe_https_url(url)
+        nhan_nguon = f"{name} (set_id={src.set_id})" if src.set_id else name
+    return CanCu(
+        loai="tai_lieu",
+        ban_ghi_id=row_id,
+        mo_ta=desc,
+        url_goc=url_goc,
+        nhan_nguon=nhan_nguon,
+    )
 
 
 def _dedupe_evidences(evidences: list[CanCu]) -> list[CanCu]:

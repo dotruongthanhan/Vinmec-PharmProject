@@ -13,7 +13,7 @@ from app.calc.renal import cockcroft_gault
 from app.db.bang_luat_store import load_rule_data, register_cache_clear
 from app.domain.loader import ingredients_of, latest_lab, latest_vital
 from app.domain.models import CaBenh, ChiTietYLenh, KetQuaXetNghiem, SinhHieu
-from app.rules.types import CanCu, PhatHien, normalize_text, pending_lines
+from app.rules.types import CanCu, PhatHien, normalize_text, pending_lines, safe_https_url
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -36,6 +36,7 @@ class RenalSourceDetail(BaseModel):
     loai: str | None = None
     ten_nhan: str | None = None
     set_id: str | None = None
+    truong_nhan: str | None = None
     trich_nguyen_van: str = ""
     url: str | None = None
 
@@ -232,16 +233,34 @@ def _format_source_evidence(src: RenalSourceDetail) -> CanCu:
         loai="tai_lieu",
         ban_ghi_id=src.set_id,
         mo_ta=f'{ref}: "{src.trich_nguyen_van}"{url_part} (chờ dược sĩ duyệt)',
+        url_goc=safe_https_url(src.url),
+        nhan_nguon=ref or None,
+        duong_dan_muc=src.truong_nhan or None,
+        trich_nguyen_van=src.trich_nguyen_van or None,
     )
 
 
 def _doc_evidences(rule: RenalDrugRule, *, is_pending_review: bool) -> list[CanCu]:
     """Tạo danh sách căn cứ tài liệu cho quy tắc đã duyệt hoặc chờ duyệt."""
+    first_src = rule.nguon_chi_tiet[0] if rule.nguon_chi_tiet else None
+    fallback_meta = {
+        "url_goc": safe_https_url(first_src.url) if first_src else None,
+        "nhan_nguon": rule.nguon or None,
+        "duong_dan_muc": (first_src.truong_nhan or None) if first_src else None,
+        "trich_nguyen_van": (first_src.trich_nguyen_van or None) if first_src else None,
+    }
     if is_pending_review:
         if rule.nguon_chi_tiet:
             return [_format_source_evidence(src) for src in rule.nguon_chi_tiet]
-        return [CanCu(loai="tai_lieu", ban_ghi_id=None, mo_ta=f"{rule.nguon} (chờ dược sĩ duyệt)")]
-    return [CanCu(loai="tai_lieu", ban_ghi_id=None, mo_ta=rule.nguon)]
+        return [
+            CanCu(
+                loai="tai_lieu",
+                ban_ghi_id=None,
+                mo_ta=f"{rule.nguon} (chờ dược sĩ duyệt)",
+                **fallback_meta,
+            )
+        ]
+    return [CanCu(loai="tai_lieu", ban_ghi_id=None, mo_ta=rule.nguon, **fallback_meta)]
 
 
 def _available_data_evidence(

@@ -498,6 +498,11 @@ def evidence_rows(can_cu: Sequence[CanCu]) -> list[dict[str, object]]:
                 "mo_ta": cc.mo_ta,
                 "ban_ghi_id": cc.ban_ghi_id,
                 "mo_duoc": mo_duoc,
+                "url_goc": cc.url_goc,
+                "nhan_nguon": cc.nhan_nguon,
+                "duong_dan_muc": cc.duong_dan_muc,
+                "trich_nguyen_van": cc.trich_nguyen_van,
+                "trang_pdf": cc.trang_pdf,
             },
         )
     return rows

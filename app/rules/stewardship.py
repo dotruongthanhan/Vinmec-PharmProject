@@ -13,7 +13,7 @@ from app.rules.d7_config import (
     StewardshipGroup,
     try_load_default_stewardship_config,
 )
-from app.rules.types import CanCu, PhatHien, line_label, pending_lines
+from app.rules.types import CanCu, PhatHien, line_label, pending_lines, safe_https_url
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -100,6 +100,7 @@ def _build_document_evidences(
     """Tạo căn cứ tài liệu QĐ 5631/QĐ-BYT theo từng trang PDF duy nhất."""
     pages = list(dict.fromkeys(entry.trang_pdf or group.trang_pdf for entry in entries))
     url = config.nguon_van_ban.url
+    valid_url = safe_https_url(url)
     return [
         CanCu(
             loai="tai_lieu",
@@ -108,6 +109,10 @@ def _build_document_evidences(
                 f"QĐ 5631/QĐ-BYT (bản sao thứ cấp), trang {page}: "
                 f"{group.ten_nhom_van_ban} — {url} (chờ dược sĩ duyệt)"
             ),
+            url_goc=valid_url,
+            nhan_nguon=f"QĐ 5631/QĐ-BYT, trang {page}",
+            trang_pdf=page,
+            trich_nguyen_van=group.yeu_cau,
         )
         for page in pages
     ]
@@ -127,6 +132,7 @@ def check(
         return []
 
     groups_by_code = active_config.group_by_code()
+    has_https_url = safe_https_url(active_config.nguon_van_ban.url) is not None
     thuoc_by_id = {thuoc.thuoc_id: thuoc for thuoc in ca.danh_muc_thuoc}
     consultation_match = _find_consultation_record(ca.dien_bien)
     findings: list[PhatHien] = []
@@ -161,6 +167,13 @@ def check(
 
             if group.ma_nhom == "phe_duyet_truoc":
                 if consultation_match is None:
+                    pre_approval_desc = (
+                        f"{label} ({matched_names}) thuộc nhóm {group.ten_nhom_van_ban}; "
+                        "chưa thấy ghi nhận hội chẩn hoặc phê duyệt "
+                        "(dò theo chữ trong diễn biến)."
+                    )
+                    if not has_https_url:
+                        pre_approval_desc = f"{pre_approval_desc} Yêu cầu: {group.yeu_cau}"
                     findings.append(
                         PhatHien(
                             ma_luat="khang_sinh_can_phe_duyet",
@@ -168,12 +181,7 @@ def check(
                             ket_luan="can_xem",
                             muc_do="can_luu_y",
                             chi_tiet_y_lenh_id=[line.chi_tiet_y_lenh_id],
-                            mo_ta=(
-                                f"{label} ({matched_names}) thuộc nhóm {group.ten_nhom_van_ban}; "
-                                "chưa thấy ghi nhận hội chẩn hoặc phê duyệt "
-                                "(dò theo chữ trong diễn biến). "
-                                f"Yêu cầu: {group.yeu_cau}"
-                            ),
+                            mo_ta=pre_approval_desc,
                             can_cu=[
                                 CanCu(
                                     loai="du_lieu",
@@ -214,6 +222,9 @@ def check(
                     )
                 continue
 
+            managed_desc = f"{label} ({matched_names}) thuộc nhóm {group.ten_nhom_van_ban}."
+            if not has_https_url:
+                managed_desc = f"{managed_desc} Yêu cầu: {group.yeu_cau}"
             findings.append(
                 PhatHien(
                     ma_luat="khang_sinh_uu_tien_quan_ly",
@@ -221,10 +232,7 @@ def check(
                     ket_luan="can_xem",
                     muc_do="thong_tin",
                     chi_tiet_y_lenh_id=[line.chi_tiet_y_lenh_id],
-                    mo_ta=(
-                        f"{label} ({matched_names}) thuộc nhóm {group.ten_nhom_van_ban}. "
-                        f"Yêu cầu: {group.yeu_cau}"
-                    ),
+                    mo_ta=managed_desc,
                     can_cu=[
                         CanCu(
                             loai="du_lieu",

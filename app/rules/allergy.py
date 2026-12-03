@@ -16,7 +16,14 @@ from app.rules.allergy_config import (
     strip_parenthetical,
     try_load_default_allergy_config,
 )
-from app.rules.types import CanCu, PhatHien, line_label, normalize_text, pending_lines
+from app.rules.types import (
+    CanCu,
+    PhatHien,
+    line_label,
+    normalize_text,
+    pending_lines,
+    safe_https_url,
+)
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -289,6 +296,10 @@ def _build_cross_source_evidence(group: AllergyCrossGroup, src: CrossSource) -> 
         mo_ta=(
             f'[{group.ma_nhom}] {ref}: "{src.trich_nguyen_van}" — {src.url} (chờ dược sĩ duyệt)'
         ),
+        url_goc=safe_https_url(src.url),
+        nhan_nguon=ref or None,
+        duong_dan_muc=src.muc_nhan or None,
+        trich_nguyen_van=src.trich_nguyen_van or None,
     )
 
 

@@ -21,6 +21,7 @@ from app.rules.types import (
     line_label,
     normalize_text,
     pending_lines,
+    safe_https_url,
 )
 
 if TYPE_CHECKING:
@@ -121,7 +122,7 @@ def _dedupe_evidences(evidences: list[CanCu]) -> list[CanCu]:
     return unique
 
 
-def _format_source_evidence(src: ToxicitySource) -> CanCu:
+def _format_source_evidence(src: ToxicitySource, *, section: str | None = None) -> CanCu:
     """Tạo căn cứ tài liệu theo chuẩn trích dẫn nhãn FDA hoặc LiverTox."""
     if src.loai == "livertox" or (src.ma_chuyen_luan and not src.set_id):
         chapter = src.ma_chuyen_luan or src.ten_nhan or "không rõ"
@@ -139,6 +140,10 @@ def _format_source_evidence(src: ToxicitySource) -> CanCu:
         loai="tai_lieu",
         ban_ghi_id=record_id,
         mo_ta=f'{prefix}: "{src.trich_nguyen_van}"{url_part} (chờ dược sĩ duyệt)',
+        url_goc=safe_https_url(src.url),
+        nhan_nguon=prefix or None,
+        duong_dan_muc=src.truong_nhan or section or None,
+        trich_nguyen_van=src.trich_nguyen_van or None,
     )
 
 
@@ -430,7 +435,7 @@ def _keo_dai_qt_cong_don(
         for hc_id in matched_hc_order:
             for entry in qt_map[hc_id]:
                 for src in entry.nguon:
-                    evidences.append(_format_source_evidence(src))
+                    evidences.append(_format_source_evidence(src, section=entry.muc_nhan))
 
         return [
             PhatHien(
@@ -778,6 +783,7 @@ def _build_no_toxicity_finding(
                 loai="tai_lieu",
                 ban_ghi_id="doc_tinh",
                 mo_ta=f"Bảng doc_tinh (phiên bản {config.phien_ban})",
+                nhan_nguon=f"Bảng doc_tinh (phiên bản {config.phien_ban})",
             )
         ],
     )

@@ -17,7 +17,14 @@ from app.rules.d5_config import (
     normalize_route_default,
     try_load_default_max_dose_config,
 )
-from app.rules.types import CanCu, PhatHien, effective_lines, line_label, pending_lines
+from app.rules.types import (
+    CanCu,
+    PhatHien,
+    effective_lines,
+    line_label,
+    pending_lines,
+    safe_https_url,
+)
 
 if TYPE_CHECKING:
     from app.kb.resolver import DrugResolver
@@ -324,7 +331,15 @@ def _build_source_evidence(rule: MaxDoseRule) -> CanCu | None:
     quote = f'"{src.trich_nguyen_van}"' if src.trich_nguyen_van else ""
     prefix = f"[{rule.ma_dong}] " if rule.ma_dong else ""
     desc = f"{prefix}{name}{set_part}: {quote}{url_part} (chờ dược sĩ duyệt)".strip()
-    return CanCu(loai="tai_lieu", ban_ghi_id=rule.ma_dong or None, mo_ta=desc)
+    return CanCu(
+        loai="tai_lieu",
+        ban_ghi_id=rule.ma_dong or None,
+        mo_ta=desc,
+        url_goc=safe_https_url(src.url),
+        nhan_nguon=f"{name}{set_part}".strip() or None,
+        duong_dan_muc=src.muc_nhan or None,
+        trich_nguyen_van=src.trich_nguyen_van or None,
+    )
 
 
 def _dedupe_evidences(evidences: list[CanCu]) -> list[CanCu]:
@@ -708,6 +723,7 @@ def _build_conditional_only_finding(
                 mo_ta=(
                     f"Bảng liều tối đa ({hc_id}): {missing_notes_by_hc[hc_id]} (chờ dược sĩ duyệt)"
                 ),
+                nhan_nguon=f"Bảng liều tối đa ({hc_id})",
             )
         )
 
@@ -1039,6 +1055,7 @@ def check(
                                 loai="tai_lieu",
                                 ban_ghi_id=hc_id,
                                 mo_ta=f"Bảng liều tối đa ({hc_id}): {reason} (chờ dược sĩ duyệt)",
+                                nhan_nguon=f"Bảng liều tối đa ({hc_id})",
                             )
                         )
                     findings.append(

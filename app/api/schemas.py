@@ -140,6 +140,11 @@ class CanCu(ApiModel):
     mo_duoc: bool
     cong_thuc: str | None
     ghi_chu: str | None
+    url_goc: str | None = None
+    nhan_nguon: str | None = None
+    duong_dan_muc: str | None = None
+    trich_nguyen_van: str | None = None
+    trang_pdf: int | None = None
 
 
 class PhanHoiDaGhi(ApiModel):
@@ -176,6 +181,7 @@ class NhanDinh(ApiModel):
     dien_giai_ai: str | None = None
     de_xuat_ai: str | None = None
     trich_dan: list[TrichDan] = Field(default_factory=list)
+    loi_kiem_chung: list[str] = Field(default_factory=list)
 
 
 class BangYLenh(ApiModel):
@@ -455,6 +461,7 @@ class TraLoi(ApiModel):
 class AiFindings(ApiModel):
     can_chu_y: list[NhanDinh]
     dat: list[NhanDinh]
+    ai_tong_hop: list[NhanDinh] = Field(default_factory=list)
 
 
 class NguonTomTat(ApiModel):

@@ -51,7 +51,7 @@ INLINE_FIELDS: dict[str, set[str]] = {
         "doan_trich_id",
         "trich_nguyen_van",
     },
-    "AiFindings": {"can_chu_y", "dat"},
+    "AiFindings": {"can_chu_y", "dat", "ai_tong_hop"},
     "NguonTomTat": {"nhan", "so_doan"},
     "BuocAI": {
         "ma",
@@ -141,6 +141,10 @@ def test_interface_field_sets_match_contract() -> None:
     for field in ("cac_buoc", "da_chay_ms", "thuong_le_ms"):
         assert f"`{field}`" in v110_doc
     contract_fields["KetQuaAI"].update({"cac_buoc", "da_chay_ms", "thuong_le_ms"})
+    contract_fields["CanCu"].update(
+        {"url_goc", "nhan_nguon", "duong_dan_muc", "trich_nguyen_van", "trang_pdf"}
+    )
+    contract_fields["NhanDinh"].add("loi_kiem_chung")
 
     for name, fields in contract_fields.items():
         model = getattr(schemas, name)

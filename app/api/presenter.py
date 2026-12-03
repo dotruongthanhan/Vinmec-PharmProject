@@ -16,6 +16,7 @@ from app.orchestration.ai_review import AiRunResult
 from app.pipeline import KetQuaThamDinh
 from app.rules.registry import default_rules
 from app.rules.types import PhatHien
+from app.tracing import che_chu_so_ma_ly_do
 from app.ui import labels as labels
 from app.ui import view_model as vm
 
@@ -36,6 +37,26 @@ _WARNING_MESSAGES: dict[str, str] = {
     "trung_voi_luat": "Một số đề xuất của AI trùng với phát hiện của bộ luật nên đã bị bỏ qua.",
     "ai_dat_bi_loai": "Một số đề xuất kết luận đạt của AI đã bị loại theo quy tắc an toàn.",
 }
+
+_VERIFICATION_ERROR_LABELS: dict[str, str] = {
+    "khong_co_can_cu": "Chưa gắn căn cứ hoặc trích nguồn tài liệu",
+    "trich_khong_khop": "Câu trích chưa khớp nguyên văn nguồn",
+    "ma_doan_la": "Mã đoạn nguồn không khớp kho tri thức",
+    "trich_qua_ngan": "Câu trích nguồn quá ngắn",
+    "ma_ban_ghi_la": "Mã bản ghi không khớp dữ liệu ca bệnh",
+    "dong_y_lenh_la": "Mã dòng y lệnh không khớp y lệnh hiện tại",
+    "yeu_to_ngoai_khoang": "Yếu tố nằm ngoài phạm vi 1–7",
+    "muc_do_khong_hop_le": "Mức độ không phù hợp với kết luận đạt",
+    "so_khong_co_nguon": "Có con số cần đối chiếu lại trong hồ sơ",
+}
+
+
+def _safe_https_url(url: str | None) -> str | None:
+    """Chỉ giữ URL hợp lệ bắt đầu bằng 'https://', trả None nếu không hợp lệ."""
+    if not url:
+        return None
+    cleaned = url.strip()
+    return cleaned if cleaned.startswith("https://") else None
 
 
 def source_label(nguon: str) -> str:
@@ -206,6 +227,10 @@ def _present_finding(
         formula = None
         if kind == "tinh_toan" and finding.ma_luat.startswith("lieu_than_"):
             formula = "cockcroft_gault"
+        safe_url = _safe_https_url(cast(str | None, item.get("url_goc")))
+        note: str | None = None
+        if kind == "tai_lieu" and safe_url is None:
+            note = "Nguyên văn đoạn nguồn sẽ có khi nối kho tri thức."
         evidence.append(
             s.CanCu.model_validate(
                 {
@@ -214,11 +239,12 @@ def _present_finding(
                     "cong_thuc": formula,
                     "mo_duoc": bool(item["mo_duoc"])
                     and (kind != "tinh_toan" or formula is not None),
-                    "ghi_chu": (
-                        "Nguyên văn đoạn nguồn sẽ có khi nối kho tri thức."
-                        if kind == "tai_lieu"
-                        else None
-                    ),
+                    "ghi_chu": note,
+                    "url_goc": safe_url,
+                    "nhan_nguon": item.get("nhan_nguon"),
+                    "duong_dan_muc": item.get("duong_dan_muc"),
+                    "trich_nguyen_van": item.get("trich_nguyen_van"),
+                    "trang_pdf": item.get("trang_pdf"),
                 }
             )
         )
@@ -471,20 +497,28 @@ def _present_citations(
     return result
 
 
-def _present_ai_finding(
-    case: CaBenh,
-    de_xuat: NhanDinhDeXuat,
-    chunk_by_id: Mapping[str, Chunk],
-    feedbacks: Sequence[PhanHoi],
-) -> s.NhanDinh:
-    """Chuyển một dòng ai_da_kiem_chung thành NhanDinh theo hợp đồng v1.1."""
-    finding_code = ai_finding_id(de_xuat)
-    factor_name = labels.TEN_YEU_TO.get(de_xuat.yeu_to, str(de_xuat.yeu_to))
-    level = de_xuat.muc_do if de_xuat.muc_do in ("nghiem_trong", "can_luu_y") else None
-    drug_text = " + ".join(vm.drug_label(case, line_id) for line_id in de_xuat.chi_tiet_y_lenh_id)
+def _present_verification_errors(errors: Sequence[str]) -> list[str]:
+    """Đổi mã lỗi kiểm chứng sang nhãn tiếng Việt dễ đọc, an toàn và không trùng."""
+    result: list[str] = []
+    for raw in errors:
+        base = raw.split(":", 1)[0]
+        if raw in _VERIFICATION_ERROR_LABELS:
+            text = _VERIFICATION_ERROR_LABELS[raw]
+        elif base == "so_khong_co_nguon" or base.startswith("so_la"):
+            text = _VERIFICATION_ERROR_LABELS["so_khong_co_nguon"]
+        elif base in _VERIFICATION_ERROR_LABELS:
+            text = _VERIFICATION_ERROR_LABELS[base]
+        else:
+            text = che_chu_so_ma_ly_do(raw)
+        if text not in result:
+            result.append(text)
+    return result
 
+
+def _present_ai_evidence(case: CaBenh, ban_ghi_ids: Sequence[str]) -> list[s.CanCu]:
+    """Dựng danh sách căn cứ dữ liệu ca từ mã bản ghi cho nhận định/diễn giải AI."""
     evidence: list[s.CanCu] = []
-    for idx, record_id in enumerate(dict.fromkeys(de_xuat.ban_ghi_ids), start=1):
+    for idx, record_id in enumerate(dict.fromkeys(ban_ghi_ids), start=1):
         detail = vm.record_detail(case, record_id)
         if detail is not None:
             desc = f"{detail['loai']}: {detail['tieu_de']}"
@@ -504,6 +538,24 @@ def _present_ai_finding(
                 ghi_chu=None,
             )
         )
+    return evidence
+
+
+def _present_ai_finding(
+    case: CaBenh,
+    de_xuat: NhanDinhDeXuat,
+    chunk_by_id: Mapping[str, Chunk],
+    feedbacks: Sequence[PhanHoi],
+    *,
+    nguon_goc_ma: Literal["ai_da_kiem_chung", "ai_chua_kiem_chung"] = "ai_da_kiem_chung",
+    loi_kiem_chung: Sequence[str] = (),
+) -> s.NhanDinh:
+    """Chuyển một dòng nhận định AI (đã hoặc chưa kiểm chứng) thành NhanDinh."""
+    finding_code = ai_finding_id(de_xuat)
+    factor_name = labels.TEN_YEU_TO.get(de_xuat.yeu_to, str(de_xuat.yeu_to))
+    level = de_xuat.muc_do if de_xuat.muc_do in ("nghiem_trong", "can_luu_y") else None
+    drug_text = " + ".join(vm.drug_label(case, line_id) for line_id in de_xuat.chi_tiet_y_lenh_id)
+    evidence = _present_ai_evidence(case, de_xuat.ban_ghi_ids)
 
     row_key: dict[str, object] = {
         "nhan_dinh_id": finding_code,
@@ -511,6 +563,9 @@ def _present_ai_finding(
         "chi_tiet_y_lenh_id": list(de_xuat.chi_tiet_y_lenh_id),
     }
     feedback = vm.feedback_status(case.ca_id, row_key, feedbacks)
+    source_text = (
+        "AI · đã kiểm chứng" if nguon_goc_ma == "ai_da_kiem_chung" else "AI · chưa có trích nguồn"
+    )
     return s.NhanDinh(
         nhan_dinh_id=finding_code,
         thuoc=drug_text,
@@ -520,8 +575,8 @@ def _present_ai_finding(
         ket_luan_nhan=vm.label_of(labels.NHAN_KET_LUAN, de_xuat.ket_luan),
         muc_do_ma=level,
         muc_do_nhan=vm.label_of(labels.NHAN_MUC_DO, level) if level is not None else None,
-        nguon_goc_ma="ai_da_kiem_chung",
-        nguon_goc_nhan="AI · đã kiểm chứng",
+        nguon_goc_ma=nguon_goc_ma,
+        nguon_goc_nhan=source_text,
         ma_luat=None,
         chi_tiet_y_lenh_id=list(de_xuat.chi_tiet_y_lenh_id),
         thong_tin_con_thieu=list(de_xuat.thong_tin_con_thieu),
@@ -530,7 +585,59 @@ def _present_ai_finding(
         dien_giai_ai=None,
         de_xuat_ai=de_xuat.de_xuat,
         trich_dan=_present_citations(de_xuat.trich_dan, chunk_by_id),
+        loi_kiem_chung=_present_verification_errors(loi_kiem_chung),
     )
+
+
+def _present_rule_explanation_for_ai(
+    case: CaBenh,
+    expected: s.NhanDinh,
+    dien_giai: NhanDinhDeXuat,
+    chunk_by_id: Mapping[str, Chunk],
+) -> s.NhanDinh:
+    """Chuyển diễn giải AI gắn trên dòng luật thành NhanDinh gọn để hiển thị ở ai_tong_hop."""
+    return s.NhanDinh(
+        nhan_dinh_id=expected.nhan_dinh_id,
+        thuoc=expected.thuoc,
+        yeu_to=expected.yeu_to,
+        nhan_xet=dien_giai.nhan_xet,
+        ket_luan_ma=expected.ket_luan_ma,
+        ket_luan_nhan=expected.ket_luan_nhan,
+        muc_do_ma=expected.muc_do_ma,
+        muc_do_nhan=expected.muc_do_nhan,
+        nguon_goc_ma="ai_da_kiem_chung",
+        nguon_goc_nhan="AI · đã kiểm chứng",
+        ma_luat=expected.ma_luat,
+        chi_tiet_y_lenh_id=list(expected.chi_tiet_y_lenh_id),
+        thong_tin_con_thieu=list(dien_giai.thong_tin_con_thieu),
+        can_cu=_present_ai_evidence(case, dien_giai.ban_ghi_ids),
+        phan_hoi=expected.phan_hoi,
+        dien_giai_ai=None,
+        de_xuat_ai=dien_giai.de_xuat,
+        trich_dan=_present_citations(dien_giai.trich_dan, chunk_by_id),
+        loi_kiem_chung=[],
+    )
+
+
+def _merge_ai_row(rows: list[s.NhanDinh], incoming: s.NhanDinh) -> None:
+    """Gộp dòng AI theo nhan_dinh_id để không mất bằng chứng và không tạo thẻ trùng khoá."""
+    previous = next((row for row in rows if row.nhan_dinh_id == incoming.nhan_dinh_id), None)
+    if previous is None:
+        rows.append(incoming)
+        return
+    known = {evidence.ban_ghi_id for evidence in previous.can_cu}
+    for evidence in incoming.can_cu:
+        if evidence.ban_ghi_id not in known:
+            previous.can_cu.append(evidence.model_copy(update={"so": len(previous.can_cu) + 1}))
+            known.add(evidence.ban_ghi_id)
+    previous.thong_tin_con_thieu = list(
+        dict.fromkeys([*previous.thong_tin_con_thieu, *incoming.thong_tin_con_thieu])
+    )
+    previous.loi_kiem_chung = list(
+        dict.fromkeys([*previous.loi_kiem_chung, *incoming.loi_kiem_chung])
+    )
+    if previous.de_xuat_ai is None:
+        previous.de_xuat_ai = incoming.de_xuat_ai
 
 
 def present_ai_result(
@@ -575,6 +682,7 @@ def present_ai_result(
     seen_rule_ids: set[str] = set()
     rule_mismatch = False
     presented_items: list[s.NhanDinh] = []
+    ai_tong_hop: list[s.NhanDinh] = []
     llm_rule_findings = [
         item.phat_hien
         for item in llm.nhan_dinh
@@ -583,8 +691,6 @@ def present_ai_result(
     llm_rule_nids = iter(finding_ids(llm_rule_findings))
 
     for item in llm.nhan_dinh:
-        if item.nguon_goc == "ai_chua_kiem_chung":
-            continue
         if item.nguon_goc == "luat":
             if item.phat_hien is None:
                 rule_mismatch = True
@@ -610,32 +716,36 @@ def present_ai_result(
                         }
                     )
                 )
+                ai_tong_hop.append(
+                    _present_rule_explanation_for_ai(case, expected, item.dien_giai, chunk_by_id)
+                )
             else:
                 presented_items.append(expected)
             continue
         if item.nguon_goc == "ai_da_kiem_chung" and item.de_xuat is not None:
-            ai_row = _present_ai_finding(case, item.de_xuat, chunk_by_id, feedbacks)
+            ai_row = _present_ai_finding(
+                case,
+                item.de_xuat,
+                chunk_by_id,
+                feedbacks,
+                nguon_goc_ma="ai_da_kiem_chung",
+            )
             # Mã nhận định băm yếu tố, nhận xét và dòng thuốc. Câu chèn lệnh luôn có nhận xét
             # cố định, không có dòng thuốc, nên hai bản ghi chứa chỉ thị cho cùng mã. Gộp căn cứ
             # vào dòng đầu tiên để không mất bằng chứng và không tạo hai thẻ trùng khóa.
-            previous = next(
-                (row for row in presented_items if row.nhan_dinh_id == ai_row.nhan_dinh_id), None
+            _merge_ai_row(presented_items, ai_row)
+            _merge_ai_row(ai_tong_hop, ai_row.model_copy(deep=True))
+            continue
+        if item.nguon_goc == "ai_chua_kiem_chung" and item.de_xuat is not None:
+            unverified_row = _present_ai_finding(
+                case,
+                item.de_xuat,
+                chunk_by_id,
+                feedbacks,
+                nguon_goc_ma="ai_chua_kiem_chung",
+                loi_kiem_chung=item.loi_kiem_chung,
             )
-            if previous is not None:
-                known = {evidence.ban_ghi_id for evidence in previous.can_cu}
-                for evidence in ai_row.can_cu:
-                    if evidence.ban_ghi_id not in known:
-                        previous.can_cu.append(
-                            evidence.model_copy(update={"so": len(previous.can_cu) + 1})
-                        )
-                        known.add(evidence.ban_ghi_id)
-                previous.thong_tin_con_thieu = list(
-                    dict.fromkeys([*previous.thong_tin_con_thieu, *ai_row.thong_tin_con_thieu])
-                )
-                if previous.de_xuat_ai is None:
-                    previous.de_xuat_ai = ai_row.de_xuat_ai
-                continue
-            presented_items.append(ai_row)
+            _merge_ai_row(ai_tong_hop, unverified_row)
 
     if rule_mismatch or seen_rule_ids != set(expected_rules):
         mismatch_warnings = [
@@ -661,6 +771,7 @@ def present_ai_result(
         nhan_dinh=s.AiFindings(
             can_chu_y=[cast(s.NhanDinh, row["item"]) for row in sorted_attention],
             dat=[cast(s.NhanDinh, row["item"]) for row in passed],
+            ai_tong_hop=ai_tong_hop,
         ),
         canh_bao=warnings,
         thoi_gian_ms=elapsed_ms,

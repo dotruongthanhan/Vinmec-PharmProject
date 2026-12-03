@@ -507,7 +507,15 @@ TABLE_LIST = (
         columns={
             "can_cu_id": field("can_cu_id"),
             "nhan_dinh_id": field("nhan_dinh_id"),
-            **model_columns(CanCu),
+            # Metadata nguồn chỉ hiển thị runtime, không lưu trong schema.sql.
+            **model_columns(
+                CanCu,
+                "url_goc",
+                "nhan_nguon",
+                "duong_dan_muc",
+                "trich_nguyen_van",
+                "trang_pdf",
+            ),
         },
         foreign_keys=(fk("nhan_dinh_id", "nghiep_vu.nhan_dinh"),),
     ),

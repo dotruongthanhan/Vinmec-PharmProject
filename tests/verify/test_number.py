@@ -62,7 +62,6 @@ def test_formatted_case_numbers_remain_verifiable() -> None:
     ]
 
 
-
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
@@ -80,6 +79,7 @@ def test_case_number_format_limits_decimal_places(value: float | int, expected: 
     from app.llm.case_context import format_num
 
     assert format_num(value) == expected
+
 
 def test_extract_numbers_handles_thousand_grouping_only_with_counting_unit() -> None:
     assert extract_numbers("Liều 1.000 mg và 2.500 viên, tối đa 1.000.000 UI.") == [

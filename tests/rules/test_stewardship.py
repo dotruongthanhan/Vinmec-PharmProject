@@ -169,7 +169,8 @@ def test_stewardship_pre_approval_without_consultation_flags_can_xem() -> None:
     assert finding.muc_do == "can_luu_y"
     assert finding.chi_tiet_y_lenh_id == ["CT-ABX"]
     assert "Danh mục kháng sinh cần phê duyệt trước khi sử dụng" in finding.mo_ta
-    assert "Phải hội chẩn và được lãnh đạo phê duyệt trước khi sử dụng." in finding.mo_ta
+    assert "Phải hội chẩn và được lãnh đạo phê duyệt trước khi sử dụng." not in finding.mo_ta
+    assert "Yêu cầu:" not in finding.mo_ta
     assert "dò theo chữ trong diễn biến" in finding.mo_ta
 
     doc_evidences = [item for item in finding.can_cu if item.loai == "tai_lieu"]
@@ -178,6 +179,13 @@ def test_stewardship_pre_approval_without_consultation_flags_can_xem() -> None:
         "QĐ 5631/QĐ-BYT (bản sao thứ cấp), trang 12: "
         "Danh mục kháng sinh cần phê duyệt trước khi sử dụng — "
         "https://example.org/qd5631.pdf (chờ dược sĩ duyệt)"
+    )
+    assert doc_evidences[0].url_goc == "https://example.org/qd5631.pdf"
+    assert doc_evidences[0].nhan_nguon == "QĐ 5631/QĐ-BYT, trang 12"
+    assert doc_evidences[0].trang_pdf == 12
+    assert (
+        doc_evidences[0].trich_nguyen_van
+        == "Phải hội chẩn và được lãnh đạo phê duyệt trước khi sử dụng."
     )
 
 
@@ -251,7 +259,7 @@ def test_stewardship_pre_approval_matches_phe_duyet_in_loai_ho_so() -> None:
 
 
 def test_stewardship_priority_managed_group_returns_thong_tin() -> None:
-    """Kháng sinh nhóm uu_tien_quan_ly trả về can_xem mức thong_tin với yeu_cau nguyên văn."""
+    """Kháng sinh nhóm uu_tien_quan_ly có URL https -> rút gọn mô tả, đẩy yeu_cau vào căn cứ."""
     ca = _case_with_drug(
         thuoc_id="T-LEVO",
         ten_thuoc="Levofloxacin 500 mg",
@@ -267,7 +275,52 @@ def test_stewardship_priority_managed_group_returns_thong_tin() -> None:
     assert finding.yeu_to == 7
     assert finding.ket_luan == "can_xem"
     assert finding.muc_do == "thong_tin"
-    assert "Theo dõi sát chỉ định, thời gian dùng và đánh giá xuống thang." in finding.mo_ta
+    assert "Danh mục kháng sinh ưu tiên quản lý" in finding.mo_ta
+    assert "Theo dõi sát chỉ định, thời gian dùng và đánh giá xuống thang." not in finding.mo_ta
+    assert "Yêu cầu:" not in finding.mo_ta
+
+    doc_evidences = [item for item in finding.can_cu if item.loai == "tai_lieu"]
+    assert len(doc_evidences) == 1
+    assert doc_evidences[0].url_goc == "https://example.org/qd5631.pdf"
+    assert doc_evidences[0].nhan_nguon == "QĐ 5631/QĐ-BYT, trang 13"
+    assert doc_evidences[0].trang_pdf == 13
+    assert (
+        doc_evidences[0].trich_nguyen_van
+        == "Theo dõi sát chỉ định, thời gian dùng và đánh giá xuống thang."
+    )
+
+
+@pytest.mark.parametrize("bad_url", ["", "http://example.org/qd5631.pdf"])
+def test_stewardship_keeps_yeu_cau_fallback_when_url_not_https(bad_url: str) -> None:
+    """Khi nguon_van_ban.url rỗng hoặc không https://, mô tả vẫn giữ Yêu cầu và url_goc là None."""
+    base_config = _sample_config()
+    config = base_config.model_copy(
+        update={"nguon_van_ban": base_config.nguon_van_ban.model_copy(update={"url": bad_url})}
+    )
+
+    ca_pre = _case_with_drug(thuoc_id="T-MERO", ten_thuoc="Meropenem 1 g", hoat_chat_id="meropenem")
+    pre_findings = check(ca_pre, resolver=_FakeResolver({"T-MERO": ["meropenem"]}), config=config)
+    assert len(pre_findings) == 1
+    assert f"Yêu cầu: {base_config.nhom[0].yeu_cau}" in pre_findings[0].mo_ta
+    pre_docs = [item for item in pre_findings[0].can_cu if item.loai == "tai_lieu"]
+    assert len(pre_docs) == 1
+    assert pre_docs[0].url_goc is None
+
+    ca_prio = _case_with_drug(
+        thuoc_id="T-LEVO",
+        ten_thuoc="Levofloxacin 500 mg",
+        hoat_chat_id="levofloxacin",
+    )
+    prio_findings = check(
+        ca_prio,
+        resolver=_FakeResolver({"T-LEVO": ["levofloxacin"]}),
+        config=config,
+    )
+    assert len(prio_findings) == 1
+    assert f"Yêu cầu: {base_config.nhom[1].yeu_cau}" in prio_findings[0].mo_ta
+    prio_docs = [item for item in prio_findings[0].can_cu if item.loai == "tai_lieu"]
+    assert len(prio_docs) == 1
+    assert prio_docs[0].url_goc is None
 
 
 def test_stewardship_antibiotic_not_in_table_produces_no_finding() -> None:

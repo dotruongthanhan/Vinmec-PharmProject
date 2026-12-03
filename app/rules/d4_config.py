@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.bang_luat_store import BangLuatReadError, load_rule_data, register_cache_clear
-from app.rules.types import CanCu, normalize_text
+from app.rules.types import CanCu, normalize_text, safe_https_url
 
 if TYPE_CHECKING:
     from app.kb.resolver.resolver import KetQuaPhanGiai
@@ -57,6 +57,7 @@ class D4SourceDetail(BaseModel):
     loai: str | None = None
     ten_nhan: str | None = None
     set_id: str | None = None
+    truong_nhan: str | None = None
     trich_nguyen_van: str = ""
     url: str | None = None
 
@@ -267,6 +268,10 @@ def format_fda_source_evidence(src: D4SourceDetail) -> CanCu:
         loai="tai_lieu",
         ban_ghi_id=src.set_id,
         mo_ta=f'{ref}: "{src.trich_nguyen_van}"{url_part} (chờ dược sĩ duyệt)',
+        url_goc=safe_https_url(src.url),
+        nhan_nguon=ref or None,
+        duong_dan_muc=src.truong_nhan or None,
+        trich_nguyen_van=src.trich_nguyen_van or None,
     )
 
 

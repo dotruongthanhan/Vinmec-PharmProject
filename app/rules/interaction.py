@@ -18,7 +18,14 @@ from app.kb.interactions.models import (
 from app.kb.resolver import DrugResolver
 from app.kb.resolver.resolver import KetQuaPhanGiai
 from app.rules.engine import _priority_key
-from app.rules.types import CanCu, PhatHien, effective_lines, line_label, pending_lines
+from app.rules.types import (
+    CanCu,
+    PhatHien,
+    effective_lines,
+    line_label,
+    pending_lines,
+    safe_https_url,
+)
 
 _LOGGER = logging.getLogger(__name__)
 _EXCLUDED = {"dich_truyen_dien_giai", "duoc_lieu"}
@@ -239,7 +246,14 @@ def _evidence(label: str, record: PairRecord) -> CanCu:
             "Hậu quả và xử trí lấy từ trang đã cào, ưu tiên cùng mức; "
             "có thể thuộc trang mức khác. Cần đối chiếu URL nguồn."
         )
-    return CanCu(loai="tai_lieu", mo_ta="\n".join(parts))
+    quote_parts = [part for part in (record.hau_qua, record.xu_tri) if part]
+    return CanCu(
+        loai="tai_lieu",
+        mo_ta="\n".join(parts),
+        url_goc=safe_https_url(record.url_goc),
+        nhan_nguon=f"DDInter 2.0 ({label})",
+        trich_nguyen_van="\n".join(quote_parts) if quote_parts else None,
+    )
 
 
 def check_with_matrix(
@@ -271,7 +285,13 @@ def check_with_matrix(
         )
         evidences = [_evidence(label, record) for label, record in result.records]
         if not evidences:
-            evidences = [CanCu(loai="tai_lieu", mo_ta=f"{_SOURCE}; tầng 4. {pair.ly_do}")]
+            evidences = [
+                CanCu(
+                    loai="tai_lieu",
+                    mo_ta=f"{_SOURCE}; tầng 4. {pair.ly_do}",
+                    nhan_nguon="DDInter 2.0",
+                )
+            ]
         findings.append(
             PhatHien(
                 ma_luat="tuong_tac_thieu_du_lieu" if missing else "tuong_tac_thuoc",
@@ -318,6 +338,7 @@ def check_with_matrix(
                     CanCu(
                         loai="tai_lieu",
                         mo_ta=f"{_SOURCE}; đã đối chiếu {len(checked_pairs)} cặp có dòng chờ duyệt",
+                        nhan_nguon="DDInter 2.0",
                     )
                 ],
             )

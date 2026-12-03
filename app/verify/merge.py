@@ -106,10 +106,6 @@ def merge(
             warnings.append("trung_voi_luat")
             continue
 
-        if dx.ket_luan == "dat":
-            warnings.append("ai_dat_bi_loai")
-            continue
-
         if item.dat:
             verified_items.append(NhanDinhCuoi(nguon_goc="ai_da_kiem_chung", de_xuat=dx))
         else:

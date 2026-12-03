@@ -13,6 +13,19 @@ class CanCu(BaseModel):
     loai: Literal["du_lieu", "tinh_toan", "tai_lieu"]
     ban_ghi_id: str | None = None
     mo_ta: str
+    url_goc: str | None = None
+    nhan_nguon: str | None = None
+    duong_dan_muc: str | None = None
+    trich_nguyen_van: str | None = None
+    trang_pdf: int | None = None
+
+
+def safe_https_url(url: str | None) -> str | None:
+    """Chỉ giữ URL hợp lệ bắt đầu bằng 'https://', trả None nếu không hợp lệ."""
+    if not url:
+        return None
+    cleaned = url.strip()
+    return cleaned if cleaned.startswith("https://") else None
 
 
 class PhatHien(BaseModel):
