@@ -5,6 +5,8 @@ import { FactorsFindingsTable } from '@/features/findings/FactorsFindingsTable'
 import type { FactorIndex } from '@/lib/orderDetail'
 import type { EvidenceTarget, FeedbackDraft } from '@/lib/uiTypes'
 import type { UnifiedLineStatusCode, UnifiedOrderLine } from '@/lib/unifiedOrderLines'
+import { LINE_DECISION_LABELS } from '@/state/useLineDecisions'
+import type { LineDecision } from '@/state/useLineDecisions'
 import { InfoRows } from './DetailSections'
 import type { InfoItem } from './DetailSections'
 
@@ -39,6 +41,7 @@ export interface OrderLineExpandedPanelProps {
   onOpenEvidence: (target: EvidenceTarget, trigger: HTMLButtonElement) => void
   onAskAboutFinding: (finding: NhanDinh) => void
   onOpenFactorInReviewTab?: (factor: FactorIndex) => void
+  lineDecision?: LineDecision
 }
 
 /** Ngăn mở rộng của 1 dòng thuốc: hiển thị metadata y lệnh và toàn bộ nhận định của thuốc đó. */
@@ -60,6 +63,7 @@ export function OrderLineExpandedPanel({
   onOpenEvidence,
   onAskAboutFinding,
   onOpenFactorInReviewTab,
+  lineDecision,
 }: OrderLineExpandedPanelProps) {
   const ruleFindings = [...attention, ...passed].filter((f) => f.nguon_goc_ma === 'luat')
   const resolvedAiItems =
@@ -85,9 +89,27 @@ export function OrderLineExpandedPanel({
     { label: 'Luồng', value: line.luongDuyet || MISSING },
     { label: 'Loại y lệnh', value: line.loaiYLenh || MISSING },
     { label: 'Người kê', value: line.nguoiKe || MISSING },
+    {
+      label: 'Bắt đầu, kết thúc',
+      value:
+        line.batDauText || line.ketThucText
+          ? `Từ ${line.batDauText ?? '—'} · Đến ${line.ketThucText ?? '—'}`
+          : MISSING,
+      wide: true,
+    },
   ]
 
   metadataItems.push({ label: 'Lịch dùng', value: line.lichDungRaw || MISSING, wide: true })
+
+  if (lineDecision?.action || lineDecision?.comment.trim()) {
+    const decisionText = [
+      lineDecision.action ? LINE_DECISION_LABELS[lineDecision.action] : null,
+      lineDecision.comment.trim() || null,
+    ]
+      .filter(Boolean)
+      .join(' — ')
+    metadataItems.push({ label: 'Quyết định & Ghi chú', value: decisionText, wide: true })
+  }
 
   if (line.cachDung) {
     metadataItems.push({ label: 'Cách dùng', value: line.cachDung, wide: true })

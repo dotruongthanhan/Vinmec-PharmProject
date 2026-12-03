@@ -112,4 +112,48 @@ describe('mục Yếu tố 4 thu gọn', () => {
     expect(html).not.toContain('hidden=""')
   })
 
+  it('nhãn "Chưa rõ" mã C, chú thích mới và sắp xếp cặp gắn cờ Nghiêm trọng → Cần lưu ý → Chưa rõ', () => {
+    const disorderedMatrix: MaTranTuongTac = {
+      nguon: 'DDInter',
+      ghi_chu: 'Ghi chú',
+      thuoc: ['P1', 'P2', 'P3', 'P4'].map((id) => ({
+        chi_tiet_y_lenh_id: id,
+        ten: `Thuốc ${id}`,
+        nhom: 'cho_duyet' as const,
+        phan_giai: 'da_phan_giai' as const,
+        hoat_chat: [],
+        ly_do: null,
+      })),
+      cap: [
+        { a: 'P1', b: 'P4', muc: 'thieu_du_lieu', nhan_dinh_id: null, tom_tat: 'Cặp chưa rõ', ly_do: null },
+        { a: 'P1', b: 'P3', muc: 'can_luu_y', nhan_dinh_id: null, tom_tat: 'Cặp cần lưu ý', ly_do: null },
+        { a: 'P1', b: 'P2', muc: 'nghiem_trong', nhan_dinh_id: null, tom_tat: 'Cặp nghiêm trọng đầu', ly_do: null },
+      ],
+      thuc_an: [],
+    }
+    const html = renderToStaticMarkup(
+      <InteractionMatrix
+        choDuyet={{ cot: [], dong: [] }}
+        dangDung={null}
+        nhanDinh={{ can_chu_y: [], dat: [], yeu_to_chua_kiem: [] }}
+        maTranTuongTac={disorderedMatrix}
+        onOpenFinding={() => {}}
+      />,
+    )
+
+    expect(html).toContain('>C<')
+    expect(html).toContain('Chưa rõ')
+    expect(html).toContain('Có dữ liệu ghi chưa rõ')
+    expect(html).toContain('Chưa có dữ liệu cặp tương tác này')
+    expect(html).not.toContain('Thiếu dữ liệu')
+    expect(html).not.toContain('Chưa có luật cho cặp này')
+
+    // Thứ tự 3 cặp dưới ma trận: Nghiêm trọng → Cần lưu ý → Chưa rõ
+    const idxNt = html.indexOf('Cặp nghiêm trọng đầu')
+    const idxCly = html.indexOf('Cặp cần lưu ý')
+    const idxCr = html.indexOf('Cặp chưa rõ')
+    expect(idxNt).toBeGreaterThan(-1)
+    expect(idxNt).toBeLessThan(idxCly)
+    expect(idxCly).toBeLessThan(idxCr)
+  })
 })

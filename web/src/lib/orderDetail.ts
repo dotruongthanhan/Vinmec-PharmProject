@@ -40,6 +40,41 @@ function matchesFactorIndex(yeuToText: string, index: number): boolean {
   return trimmed.startsWith(`${index}.`) || trimmed.startsWith(`${index} ·`)
 }
 
+/** Bỏ số thứ tự đầu dòng ("1. ", "4 · ") để chỉ hiển thị tên quy tắc của nhận định. */
+export function stripFactorNumber(yeuTo: string): string {
+  return yeuTo.trim().replace(/^\d+\s*[.·]\s*/, '')
+}
+
+/** Thứ tự ưu tiên mức độ của nhận định: Nghiêm trọng -> Cần xem -> Ngoài HDSD -> Không đủ dữ liệu -> Đạt. */
+export function findingSeverityRank(item: Pick<NhanDinh, 'ket_luan_ma' | 'muc_do_ma'>): number {
+  if (item.ket_luan_ma === 'can_xem' && item.muc_do_ma === 'nghiem_trong') {
+    return 0
+  }
+  if (item.ket_luan_ma === 'can_xem') {
+    return 1
+  }
+  if (item.ket_luan_ma === 'ngoai_hdsd') {
+    return 2
+  }
+  if (item.ket_luan_ma === 'khong_du_du_lieu') {
+    return 3
+  }
+  if (item.ket_luan_ma === 'dat') {
+    return 4
+  }
+  return 5
+}
+
+/** Sắp xếp ổn định danh sách nhận định theo mức độ ưu tiên (không xếp theo số 1..7). */
+export function sortFindingsBySeverity<T extends Pick<NhanDinh, 'ket_luan_ma' | 'muc_do_ma'>>(
+  items: readonly T[],
+): T[] {
+  return items
+    .map((item, idx) => ({ item, idx, rank: findingSeverityRank(item) }))
+    .sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx))
+    .map((entry) => entry.item)
+}
+
 /** Trích chỉ số yếu tố (1..7) từ nhãn yếu tố; không khớp trả null. */
 export function factorIndexOf(yeuTo: string): FactorIndex | null {
   for (const def of SIX_FACTOR_DEFINITIONS) {

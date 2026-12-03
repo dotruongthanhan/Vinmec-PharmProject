@@ -161,16 +161,42 @@ export interface InteractionMatrixData {
   note: string | null
 }
 
+export const INTERACTION_LEVEL_ORDER: readonly InteractionLevel[] = [
+  'nghiem_trong',
+  'can_luu_y',
+  'thieu_du_lieu',
+  'khong_phat_hien',
+  'khong_ap_dung',
+  'chua_kiem',
+]
+
+const INTERACTION_LEVEL_RANK: Record<InteractionLevel, number> = {
+  nghiem_trong: 0,
+  can_luu_y: 1,
+  thieu_du_lieu: 2,
+  khong_phat_hien: 3,
+  khong_ap_dung: 4,
+  chua_kiem: 5,
+}
+
+/** Sắp xếp ổn định danh sách cặp tương tác theo 6 mức ưu tiên chuẩn. */
+export function sortInteractionPairs(pairs: readonly InteractionPair[]): InteractionPair[] {
+  return pairs
+    .map((pair, idx) => ({ pair, idx, rank: INTERACTION_LEVEL_RANK[pair.level] }))
+    .sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx))
+    .map((entry) => entry.pair)
+}
+
 export const INTERACTION_LEVEL_META: Record<
   InteractionLevel,
   { code: string; label: string; hint: string }
 > = {
   nghiem_trong: { code: 'N', label: 'Nghiêm trọng', hint: 'Cần xem lại phối hợp' },
   can_luu_y: { code: 'L', label: 'Cần lưu ý', hint: 'Theo dõi khi phối hợp' },
-  thieu_du_lieu: { code: 'T', label: 'Thiếu dữ liệu', hint: 'Chưa đủ dữ liệu để kết luận' },
+  thieu_du_lieu: { code: 'C', label: 'Chưa rõ', hint: 'Có dữ liệu ghi chưa rõ' },
   khong_phat_hien: { code: 'K', label: 'Không phát hiện', hint: 'Luật đã chạy, không ghi nhận' },
   khong_ap_dung: { code: '–', label: 'Không áp dụng', hint: 'Dịch truyền, điện giải hoặc dược liệu' },
-  chua_kiem: { code: '?', label: 'Chưa kiểm', hint: 'Chưa có luật cho cặp này' },
+  chua_kiem: { code: '?', label: 'Chưa kiểm', hint: 'Chưa có dữ liệu cặp tương tác này' },
 }
 
 /** Rút tên hoạt chất: lấy các từ đứng trước từ đầu tiên bắt đầu bằng chữ số. */
@@ -308,7 +334,7 @@ export function summarizeInteraction(data: InteractionMatrixData): string {
   const missing = count('thieu_du_lieu')
   if (severe > 0) parts.push(`${severe} cặp nghiêm trọng`)
   if (caution > 0) parts.push(`${caution} cặp cần lưu ý`)
-  if (missing > 0) parts.push(`${missing} cặp thiếu dữ liệu`)
+  if (missing > 0) parts.push(`${missing} cặp chưa rõ`)
   if (parts.length === 0) {
     const applicable = data.pairs.filter((pair) => pair.level !== 'khong_ap_dung').length
     parts.push(applicable === 0 ? 'không có cặp áp dụng' : 'không ghi nhận cặp cần lưu ý')

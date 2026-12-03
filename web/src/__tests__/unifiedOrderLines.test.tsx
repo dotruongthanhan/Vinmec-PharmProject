@@ -11,7 +11,9 @@ import {
   lineHighlightSeverity,
   normalizeLineStatus,
   partitionFindingsByLine,
+  sortOrderLinesByPriority,
 } from '../lib/unifiedOrderLines'
+import { loadLineDecisionsJson, saveLineDecisionsJson } from '../lib/prefs'
 
 describe('normalizeLineStatus & flattenOrderLines', () => {
   it('chuẩn hoá đúng 5 nhãn trạng thái dòng thuốc', () => {
@@ -181,7 +183,7 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
       </TooltipProvider>,
     )
 
-    // Đủ 9 cột yêu cầu, bỏ STT và Kết quả thẩm định
+    // Đủ 9 cột: bỏ STT và Kết quả thẩm định; Bắt đầu, kết thúc chuyển vào ngăn mở rộng; Lịch dùng cạnh Trạng thái; Quyết định ngoài cùng bên phải
     for (const col of [
       'Mã y lệnh',
       'Tên thuốc',
@@ -189,11 +191,17 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
       'Tần suất',
       'Đường dùng',
       'Ngày kê',
-      'Trạng thái',
-      'Bắt đầu, kết thúc',
       'Lịch dùng',
+      'Trạng thái',
+      'Quyết định',
     ]) {
       expect(html).toContain(col)
+    }
+    expect(html.indexOf('Trạng thái')).toBeLessThan(html.indexOf('Lịch dùng'))
+    expect(html.indexOf('Lịch dùng')).toBeLessThan(html.indexOf('Quyết định'))
+    expect(html.indexOf('Bắt đầu, kết thúc')).toBeGreaterThan(html.indexOf('Quyết định'))
+    for (const btn of ['Duyệt', 'Giữ', 'Xoá', 'Ghi chú']) {
+      expect(html).toContain(btn)
     }
     expect(html).not.toContain('>STT<')
     expect(html).not.toContain('>Kết quả thẩm định<')
@@ -277,6 +285,59 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
     // Tab Ma trận tương tác (?tab=tuong_tac) hiển thị mục Yếu tố 4 · Tương tác thuốc
     const interactionTabHtml = renderAt('/app/y-lenh/DEMO-03?tab=tuong_tac')
     expect(interactionTabHtml).toContain('Yếu tố 4 · Tương tác thuốc')
+  })
+
+  it('sắp xếp các dòng thuốc theo mức ưu tiên Nghiêm trọng → Cần xem → Không đủ dữ liệu → Đạt và lưu quyết định qua prefs', () => {
+    const base = MOCK_CASE_DETAILS['DEMO-02']
+    const detail: ChiTietCa = {
+      ...base,
+      danh_sach_y_lenh: [
+        {
+          y_lenh_id: 'YL-SORT',
+          dot_dieu_tri_id: 'DT-SORT',
+          thoi_diem_ke: '2026-11-10T08:00:00+07:00',
+          trang_thai: 'cho_duyet',
+          loai: 'thuong_quy',
+          vai_tro_nguoi_ke: 'bac_si_dieu_tri',
+          khoa_ke_don: 'Nội tổng quát',
+          luong_duyet: 'truc_tiep',
+          la_trong_tam: true,
+          cot: ['Thuốc', 'Liều', 'Tần suất', 'Đường dùng', 'Lịch dùng'],
+          dong: [
+            { Thuốc: 'Thuốc Đạt', Liều: '1 g', 'Tần suất': '1/ngày', 'Đường dùng': 'Uống', 'Lịch dùng': '08:00' },
+            { Thuốc: 'Thuốc Thiếu', Liều: '2 g', 'Tần suất': '1/ngày', 'Đường dùng': 'Uống', 'Lịch dùng': '08:00' },
+            { Thuốc: 'Thuốc Cần Xem', Liều: '3 g', 'Tần suất': '1/ngày', 'Đường dùng': 'Uống', 'Lịch dùng': '08:00' },
+            { Thuốc: 'Thuốc Nghiêm Trọng', Liều: '4 g', 'Tần suất': '1/ngày', 'Đường dùng': 'IV', 'Lịch dùng': '08:00' },
+          ],
+          dong_meta: [
+            { chi_tiet_y_lenh_id: 'CT-DAT', trang_thai_dong: 'pending', bat_dau: '2026-11-10T08:00:00+07:00', ket_thuc: null },
+            { chi_tiet_y_lenh_id: 'CT-THIEU', trang_thai_dong: 'pending', bat_dau: '2026-11-10T08:00:00+07:00', ket_thuc: null },
+            { chi_tiet_y_lenh_id: 'CT-CANXEM', trang_thai_dong: 'pending', bat_dau: '2026-11-10T08:00:00+07:00', ket_thuc: null },
+            { chi_tiet_y_lenh_id: 'CT-NGHIEMTRONG', trang_thai_dong: 'pending', bat_dau: '2026-11-10T08:00:00+07:00', ket_thuc: null },
+          ],
+        },
+      ],
+    }
+    const lines = flattenOrderLines(detail)
+    const sample = base.nhan_dinh.can_chu_y[0]
+    const findings: NhanDinh[] = [
+      { ...sample, nhan_dinh_id: 'nd-dat', chi_tiet_y_lenh_id: ['CT-DAT'], ket_luan_ma: 'dat', ket_luan_nhan: 'Đạt', muc_do_ma: null, muc_do_nhan: null },
+      { ...sample, nhan_dinh_id: 'nd-thieu', chi_tiet_y_lenh_id: ['CT-THIEU'], ket_luan_ma: 'khong_du_du_lieu', ket_luan_nhan: 'Không đủ dữ liệu', muc_do_ma: null, muc_do_nhan: null },
+      { ...sample, nhan_dinh_id: 'nd-cx', chi_tiet_y_lenh_id: ['CT-CANXEM'], ket_luan_ma: 'can_xem', ket_luan_nhan: 'Cần xem', muc_do_ma: 'can_luu_y', muc_do_nhan: 'Cần lưu ý' },
+      { ...sample, nhan_dinh_id: 'nd-nt', chi_tiet_y_lenh_id: ['CT-NGHIEMTRONG'], ket_luan_ma: 'can_xem', ket_luan_nhan: 'Cần xem', muc_do_ma: 'nghiem_trong', muc_do_nhan: 'Nghiêm trọng' },
+    ]
+    const part = partitionFindingsByLine(lines, findings, [])
+    const sorted = sortOrderLinesByPriority(lines, part)
+    expect(sorted.map((l) => l.tenThuoc)).toEqual([
+      'Thuốc Nghiêm Trọng',
+      'Thuốc Cần Xem',
+      'Thuốc Thiếu',
+      'Thuốc Đạt',
+    ])
+
+    // Kiểm tra lưu trữ demo trong prefs (khi không có window trả về an toàn null)
+    expect(loadLineDecisionsJson()).toBeNull()
+    expect(() => saveLineDecisionsJson({ 'DEMO-02': { 'YL-SORT:0': { action: 'duyet', comment: 'OK', updatedAt: '' } } })).not.toThrow()
   })
 
 })

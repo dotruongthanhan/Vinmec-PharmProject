@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { cn } from '@/lib/cn'
 import { formatClinicalText, parseLeadingSymbolLabel } from '@/lib/displayFormat'
-import { factorIndexOf } from '@/lib/orderDetail'
+import { factorIndexOf, stripFactorNumber } from '@/lib/orderDetail'
 import {
   ICON_OF_TONE,
   iconOfOrigin,
@@ -123,7 +123,7 @@ export function FindingCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-fg-subtle">{finding.yeu_to}</span>
+          <span className="text-xs text-fg-subtle">{stripFactorNumber(finding.yeu_to)}</span>
           <Badge
             tone={originTone}
             variant={isUnverified ? 'outline' : 'soft'}
@@ -144,7 +144,7 @@ export function FindingCard({
               iconLeft={<MessageSquareText className="size-3.5" strokeWidth={1.75} />}
               onClick={() => onAskAboutFinding(finding)}
             >
-              Hỏi về mục này
+              Giải thích nhận định
             </Button>
           ) : null}
         </div>

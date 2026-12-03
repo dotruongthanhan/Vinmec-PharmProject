@@ -1,5 +1,5 @@
 import { ExternalLink, Info, MessageSquareText, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CanCu, ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,11 @@ import {
   DataTableRow,
 } from '@/components/ui/data-table'
 import { formatClinicalText, parseLeadingSymbolLabel } from '@/lib/displayFormat'
-import { factorIndexOf } from '@/lib/orderDetail'
+import {
+  factorIndexOf,
+  sortFindingsBySeverity,
+  stripFactorNumber,
+} from '@/lib/orderDetail'
 import type { FactorIndex } from '@/lib/orderDetail'
 import { findMetricByFormula } from '@/lib/presentation'
 import { ICON_OF_TONE, toneOfFinding } from '@/lib/severity'
@@ -76,6 +80,7 @@ export function AiFindingsSection({
 }: AiFindingsSectionProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const resolvedOpen = open !== undefined ? open : internalOpen
+  const sortedItems = useMemo(() => sortFindingsBySeverity(items), [items])
   const handleOpenChange = (next: boolean) => {
     if (open === undefined) {
       setInternalOpen(next)
@@ -140,7 +145,7 @@ export function AiFindingsSection({
         </CollapsibleTrigger>
 
         <CollapsibleContent className="border-t border-line p-4">
-          {items.length === 0 ? (
+          {sortedItems.length === 0 ? (
             <p className="text-sm text-fg-subtle">
               {aiTrangThai === 'dang_chay'
                 ? 'AI đang đọc hồ sơ và diễn biến để tổng hợp nhận định...'
@@ -150,7 +155,7 @@ export function AiFindingsSection({
             <DataTable>
               <DataTableHeader>
                 <tr>
-                  <DataTableHead>Yếu tố</DataTableHead>
+                  <DataTableHead>Quy tắc</DataTableHead>
                   {showDrugColumn ? <DataTableHead>Thuốc</DataTableHead> : null}
                   <DataTableHead>Trạng thái</DataTableHead>
                   <DataTableHead>Nhận định &amp; Đề xuất của AI</DataTableHead>
@@ -158,7 +163,7 @@ export function AiFindingsSection({
                 </tr>
               </DataTableHeader>
               <DataTableBody>
-                {items.map((item) => {
+                {sortedItems.map((item) => {
                   const factorIdx = factorIndexOf(item.yeu_to)
                   const isUnverified = item.nguon_goc_ma === 'ai_chua_kiem_chung'
                   const originLabel = isUnverified
@@ -182,7 +187,7 @@ export function AiFindingsSection({
                     const safeUrl = source.scrollUrl ? safeHttpsUrl(source.scrollUrl) : null
                     return { ev, source, safeUrl }
                   })
-                  const hasTaiLieuWithoutLink = docEvidences.length === 0 || resolvedDocs.some((doc) => doc.safeUrl === null)
+                  const hasTaiLieuWithoutLink = resolvedDocs.some((doc) => doc.safeUrl === null)
                   const dataEvidences = item.can_cu.filter(
                     (ev) => ev.loai_ma === 'du_lieu' || ev.loai_ma === 'tinh_toan',
                   )
@@ -195,7 +200,7 @@ export function AiFindingsSection({
                     >
                       <DataTableCell className="min-w-[150px] align-top">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="font-medium text-fg">{item.yeu_to}</span>
+                          <span className="font-medium text-fg">{stripFactorNumber(item.yeu_to)}</span>
                           {onOpenFactorInReviewTab && factorIdx !== null ? (
                             <Button
                               variant="ghost"

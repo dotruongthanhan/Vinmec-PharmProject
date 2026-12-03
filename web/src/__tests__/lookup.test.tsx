@@ -218,7 +218,7 @@ describe('tra tương tác thủ công', () => {
       <TooltipProvider><InteractionLookupResult result={result} /></TooltipProvider>,
     )
     // Cùng chú giải và nhãn mức với InteractionMatrix của trang ca.
-    for (const label of ['Nghiêm trọng', 'Thiếu dữ liệu', 'Chưa kiểm']) {
+    for (const label of ['Nghiêm trọng', 'Chưa rõ', 'Chưa kiểm', 'Có dữ liệu ghi chưa rõ', 'Chưa có dữ liệu cặp tương tác này']) {
       expect(html).toContain(label)
     }
     expect(html).toContain('THUỐC ĐÃ NHẬP (3)')

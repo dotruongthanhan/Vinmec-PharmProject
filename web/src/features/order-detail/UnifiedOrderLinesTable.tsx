@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment } from 'react'
+import { ChevronDown, ChevronRight, PencilLine } from 'lucide-react'
+import { Fragment, useMemo, useState } from 'react'
 import type { ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DataTable,
   DataTableBody,
@@ -10,18 +11,28 @@ import {
   DataTableHeader,
   DataTableRow,
 } from '@/components/ui/data-table'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/cn'
 import { groupScheduleByDay, parseSchedule } from '@/lib/detailTables'
 import { formatClinicalText } from '@/lib/displayFormat'
 import type { FactorIndex } from '@/lib/orderDetail'
 import type { EvidenceTarget, FeedbackDraft } from '@/lib/uiTypes'
-import { lineHighlightSeverity } from '@/lib/unifiedOrderLines'
+import { lineHighlightSeverity, sortOrderLinesByPriority } from '@/lib/unifiedOrderLines'
 import type {
   PartitionedFindings,
   UnifiedLineSeverity,
   UnifiedLineStatusCode,
   UnifiedOrderLine,
 } from '@/lib/unifiedOrderLines'
+import {
+  LINE_DECISION_LABELS,
+  MAX_LINE_COMMENT_LEN,
+} from '@/state/useLineDecisions'
+import type {
+  CaseLineDecisions,
+  LineDecision,
+  LineDecisionAction,
+} from '@/state/useLineDecisions'
 import { OrderLineExpandedPanel } from './OrderLineExpandedPanel'
 
 const STATUS_BADGE_TONE: Record<
@@ -43,6 +54,109 @@ const ROW_SEVERITY_SURFACE: Record<UnifiedLineSeverity, string> = {
   none: 'bg-surface hover:bg-surface-hover text-fg',
 }
 
+const ACTION_ORDER: readonly LineDecisionAction[] = ['duyet', 'giu', 'xoa']
+
+const ACTION_ACTIVE_STYLE: Record<LineDecisionAction, string> = {
+  duyet: 'border-success-line bg-success-bg text-success-fg font-semibold',
+  giu: 'border-warning-line bg-warning-bg text-warning-fg font-semibold',
+  xoa: 'border-danger-line bg-danger-bg text-danger-fg font-semibold',
+}
+
+function LineNotePopover({
+  line,
+  savedComment,
+  onSaveComment,
+}: {
+  line: UnifiedOrderLine
+  savedComment: string
+  onSaveComment?: (lineKey: string, comment: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState(savedComment)
+  const hasComment = savedComment.trim() !== ''
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setDraft(savedComment)
+    }
+    setOpen(nextOpen)
+  }
+
+  const handleSave = () => {
+    onSaveComment?.(line.key, draft)
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          title={hasComment ? `Ghi chú: ${savedComment}` : `Ghi chú cho ${line.tenThuoc}`}
+          aria-label={`Ghi chú cho ${line.tenThuoc}`}
+          className={cn(
+            'inline-flex cursor-pointer items-center gap-1 rounded-sm border px-2 py-1 text-xs transition-colors',
+            hasComment
+              ? 'border-primary-line bg-primary-soft font-medium text-primary'
+              : 'border-line bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg',
+          )}
+        >
+          <PencilLine className="size-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>Ghi chú</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="w-80 p-3"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-col gap-2">
+          <div>
+            <p className="text-xs font-semibold text-fg">Ghi chú dòng thuốc</p>
+            <p className="truncate text-2xs text-fg-subtle">{line.tenThuoc}</p>
+          </div>
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={MAX_LINE_COMMENT_LEN}
+            rows={3}
+            placeholder="Nhập chỉ dẫn hoặc nhận xét cho dòng thuốc này..."
+            className="w-full rounded-sm border border-line bg-surface px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-2xs text-fg-subtle tabular-nums">
+              {draft.length}/{MAX_LINE_COMMENT_LEN}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {hasComment ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onSaveComment?.(line.key, '')
+                    setDraft('')
+                    setOpen(false)
+                  }}
+                >
+                  Xoá ghi chú
+                </Button>
+              ) : null}
+              <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+                Huỷ
+              </Button>
+              <Button type="button" size="sm" onClick={handleSave}>
+                Lưu
+              </Button>
+            </div>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 export interface UnifiedOrderLinesTableProps {
   caId: string
   lines: readonly UnifiedOrderLine[]
@@ -61,6 +175,9 @@ export interface UnifiedOrderLinesTableProps {
   onAskAboutFinding: (finding: NhanDinh) => void
   onOpenFactorInReviewTab?: (factor: FactorIndex) => void
   aiTrangThai?: TrangThaiAI
+  lineDecisions?: CaseLineDecisions
+  onToggleLineDecision?: (lineKey: string, action: LineDecisionAction) => void
+  onSaveLineComment?: (lineKey: string, comment: string) => void
 }
 
 /** Bảng Chi tiết y lệnh gộp 9 cột: không STT, không Kết quả thẩm định, bôi màu cả dòng & mở rộng 1 thuốc/lúc. */
@@ -82,8 +199,16 @@ export function UnifiedOrderLinesTable({
   onAskAboutFinding,
   onOpenFactorInReviewTab,
   aiTrangThai,
+  lineDecisions,
+  onToggleLineDecision,
+  onSaveLineComment,
 }: UnifiedOrderLinesTableProps) {
-  if (lines.length === 0) {
+  const sortedLines = useMemo(
+    () => sortOrderLinesByPriority(lines, partitioned),
+    [lines, partitioned],
+  )
+
+  if (sortedLines.length === 0) {
     return <p className="text-sm text-fg-subtle">Không có dòng thuốc.</p>
   }
 
@@ -98,17 +223,18 @@ export function UnifiedOrderLinesTable({
           <DataTableHead className="ui3-lines-wide">Đường dùng</DataTableHead>
           <DataTableHead className="ui3-lines-wide">Ngày kê</DataTableHead>
           <DataTableHead>Trạng thái</DataTableHead>
-          <DataTableHead>Bắt đầu, kết thúc</DataTableHead>
           <DataTableHead className="ui3-schedule">Lịch dùng</DataTableHead>
+          <DataTableHead className="text-right">Quyết định</DataTableHead>
         </tr>
       </DataTableHeader>
       <DataTableBody>
-        {lines.map((line) => {
-          const bucket = partitioned.byLineKey[line.key] ?? { attention: [], passed: [] }
+        {sortedLines.map((line) => {
+          const bucket = partitioned.byLineKey[line.key] ?? { attention: [], passed: [], ai: [] }
           const severity = lineHighlightSeverity(bucket.attention)
           const isExpanded = expandedLineKey === line.key
           const doses = parseSchedule(line.lichDungRaw)
           const days = groupScheduleByDay(doses)
+          const decision: LineDecision | undefined = lineDecisions?.[line.key]
 
           return (
             <Fragment key={line.key}>
@@ -156,22 +282,6 @@ export function UnifiedOrderLinesTable({
                   </Badge>
                   <div className="ui3-lines-compact text-xs text-fg-muted">{line.ngayKe}</div>
                 </DataTableCell>
-                <DataTableCell className="break-words tabular-nums">
-                  {line.batDauText || line.ketThucText ? (
-                    <div className="flex flex-col text-xs leading-5">
-                      <span>
-                        <span className="text-fg-subtle">Từ </span>
-                        {line.batDauText ?? '—'}
-                      </span>
-                      <span>
-                        <span className="text-fg-subtle">Đến </span>
-                        {line.ketThucText ?? '—'}
-                      </span>
-                    </div>
-                  ) : (
-                    '—'
-                  )}
-                </DataTableCell>
                 <DataTableCell className="ui3-schedule break-words">
                   {days.length > 0 ? (
                     <div className="ui3-schedule-content flex flex-col gap-1">
@@ -198,6 +308,44 @@ export function UnifiedOrderLinesTable({
                     </span>
                   )}
                 </DataTableCell>
+                <DataTableCell
+                  className="whitespace-nowrap text-right"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
+                  <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                    <div
+                      role="group"
+                      aria-label={`Quyết định cho ${line.tenThuoc}`}
+                      className="inline-flex items-center gap-1"
+                    >
+                      {ACTION_ORDER.map((action) => {
+                        const selected = decision?.action === action
+                        return (
+                          <button
+                            key={action}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => onToggleLineDecision?.(line.key, action)}
+                            className={cn(
+                              'cursor-pointer rounded-sm border px-2 py-1 text-xs transition-colors',
+                              selected
+                                ? ACTION_ACTIVE_STYLE[action]
+                                : 'border-line bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg',
+                            )}
+                          >
+                            {LINE_DECISION_LABELS[action]}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <LineNotePopover
+                      line={line}
+                      savedComment={decision?.comment ?? ''}
+                      onSaveComment={onSaveLineComment}
+                    />
+                  </div>
+                </DataTableCell>
               </DataTableRow>
 
               {isExpanded ? (
@@ -222,6 +370,7 @@ export function UnifiedOrderLinesTable({
                       onOpenEvidence={onOpenEvidence}
                       onAskAboutFinding={onAskAboutFinding}
                       onOpenFactorInReviewTab={onOpenFactorInReviewTab}
+                      lineDecision={decision}
                     />
                     </div>
                   </td>)}

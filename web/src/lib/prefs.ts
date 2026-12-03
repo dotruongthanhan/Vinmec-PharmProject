@@ -159,3 +159,32 @@ export function saveAssistantWidth(width: number): void {
     // Bỏ qua khi trình duyệt chặn ghi tuỳ chọn giao diện.
   }
 }
+
+const KEY_LINE_DECISIONS = `${PREFIX}line_decisions_v1`
+
+/** Đọc dữ liệu quyết định/ghi chú từng dòng thuốc từ lưu trữ trình duyệt (chỉ phục vụ demo). */
+export function loadLineDecisionsJson(): unknown {
+  const storage = safeGetStorage()
+  if (!storage) {
+    return null
+  }
+  try {
+    const raw = storage.getItem(KEY_LINE_DECISIONS)
+    return raw ? (JSON.parse(raw) as unknown) : null
+  } catch {
+    return null
+  }
+}
+
+/** Lưu dữ liệu quyết định/ghi chú từng dòng thuốc vào lưu trữ trình duyệt (chỉ phục vụ demo). */
+export function saveLineDecisionsJson(value: unknown): void {
+  const storage = safeGetStorage()
+  if (!storage) {
+    return
+  }
+  try {
+    storage.setItem(KEY_LINE_DECISIONS, JSON.stringify(value))
+  } catch {
+    // Bỏ qua khi trình duyệt chặn ghi tuỳ chọn giao diện.
+  }
+}

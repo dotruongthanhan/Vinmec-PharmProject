@@ -6,20 +6,13 @@ import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { cn } from '@/lib/cn'
 import {
   INTERACTION_LEVEL_META,
+  INTERACTION_LEVEL_ORDER,
   buildInteractionMatrix,
   formatPairDescription,
+  sortInteractionPairs,
   summarizeInteraction,
 } from '@/lib/detailTables'
 import type { InteractionLevel, InteractionPair } from '@/lib/detailTables'
-
-const LEVEL_ORDER: readonly InteractionLevel[] = [
-  'nghiem_trong',
-  'can_luu_y',
-  'thieu_du_lieu',
-  'khong_phat_hien',
-  'khong_ap_dung',
-  'chua_kiem',
-]
 
 const LEVEL_CHIP: Record<InteractionLevel, string> = {
   nghiem_trong: 'bg-danger-solid text-on-primary',
@@ -143,8 +136,10 @@ export function InteractionMatrix({
   const visiblePairs = data.pairs.filter(
     (pair) => activeFocus === null || pair.a === activeFocus || pair.b === activeFocus,
   )
-  const flagged = visiblePairs.filter(
-    (pair) => pair.findingId !== null || ['nghiem_trong', 'can_luu_y', 'thieu_du_lieu'].includes(pair.level),
+  const flagged = sortInteractionPairs(
+    visiblePairs.filter(
+      (pair) => pair.findingId !== null || ['nghiem_trong', 'can_luu_y', 'thieu_du_lieu'].includes(pair.level),
+    ),
   )
   const allNotApplicable = visiblePairs.length > 0 && visiblePairs.every((pair) => pair.level === 'khong_ap_dung')
   const hasMatrix = data.drugs.length >= 2
@@ -197,7 +192,7 @@ export function InteractionMatrix({
       {/* Cột phải: chú giải, ma trận, kết quả */}
       <div className="flex min-w-0 flex-col gap-4 p-4">
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line @2xl:grid-cols-3 @6xl:grid-cols-5">
-          {LEVEL_ORDER.map((level) => (
+          {INTERACTION_LEVEL_ORDER.map((level) => (
             <li key={level} className="flex items-center gap-2 bg-surface px-2.5 py-1.5">
               <LevelChip level={level} className="size-6 text-xs" />
               <span className="min-w-0">

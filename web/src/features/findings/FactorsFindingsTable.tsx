@@ -21,7 +21,11 @@ import {
 import { InlineAlert } from '@/components/ui/inline-alert'
 import { cn } from '@/lib/cn'
 import { formatClinicalText, parseLeadingSymbolLabel } from '@/lib/displayFormat'
-import { factorIndexOf } from '@/lib/orderDetail'
+import {
+  factorIndexOf,
+  sortFindingsBySeverity,
+  stripFactorNumber,
+} from '@/lib/orderDetail'
 import type { FactorIndex } from '@/lib/orderDetail'
 import { findMetricByFormula } from '@/lib/presentation'
 import { ICON_OF_TONE, toneOfFinding } from '@/lib/severity'
@@ -99,12 +103,7 @@ export function FactorsFindingsTable({
   }
 
   const sortedFindings = useMemo(
-    () =>
-      [...findings].sort((a, b) => {
-        const fa = factorIndexOf(a.yeu_to) ?? 99
-        const fb = factorIndexOf(b.yeu_to) ?? 99
-        return fa - fb
-      }),
+    () => sortFindingsBySeverity(findings),
     [findings],
   )
 
@@ -184,7 +183,7 @@ export function FactorsFindingsTable({
             <DataTable>
               <DataTableHeader>
                 <tr>
-                  <DataTableHead>Yếu tố</DataTableHead>
+                  <DataTableHead>Quy tắc</DataTableHead>
                   {showDrugColumn ? <DataTableHead>Thuốc</DataTableHead> : null}
                   <DataTableHead>Kết luận</DataTableHead>
                   <DataTableHead>Nhận định &amp; Nguồn</DataTableHead>
@@ -213,7 +212,7 @@ export function FactorsFindingsTable({
                     return { ev, source, safeUrl }
                   })
                   const hasTaiLieuWithoutLink = resolvedDocs.some((doc) => doc.safeUrl === null)
-                  const showMissingSourceNotice = docEvidences.length === 0 || hasTaiLieuWithoutLink
+                  const showMissingSourceNotice = hasTaiLieuWithoutLink
 
                   const dataEvidences = item.can_cu.filter(
                     (ev) => ev.loai_ma === 'du_lieu' || ev.loai_ma === 'tinh_toan',
@@ -227,7 +226,7 @@ export function FactorsFindingsTable({
                     >
                       <DataTableCell className="min-w-[150px] align-top">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="font-medium text-fg">{item.yeu_to}</span>
+                          <span className="font-medium text-fg">{stripFactorNumber(item.yeu_to)}</span>
                           {onOpenFactorInReviewTab && factorIdx !== null ? (
                             <Button
                               variant="ghost"

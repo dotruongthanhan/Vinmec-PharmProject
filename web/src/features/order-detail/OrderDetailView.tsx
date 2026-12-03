@@ -46,7 +46,12 @@ import type { FactorIndex, SixFactorStatus } from '@/lib/orderDetail'
 import type { SemanticTone } from '@/lib/severity'
 import { EMPTY_FEEDBACK_DRAFT } from '@/lib/uiTypes'
 import type { DetailTabId, EvidenceTarget, FeedbackDraft } from '@/lib/uiTypes'
-import { flattenOrderLines, partitionFindingsByLine } from '@/lib/unifiedOrderLines'
+import {
+  flattenOrderLines,
+  partitionFindingsByLine,
+  sortOrderLinesByPriority,
+} from '@/lib/unifiedOrderLines'
+import { useLineDecisions } from '@/state/useLineDecisions'
 import { AdministrativeSections } from './AdministrativeSections'
 import { InfoRows, MetricsTable, NotesTable, SectionHeading } from './DetailSections'
 import { InteractionSection } from './InteractionSection'
@@ -289,9 +294,12 @@ export function OrderDetailView({
   const tabTriggerRefs = useRef<Partial<Record<OrderDetailTab, HTMLButtonElement | null>>>({})
   const requestedOrderId = searchParams.get('yl')
 
-  const unifiedLines = useMemo(() => flattenOrderLines(detail), [detail])
+  const { getDecisionsForCase, toggleAction, setComment } = useLineDecisions()
+  const caseLineDecisions = getDecisionsForCase(detail.ca_id)
+
+  const rawUnifiedLines = useMemo(() => flattenOrderLines(detail), [detail])
   const matchedLineForUrl = requestedOrderId
-    ? unifiedLines.find((line) => line.yLenhId === requestedOrderId) ?? null
+    ? rawUnifiedLines.find((line) => line.yLenhId === requestedOrderId) ?? null
     : null
   const [expandedSelection, setExpandedSelection] = useState<{
     caId: string
@@ -436,8 +444,12 @@ export function OrderDetailView({
   }, [aiTongHop, aiKetQua, sessionFeedbackForCase, allAttention, allPassed])
 
   const partitionedFindings = useMemo(
-    () => partitionFindingsByLine(unifiedLines, allAttention, allPassed, resolvedAiItems),
-    [unifiedLines, allAttention, allPassed, resolvedAiItems],
+    () => partitionFindingsByLine(rawUnifiedLines, allAttention, allPassed, resolvedAiItems),
+    [rawUnifiedLines, allAttention, allPassed, resolvedAiItems],
+  )
+  const unifiedLines = useMemo(
+    () => sortOrderLinesByPriority(rawUnifiedLines, partitionedFindings),
+    [rawUnifiedLines, partitionedFindings],
   )
 
   const caseWideRuleFindings = useMemo(
@@ -854,6 +866,13 @@ export function OrderDetailView({
               onAskAboutFinding={onAskAboutFinding}
               onOpenFactorInReviewTab={handleOpenFactorInReviewTab}
               aiTrangThai={aiTrangThai}
+              lineDecisions={caseLineDecisions}
+              onToggleLineDecision={(lineKey, action) =>
+                toggleAction(detail.ca_id, lineKey, action)
+              }
+              onSaveLineComment={(lineKey, comment) =>
+                setComment(detail.ca_id, lineKey, comment)
+              }
             />
             <p className="text-xs text-fg-subtle">
               Bấm một dòng thuốc để mở thông tin chi tiết và toàn bộ nhận định của thuốc đó.

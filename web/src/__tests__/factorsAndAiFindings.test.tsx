@@ -271,7 +271,7 @@ describe('FactorsFindingsTable', () => {
     onOpenEvidence: vi.fn(),
   }
 
-  it('mở sẵn mặc định, tiêu đề "Các yếu tố" (không có "Các mục đạt"), hiển thị đủ các loại kết luận và sắp xếp yếu tố 1 → 7', () => {
+  it('mở sẵn mặc định, tiêu đề "Các yếu tố" (không có "Các mục đạt"), hiển thị đủ các loại kết luận, bỏ số thứ tự 1–7 và sắp xếp theo mức độ ưu tiên', () => {
     const f7 = makeFinding({
       nhan_dinh_id: 'ND-7',
       yeu_to: '7. Lịch dùng và yếu tố khác',
@@ -317,7 +317,7 @@ describe('FactorsFindingsTable', () => {
       can_cu: [DOC_WITH_LINK],
     })
 
-    // Truyền thứ tự xáo trộn (7, 6, 5, 2, 1) để kiểm tra sắp xếp 1 → 7
+    // Truyền thứ tự xáo trộn (7, 6, 5, 2, 1) để kiểm tra sắp xếp: Nghiêm trọng → Cần xem → Ngoài HDSD → Không đủ dữ liệu → Đạt
     const html = renderToStaticMarkup(
       <FactorsFindingsTable
         {...baseTableProps}
@@ -327,6 +327,7 @@ describe('FactorsFindingsTable', () => {
     )
 
     expect(html).toContain('Các yếu tố (5)')
+    expect(html).toContain('Quy tắc')
     expect(html).not.toContain('Các mục đạt')
     expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('4 cần chú ý')
@@ -339,17 +340,24 @@ describe('FactorsFindingsTable', () => {
     expect(html).toContain('Không đủ dữ liệu')
     expect(html).toContain('Ngoài HDSD')
 
-    // Sắp xếp đúng thứ tự Yếu tố 1 → 2 → 5 → 6 → 7
-    const pos1 = html.indexOf('Nội dung yếu tố 1 đạt chuẩn')
-    const pos2 = html.indexOf('Nội dung yếu tố 2 thiếu dữ liệu')
-    const pos5 = html.indexOf('Nội dung yếu tố 5 cần lưu ý')
+    // Bỏ tiền tố số thứ tự 1–7 khỏi nhãn quy tắc
+    for (const label of ['Cơ địa và xét nghiệm', 'Độc tính', 'Lịch dùng và yếu tố khác', 'Trùng lặp thuốc', 'Dị ứng, quá mẫn']) {
+      expect(html).toContain(label)
+    }
+    expect(html).not.toContain('1. Dị ứng, quá mẫn')
+    expect(html).not.toContain('6. Cơ địa và xét nghiệm')
+
+    // Sắp xếp đúng thứ tự ưu tiên mức độ: f6 → f5 → f7 → f2 → f1
     const pos6 = html.indexOf('Nội dung yếu tố 6 nghiêm trọng')
+    const pos5 = html.indexOf('Nội dung yếu tố 5 cần lưu ý')
     const pos7 = html.indexOf('Nội dung yếu tố 7 ngoài hướng dẫn sử dụng')
-    expect(pos1).toBeGreaterThan(-1)
-    expect(pos1).toBeLessThan(pos2)
-    expect(pos2).toBeLessThan(pos5)
-    expect(pos5).toBeLessThan(pos6)
-    expect(pos6).toBeLessThan(pos7)
+    const pos2 = html.indexOf('Nội dung yếu tố 2 thiếu dữ liệu')
+    const pos1 = html.indexOf('Nội dung yếu tố 1 đạt chuẩn')
+    expect(pos6).toBeGreaterThan(-1)
+    expect(pos6).toBeLessThan(pos5)
+    expect(pos5).toBeLessThan(pos7)
+    expect(pos7).toBeLessThan(pos2)
+    expect(pos2).toBeLessThan(pos1)
   })
 
   it('căn cứ tai_lieu có url_goc hợp lệ render thẻ <a> tự cuộn thay đoạn text dài; thiếu link HTTPS hiện lưu ý và giữ text', () => {
@@ -442,10 +450,45 @@ describe('FactorsFindingsTable', () => {
     expect(askButtons).toHaveLength(2)
 
     ;(askButtons[0].props.onClick as () => void)()
-    expect(onAskAboutFinding).toHaveBeenNthCalledWith(1, passed)
+    expect(onAskAboutFinding).toHaveBeenNthCalledWith(1, attention)
 
     ;(askButtons[1].props.onClick as () => void)()
-    expect(onAskAboutFinding).toHaveBeenNthCalledWith(2, attention)
+    expect(onAskAboutFinding).toHaveBeenNthCalledWith(2, passed)
+  })
+
+  it('nhận định chỉ dựa trên dữ liệu bệnh án (du_lieu / tinh_toan, không có tai_lieu) không hiện "Lưu ý: Nội dung chưa gắn link nguồn."', () => {
+    const emrOnly: CanCu = {
+      so: 1,
+      loai_ma: 'du_lieu',
+      loai_nhan: 'Dữ liệu ca',
+      mo_ta: 'Đã khai thác không dị ứng từ EMR lúc 08:15 · 08/11/2026',
+      ban_ghi_id: null,
+      mo_duoc: false,
+      cong_thuc: null,
+      ghi_chu: null,
+      url_goc: null,
+      nhan_nguon: null,
+      duong_dan_muc: null,
+      trich_nguyen_van: null,
+      trang_pdf: null,
+    }
+    const emrFinding = makeFinding({
+      nhan_dinh_id: 'ND-EMR',
+      yeu_to: '1. Dị ứng, quá mẫn',
+      ket_luan_ma: 'dat',
+      ket_luan_nhan: 'Đạt',
+      nhan_xet: 'Người bệnh đã được khai thác: không có tiền sử dị ứng',
+      can_cu: [emrOnly],
+    })
+    const html = renderToStaticMarkup(
+      <FactorsFindingsTable
+        {...baseTableProps}
+        findings={[emrFinding]}
+        onAskAboutFinding={vi.fn()}
+      />,
+    )
+    expect(html).toContain('Đã khai thác không dị ứng từ EMR')
+    expect(html).not.toContain(MISSING_SOURCE_LINK_NOTICE)
   })
 })
 
@@ -547,7 +590,53 @@ describe('AiFindingsSection', () => {
     expect(openedHtml).toContain('AI · chưa có trích nguồn')
     expect(openedHtml).toContain('AI đánh giá suy thận tiến triển cần giảm liều')
     expect(openedHtml).toContain('AI gợi ý theo dõi đáp ứng lâm sàng sau 48 giờ')
+    expect(openedHtml).toContain('Cơ địa và xét nghiệm')
+    expect(openedHtml).not.toContain('6. Cơ địa và xét nghiệm')
+    expect(openedHtml).not.toContain(MISSING_SOURCE_LINK_NOTICE)
     expect(openedHtml.match(/Giải thích nhận định/g) ?? []).toHaveLength(2)
+  })
+
+  it('AI nhận định dựa trên bệnh án (không có tai_lieu) không hiện lưu ý thiếu link nguồn', () => {
+    const aiFromEmr = makeFinding({
+      nhan_dinh_id: 'AI-EMR',
+      yeu_to: '6. Cơ địa và xét nghiệm',
+      ket_luan_ma: 'can_xem',
+      ket_luan_nhan: 'Cần xem',
+      muc_do_ma: 'nghiem_trong',
+      muc_do_nhan: 'Nghiêm trọng',
+      nguon_goc_ma: 'ai_da_kiem_chung',
+      nguon_goc_nhan: 'AI · đã kiểm chứng',
+      nhan_xet: 'Creatinin tăng lên 138 µmol/L',
+      can_cu: [
+        {
+          so: 1,
+          loai_ma: 'du_lieu',
+          loai_nhan: 'Dữ liệu ca',
+          mo_ta: 'Creatinin máu 138 µmol/L trên EMR',
+          ban_ghi_id: null,
+          mo_duoc: false,
+          cong_thuc: null,
+          ghi_chu: null,
+          url_goc: null,
+          nhan_nguon: null,
+          duong_dan_muc: null,
+          trich_nguyen_van: null,
+          trang_pdf: null,
+        },
+      ],
+    })
+    const html = renderToStaticMarkup(
+      <AiFindingsSection
+        caId="DEMO-02"
+        items={[aiFromEmr]}
+        aiTrangThai="xong"
+        defaultOpen
+        onOpenEvidence={vi.fn()}
+        onAskAboutFinding={vi.fn()}
+      />,
+    )
+    expect(html).toContain('Creatinin máu 138 µmol/L trên EMR')
+    expect(html).not.toContain(MISSING_SOURCE_LINK_NOTICE)
   })
 })
 

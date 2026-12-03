@@ -375,3 +375,50 @@ export function lineHighlightSeverity(attention: readonly NhanDinh[]): UnifiedLi
 export function isOutpatientCase(detail: Pick<ChiTietCa, 'dinh_danh'>): boolean {
   return foldVi(detail.dinh_danh.khoa_loai ?? '').includes('ngoai tru')
 }
+
+/** Thứ tự ưu tiên dòng thuốc trong bảng y lệnh: Nghiêm trọng -> Cần xem -> Không đủ dữ liệu -> Đạt. */
+export const LINE_SEVERITY_RANK: Record<UnifiedLineSeverity, number> = {
+  nghiem_trong: 0,
+  can_luu_y: 1,
+  thieu_du_lieu: 2,
+  none: 3,
+}
+
+/** Sắp xếp các dòng thuốc theo mức ưu tiên Nghiêm trọng -> Cần xem -> Không đủ dữ liệu -> Đạt. */
+export function sortOrderLinesByPriority(
+  lines: readonly UnifiedOrderLine[],
+  partitioned: PartitionedFindings,
+): UnifiedOrderLine[] {
+  return lines
+    .map((line, idx) => {
+      const bucket = partitioned.byLineKey[line.key]
+      const severity = lineHighlightSeverity(bucket?.attention ?? [])
+      return { line, idx, rank: LINE_SEVERITY_RANK[severity] }
+    })
+    .sort((a, b) => {
+      if (a.rank !== b.rank) {
+        return a.rank - b.rank
+      }
+      return a.idx - b.idx
+    })
+    .map((entry) => entry.line)
+}
+
+/** Xác định mức cảnh báo cao nhất của một dòng thuốc để tô nền màu sáng dễ đọc. */
+export function lineHighlightSeverity(attention: readonly NhanDinh[]): UnifiedLineSeverity {
+  if (attention.some((f) => f.ket_luan_ma === 'can_xem' && f.muc_do_ma === 'nghiem_trong')) {
+    return 'nghiem_trong'
+  }
+  if (attention.some((f) => f.ket_luan_ma === 'can_xem' || f.ket_luan_ma === 'ngoai_hdsd')) {
+    return 'can_luu_y'
+  }
+  if (attention.some((f) => f.ket_luan_ma === 'khong_du_du_lieu')) {
+    return 'thieu_du_lieu'
+  }
+  return 'none'
+}
+
+/** Nhận diện hồ sơ ngoại trú từ chuỗi khoa, loại hồ sơ. */
+export function isOutpatientCase(detail: Pick<ChiTietCa, 'dinh_danh'>): boolean {
+  return foldVi(detail.dinh_danh.khoa_loai ?? '').includes('ngoai tru')
+}

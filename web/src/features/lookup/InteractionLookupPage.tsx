@@ -46,7 +46,7 @@ export function ResolutionWarnings({ items }: { items: readonly PhanGiaiTen[] })
         {problems.map((item) => (
           <li key={item.chi_tiet_y_lenh_id}>
             <span className="font-medium">{item.ten_nhap}</span>: {RESOLUTION_NOTE[item.trang_thai]}
-            {item.ly_do ? ` (${item.ly_do})` : ''}. Các ô liên quan là Thiếu dữ liệu, không có nghĩa là không có tương tác.
+            {item.ly_do ? ` (${item.ly_do})` : ''}. Các ô liên quan là Chưa rõ, không có nghĩa là không có tương tác.
           </li>
         ))}
       </ul>
