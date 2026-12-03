@@ -399,3 +399,37 @@ def test_chat_api_retains_truncated_usage_when_retry_fails_http() -> None:
 
     assert calls == 2
     assert llm.last_usage == usage
+
+
+def test_chat_api_uses_json_schema_for_strict_schema_and_falls_back_on_400() -> None:
+    from app.llm.schema import json_schema_for_llm
+
+    captured_formats: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured_formats.append(body["response_format"])
+        if len(captured_formats) == 1:
+            return httpx.Response(400, json={"error": {"message": "Unsupported json_schema"}})
+        return httpx.Response(200, json=_ok_body('{"nhan_dinh": []}'))
+
+    llm = ChatLLMClient(
+        model="gemini-3.5-flash-lite",
+        url="https://example.invalid/chat/completions",
+        keys=["key-test-123"],
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+        max_tokens=4096,
+        max_tokens_retry=8192,
+    )
+    schema = json_schema_for_llm()
+    first = llm.complete_json([ChatMessage(role="user", content="Ca 1")], schema)
+    second = llm.complete_json([ChatMessage(role="user", content="Ca 2")], schema)
+
+    assert first == {"nhan_dinh": []}
+    assert second == {"nhan_dinh": []}
+    assert len(captured_formats) == 3
+    assert captured_formats[0]["type"] == "json_schema"
+    assert captured_formats[0]["json_schema"]["name"] == "KetQuaTongHop"
+    assert captured_formats[0]["json_schema"]["strict"] is True
+    assert captured_formats[1] == {"type": "json_object"}
+    assert captured_formats[2] == {"type": "json_object"}
