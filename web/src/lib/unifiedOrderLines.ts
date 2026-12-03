@@ -1,4 +1,4 @@
-import type { ChiTietCa, NhanDinh } from '../api/types.ts'
+import type { ChiTietCa, MaTranTuongTac, NhanDinh, ThuocMaTran } from '../api/types.ts'
 import { drugKey, parseInfoPairs, parseSchedule } from './detailTables.ts'
 import {
   administrativeDate,
@@ -275,19 +275,50 @@ export function flattenOrderLines(detail: ChiTietCa, nowMs?: number): UnifiedOrd
 }
 
 function lineMatchesByDrugName(line: UnifiedOrderLine, finding: NhanDinh): boolean {
-  const hay = finding.thuoc.trim().toLowerCase()
+  const hay = foldVi(finding.thuoc)
   if (!hay) return false
-  const full = line.tenThuoc.trim().toLowerCase()
-  const baseKey = drugKey(line.tenThuoc)
+  const full = foldVi(line.tenThuoc)
+  const baseKey = foldVi(drugKey(line.tenThuoc))
   return Boolean((full && hay.includes(full)) || (baseKey.length >= 3 && hay.includes(baseKey)))
 }
 
-/** Chia toàn bộ nhận định (cần chú ý + đạt) về đúng từng dòng thuốc; phần không gắn dòng thuốc đưa vào cấp hồ sơ. */
+function findLinesForMatrixDrug(
+  matrixDrug: ThuocMaTran,
+  eligible: readonly UnifiedOrderLine[],
+): UnifiedOrderLine[] {
+  const targetName = foldVi(matrixDrug.ten)
+  if (!targetName) return []
+  const targetKey = foldVi(drugKey(matrixDrug.ten))
+  const statusPool = eligible.filter((line) =>
+    matrixDrug.nhom === 'cho_duyet'
+      ? line.trangThaiCode === 'cho_duyet'
+      : line.trangThaiCode === 'dang_dung' || line.trangThaiCode === 'dang_cho',
+  )
+  const pools = statusPool.length > 0 ? [statusPool, eligible] : [eligible]
+  for (const pool of pools) {
+    const exact = pool.filter((line) => foldVi(line.tenThuoc) === targetName)
+    if (exact.length > 0) return exact
+    const byKey = pool.filter((line) => {
+      const lineName = foldVi(line.tenThuoc)
+      const lineKey = foldVi(drugKey(line.tenThuoc))
+      return (
+        (targetKey.length >= 3 && lineKey === targetKey) ||
+        lineName.includes(targetName) ||
+        targetName.includes(lineName)
+      )
+    })
+    if (byKey.length > 0) return byKey
+  }
+  return []
+}
+
+/** Chia toàn bộ nhận định (cần chú ý + đạt + AI tổng hợp) về đúng từng dòng thuốc; phần không gắn dòng thuốc đưa vào cấp hồ sơ. */
 export function partitionFindingsByLine(
   lines: readonly UnifiedOrderLine[],
   allAttention: readonly NhanDinh[],
   allPassed: readonly NhanDinh[],
   allAi: readonly NhanDinh[] = [],
+  matrix: MaTranTuongTac | null = null,
 ): PartitionedFindings {
   const byLineKey: Record<string, LineFindingBucket> = {}
   for (const line of lines) {
@@ -298,6 +329,12 @@ export function partitionFindingsByLine(
   for (const line of lines) {
     if (line.chiTietYLenhId) {
       linesById.set(line.chiTietYLenhId, line)
+    }
+  }
+  const matrixThuocById = new Map<string, ThuocMaTran>()
+  for (const item of matrix?.thuoc ?? []) {
+    if (item.chi_tiet_y_lenh_id) {
+      matrixThuocById.set(item.chi_tiet_y_lenh_id, item)
     }
   }
 
@@ -316,19 +353,36 @@ export function partitionFindingsByLine(
   ) => {
     for (const finding of items) {
       const matched: UnifiedOrderLine[] = []
+      const pushUnique = (hit: UnifiedOrderLine) => {
+        if (!matched.some((item) => item.key === hit.key)) {
+          matched.push(hit)
+        }
+      }
+
+      let hasUnresolvedId = false
       if (finding.chi_tiet_y_lenh_id.length > 0) {
         for (const id of finding.chi_tiet_y_lenh_id) {
           const hit = linesById.get(id)
-          if (hit && !matched.some((item) => item.key === hit.key)) {
-            matched.push(hit)
+          if (hit) {
+            pushUnique(hit)
+            continue
+          }
+          const matrixDrug = matrixThuocById.get(id)
+          const matrixHits = matrixDrug
+            ? findLinesForMatrixDrug(matrixDrug, eligibleForNameFallback)
+            : []
+          if (matrixHits.length > 0) {
+            for (const candidate of matrixHits) pushUnique(candidate)
+          } else {
+            hasUnresolvedId = true
           }
         }
       }
 
-      if (matched.length === 0 && finding.thuoc.trim()) {
+      if ((matched.length === 0 || hasUnresolvedId) && finding.thuoc.trim()) {
         for (const line of eligibleForNameFallback) {
-          if (lineMatchesByDrugName(line, finding) && !matched.some((item) => item.key === line.key)) {
-            matched.push(line)
+          if (lineMatchesByDrugName(line, finding)) {
+            pushUnique(line)
           }
         }
       }
@@ -355,25 +409,6 @@ export function partitionFindingsByLine(
   assignList(allAi, 'ai', caseWideAi)
 
   return { byLineKey, caseWideAttention, caseWidePassed, caseWideAi }
-}
-
-/** Xác định mức cảnh báo cao nhất của một dòng thuốc để tô nền màu sáng dễ đọc. */
-export function lineHighlightSeverity(attention: readonly NhanDinh[]): UnifiedLineSeverity {
-  if (attention.some((f) => f.ket_luan_ma === 'can_xem' && f.muc_do_ma === 'nghiem_trong')) {
-    return 'nghiem_trong'
-  }
-  if (attention.some((f) => f.ket_luan_ma === 'can_xem' || f.ket_luan_ma === 'ngoai_hdsd')) {
-    return 'can_luu_y'
-  }
-  if (attention.some((f) => f.ket_luan_ma === 'khong_du_du_lieu')) {
-    return 'thieu_du_lieu'
-  }
-  return 'none'
-}
-
-/** Nhận diện hồ sơ ngoại trú từ chuỗi khoa, loại hồ sơ. */
-export function isOutpatientCase(detail: Pick<ChiTietCa, 'dinh_danh'>): boolean {
-  return foldVi(detail.dinh_danh.khoa_loai ?? '').includes('ngoai tru')
 }
 
 /** Thứ tự ưu tiên dòng thuốc trong bảng y lệnh: Nghiêm trọng -> Cần xem -> Không đủ dữ liệu -> Đạt. */

@@ -340,4 +340,71 @@ describe('UnifiedOrderLinesTable UI & single-expand accordion', () => {
     expect(() => saveLineDecisionsJson({ 'DEMO-02': { 'YL-SORT:0': { action: 'duyet', comment: 'OK', updatedAt: '' } } })).not.toThrow()
   })
 
+  it('gắn mọi nhận định tương tác (kể cả cặp thuốc đang dùng) vào đúng dòng thuốc liên quan khi MedicalOrder không có dong_meta', () => {
+    const base = MOCK_CASE_DETAILS['DEMO-02']
+    const detail: ChiTietCa = {
+      ...base,
+      danh_sach_y_lenh: [
+        {
+          y_lenh_id: 'YL-ACT',
+          dot_dieu_tri_id: 'DT-1',
+          thoi_diem_ke: '2026-11-08T08:00:00+07:00',
+          trang_thai: 'dang_thuc_hien',
+          loai: 'thuong_quy',
+          vai_tro_nguoi_ke: 'bac_si_dieu_tri',
+          khoa_ke_don: 'ICU',
+          luong_duyet: 'truc_tiep',
+          la_trong_tam: false,
+          cot: ['Thuốc', 'Liều', 'Tần suất', 'Đường dùng', 'Lịch dùng', 'Trạng thái'],
+          dong: [
+            { Thuốc: 'Noradrenalin 4 mg/4 mL (Norepinephrine)', Liều: '4 mg', 'Tần suất': 'Truyền', 'Đường dùng': 'IV', 'Lịch dùng': '08:00', 'Trạng thái': 'Đang dùng' },
+            { Thuốc: 'Lantus 100 IU/mL (Insulin glargine)', Liều: '10 IU', 'Tần suất': '1/ngày', 'Đường dùng': 'TDD', 'Lịch dùng': '21:00', 'Trạng thái': 'Đang dùng' },
+          ],
+        },
+        {
+          y_lenh_id: 'YL-STOP',
+          dot_dieu_tri_id: 'DT-1',
+          thoi_diem_ke: '2026-11-07T08:00:00+07:00',
+          trang_thai: 'ngung',
+          loai: 'thuong_quy',
+          vai_tro_nguoi_ke: 'bac_si_dieu_tri',
+          khoa_ke_don: 'ICU',
+          luong_duyet: 'truc_tiep',
+          la_trong_tam: false,
+          cot: ['Thuốc', 'Liều', 'Tần suất', 'Đường dùng', 'Lịch dùng', 'Trạng thái'],
+          dong: [
+            { Thuốc: 'Noradrenalin 4 mg/4 mL (Norepinephrine)', Liều: '4 mg', 'Tần suất': 'Truyền', 'Đường dùng': 'IV', 'Lịch dùng': '08:00', 'Trạng thái': 'Đã ngừng' },
+          ],
+        },
+      ],
+      ma_tran_tuong_tac: {
+        nguon: 'DDInter 2.0',
+        ghi_chu: '',
+        thuoc: [
+          { chi_tiet_y_lenh_id: 'CT-NOR', ten: 'Noradrenalin 4 mg/4 mL (Norepinephrine)', nhom: 'dang_dung', phan_giai: 'da_phan_giai', hoat_chat: ['Norepinephrine'], ly_do: null },
+          { chi_tiet_y_lenh_id: 'CT-LAN', ten: 'Lantus 100 IU/mL (Insulin glargine)', nhom: 'dang_dung', phan_giai: 'da_phan_giai', hoat_chat: ['Insulin glargine'], ly_do: null },
+        ],
+        cap: [
+          { a: 'CT-NOR', b: 'CT-LAN', muc: 'can_luu_y', nhan_dinh_id: 'nd-nor-lan', tom_tat: 'Norepinephrine × insulin glargine: tương tác mức trung bình', ly_do: null },
+        ],
+        thuc_an: [],
+      },
+    }
+    const lines = flattenOrderLines(detail)
+    const activeFinding: NhanDinh = {
+      ...base.nhan_dinh.can_chu_y[0],
+      nhan_dinh_id: 'nd-nor-lan',
+      yeu_to: '4. Tương tác thuốc',
+      thuoc: 'Noradrenalin 4 mg/4 mL (Norepinephrine) + Lantus 100 IU/mL (Insulin glargine)',
+      chi_tiet_y_lenh_id: ['CT-NOR', 'CT-LAN'],
+      muc_do_ma: 'can_luu_y',
+      muc_do_nhan: 'Cần lưu ý',
+      nhan_xet: 'Norepinephrine × insulin glargine: tương tác mức trung bình',
+    }
+    const part = partitionFindingsByLine(lines, [activeFinding], [], [], detail.ma_tran_tuong_tac)
+    expect(part.caseWideAttention).toEqual([])
+    expect(part.byLineKey['YL-ACT::0'].attention.map((f) => f.nhan_dinh_id)).toEqual(['nd-nor-lan'])
+    expect(part.byLineKey['YL-ACT::1'].attention.map((f) => f.nhan_dinh_id)).toEqual(['nd-nor-lan'])
+    expect(part.byLineKey['YL-STOP::0'].attention).toEqual([])
+  })
 })

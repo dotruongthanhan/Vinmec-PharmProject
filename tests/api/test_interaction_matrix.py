@@ -51,6 +51,19 @@ def test_matrix_links_to_presented_findings_without_mutating_inputs(dependencies
     )
 
 
+def test_matrix_links_active_pair_findings_in_presented_case(dependencies: tuple) -> None:
+    resolver, store = dependencies
+    ca = make_case(["saline"], ["alpha", "beta"])
+    renal = load_renal_rules(Path("data/kb/quy_tac_lieu_than.json"))
+    result = run_case(ca, renal, resolver=resolver, interactions=store)
+    detail = present_case(ca, result, [])
+    assert detail.ma_tran_tuong_tac is not None
+    major_pair = next(pair for pair in detail.ma_tran_tuong_tac.cap if pair.muc == "nghiem_trong")
+    finding = next(row for row in detail.nhan_dinh.can_chu_y if row.yeu_to.startswith("4."))
+    assert major_pair.nhan_dinh_id == finding.nhan_dinh_id == "tuong_tac_thuoc|A0,A1"
+    assert finding.chi_tiet_y_lenh_id == ["A0", "A1"]
+
+
 def test_matrix_is_null_without_running_factor_four(dependencies: tuple) -> None:
     resolver, store = dependencies
     ca = make_case(["alpha", "beta"])

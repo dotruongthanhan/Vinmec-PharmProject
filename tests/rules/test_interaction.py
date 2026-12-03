@@ -175,14 +175,16 @@ def test_pair_levels_do_not_claim_absence_without_complete_data(
         assert findings[0].ket_luan == "dat"
 
 
-def test_active_pairs_display_without_creating_findings(dependencies: tuple) -> None:
+def test_active_pairs_create_findings_attached_to_both_lines(dependencies: tuple) -> None:
     resolver, store = dependencies
     ca = make_case(["saline"], ["alpha", "beta"])
     matrix = build_interaction_matrix(ca, resolver, store)
     assert [row.nhom for row in matrix.thuoc] == ["cho_duyet", "dang_dung", "dang_dung"]
     assert len(matrix.cap) == 3 and matrix.cap[-1].muc == "nghiem_trong"
-    assert matrix.cap[-1].nhan_dinh_id is None
-    assert [row.ket_luan for row in check(ca, resolver, store)] == ["dat"]
+    (finding,) = check(ca, resolver, store)
+    assert finding.ket_luan == "can_xem"
+    assert finding.muc_do == "nghiem_trong"
+    assert finding.chi_tiet_y_lenh_id == ["A0", "A1"]
     assert matrix.thuc_an[0].muc == "chua_ro"
 
 
@@ -281,12 +283,23 @@ def test_no_interaction_counts_only_checked_pairs_with_pending_lines(
 
 
 @pytest.mark.parametrize("pending", [[], ["saline"]])
-def test_active_only_interaction_is_not_described_as_absent(
+def test_no_applicable_pair_in_active_drugs_is_not_described_as_absent(
     dependencies: tuple[DrugResolver, InteractionStore], pending: list[str]
 ) -> None:
     resolver, store = dependencies
-    (finding,) = check(make_case(pending, ["alpha", "beta"]), resolver, store)
+    (finding,) = check(make_case(pending, ["saline", "alpha"]), resolver, store)
     assert finding.ket_luan == "dat"
     assert "không có cặp" in finding.mo_ta.lower()
     assert "không phát hiện" not in finding.mo_ta
     assert "đối chiếu nhãn" not in finding.mo_ta
+
+
+@pytest.mark.parametrize("pending", [[], ["saline"]])
+def test_active_only_interaction_emits_finding_for_related_drugs(
+    dependencies: tuple[DrugResolver, InteractionStore], pending: list[str]
+) -> None:
+    resolver, store = dependencies
+    (finding,) = check(make_case(pending, ["alpha", "beta"]), resolver, store)
+    assert finding.ket_luan == "can_xem"
+    assert finding.muc_do == "nghiem_trong"
+    assert finding.chi_tiet_y_lenh_id == ["A0", "A1"]

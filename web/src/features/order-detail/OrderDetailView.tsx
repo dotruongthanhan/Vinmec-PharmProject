@@ -444,8 +444,15 @@ export function OrderDetailView({
   }, [aiTongHop, aiKetQua, sessionFeedbackForCase, allAttention, allPassed])
 
   const partitionedFindings = useMemo(
-    () => partitionFindingsByLine(rawUnifiedLines, allAttention, allPassed, resolvedAiItems),
-    [rawUnifiedLines, allAttention, allPassed, resolvedAiItems],
+    () =>
+      partitionFindingsByLine(
+        rawUnifiedLines,
+        allAttention,
+        allPassed,
+        resolvedAiItems,
+        detail.ma_tran_tuong_tac,
+      ),
+    [rawUnifiedLines, allAttention, allPassed, resolvedAiItems, detail.ma_tran_tuong_tac],
   )
   const unifiedLines = useMemo(
     () => sortOrderLinesByPriority(rawUnifiedLines, partitionedFindings),

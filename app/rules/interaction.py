@@ -266,13 +266,10 @@ def check_with_matrix(
         _LOGGER.warning("Không chạy yếu tố 4: thiếu chỉ mục tra cứu hoặc bảng tương tác DDInter")
         return [], None
     matrix, assessments = _evaluate(ca, resolver, store)
-    pending = {row.chi_tiet_y_lenh_id for row in pending_lines(ca)}
     names = {row.chi_tiet_y_lenh_id: row.ten for row in matrix.thuoc}
     findings = []
     for result in assessments:
         pair = result.pair
-        if not pending.intersection((pair.a, pair.b)):
-            continue
         if pair.muc not in {"nghiem_trong", "can_luu_y", "thieu_du_lieu"}:
             continue
         missing = pair.muc == "thieu_du_lieu"
@@ -305,11 +302,7 @@ def check_with_matrix(
             )
         )
     if not findings:
-        checked_pairs = [
-            pair
-            for pair in matrix.cap
-            if pending.intersection((pair.a, pair.b)) and pair.muc != "khong_ap_dung"
-        ]
+        checked_pairs = [pair for pair in matrix.cap if pair.muc != "khong_ap_dung"]
         if len(matrix.thuoc) == 1:
             description = (
                 "Y lệnh chỉ có một thuốc đang hiệu lực, không có cặp để đối chiếu tương tác."
@@ -319,7 +312,7 @@ def check_with_matrix(
                 "Y lệnh không có thuốc đang hiệu lực, không có cặp để đối chiếu tương tác."
             )
         elif not checked_pairs:
-            description = "Không có cặp thuốc áp dụng đối chiếu tương tác ở dòng chờ duyệt."
+            description = "Không có cặp thuốc áp dụng đối chiếu tương tác trong y lệnh."
         else:
             description = (
                 f"Đã đối chiếu {len(checked_pairs)} cặp thuốc, "
@@ -332,12 +325,14 @@ def check_with_matrix(
                 yeu_to=4,
                 ket_luan="dat",
                 muc_do="thong_tin",
-                chi_tiet_y_lenh_id=[row.chi_tiet_y_lenh_id for row in pending_lines(ca)],
+                chi_tiet_y_lenh_id=[row.chi_tiet_y_lenh_id for row in effective_lines(ca)],
                 mo_ta=description,
                 can_cu=[
                     CanCu(
                         loai="tai_lieu",
-                        mo_ta=f"{_SOURCE}; đã đối chiếu {len(checked_pairs)} cặp có dòng chờ duyệt",
+                        mo_ta=(
+                            f"{_SOURCE}; đã đối chiếu {len(checked_pairs)} cặp thuốc đang hiệu lực"
+                        ),
                         nhan_nguon="DDInter 2.0",
                     )
                 ],
