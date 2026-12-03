@@ -799,8 +799,9 @@ Theo quy ước chọn agent của chủ kho (27/11):
 | B6 | ⏸ hoãn | – | Chờ chủ kho mở Q13 |
 | B7 | ✅ `95310e7`, `ec20c56` | Trợ lý trong ca đọc kết quả BHYT; 10 câu `loai: bhyt`; ERD; đánh giá thật: co_dinh 7/10, agentic 6/10, **6/6 câu theo ca đạt** (co_dinh), tấn công lọt 0 | Câu hỏi **chung** về BHYT chưa tra được danh mục: chế độ chung đi bộ hỏi cũ không công cụ. Chủ kho chọn 03/12: **bật vòng tác tử cho chế độ chung** (đợt B7b) |
 | B7b | ✅ | Hỏi chung chạy vòng tác tử có công cụ, đường lui `agent.che_do_chung: co_dinh`. Câu BHYT agentic 5→8/10; 30 câu chung 23 (cũ) vs 22 (mới) | Mới, ngoài plan gốc. Tác tử đôi khi trả "không có nguồn" mà không gọi công cụ |
+| B8 | ✅ `6fb121f` | Khối tra cứu BHYT dạng bảng (Đơn chất / Phối hợp, tách hoạt chất phối hợp, thu gọn, chế độ gọn); lời dặn tác tử tra công cụ trước khi nói không có nguồn: câu chung 23/30 | Mới, theo góp ý chủ kho 03/12 |
 
-Kiểm gần nhất: pytest 2.279 qua; vitest 511 qua; ruff, tsc, oxlint, build sạch. Chưa push, chưa deploy EC2.
+Kiểm gần nhất: pytest 2.297 qua; vitest 526 qua; ruff, tsc, oxlint, build sạch. Chưa push, chưa deploy EC2.
 
 ## 17. Rủi ro
 
