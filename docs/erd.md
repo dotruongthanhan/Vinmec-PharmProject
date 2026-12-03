@@ -197,3 +197,74 @@ erDiagram
         string phien_ban_hoac_ngay
     }
 ```
+
+## Bổ sung plan 1.12 – điều kiện chi trả BHYT (03/12/2026)
+
+> Ảnh `erd.svg` chưa vẽ lại; phần này chỉ có ở mã Mermaid dưới. DDL: `db/bhyt.sql`, `db/bhyt_b4.sql`, `db/bhyt_b4b.sql`.
+> - **Tri thức (`tri_thuc`)**: văn bản căn cứ (TT 20/2022/TT-BYT đang dùng), các dòng danh mục kèm nguyên văn ghi chú, liên kết dòng ↔ hoạt chất của trục tra cứu, tiêu chí đã tách từ ghi chú (476 tiêu chí / 228 dòng có điều kiện, **chưa được dược sĩ duyệt**), quy định chung.
+> - **Nghiệp vụ (`nghiep_vu`)**: thêm `chi_tiet_y_lenh.doi_tuong_thanh_toan` (`bhyt` / `dich_vu` / `tu_tuc`) và bảng `phieu_hoi_chan` làm bằng chứng cho tiêu chí hội chẩn.
+> - Kết quả đối chiếu theo ca **không lưu bảng**: tính khi gọi `GET /api/cases/{ca_id}/bhyt` (hợp đồng v1.11 mục 4).
+
+```mermaid
+erDiagram
+    BHYT_VAN_BAN ||--o{ BHYT_DANH_MUC_DONG : gom
+    BHYT_VAN_BAN ||--o{ BHYT_QUY_DINH_CHUNG : quy_dinh
+    BHYT_DANH_MUC_DONG ||--o{ BHYT_DANH_MUC_HOAT_CHAT : anh_xa
+    HOAT_CHAT ||--o{ BHYT_DANH_MUC_HOAT_CHAT : duoc_ghi
+    BHYT_DANH_MUC_DONG ||--o{ BHYT_TIEU_CHI : tach_thanh
+    DOT_DIEU_TRI ||--o{ PHIEU_HOI_CHAN : co
+    CHI_TIET_Y_LENH }o..o{ BHYT_DANH_MUC_DONG : doi_chieu_khi_goi
+
+    BHYT_VAN_BAN {
+        string van_ban_id PK
+        string so_hieu "20/2022/TT-BYT"
+        date hieu_luc_tu
+        string thay_the_boi FK
+        string sha256
+        bool dang_dung
+    }
+    BHYT_DANH_MUC_DONG {
+        string dong_id PK "TT-20-2022:PL1:463:1"
+        string van_ban_id FK
+        string phu_luc
+        int stt
+        string ten_hoat_chat_van_ban
+        string nhom_duong_dung "uong, tiem, ..."
+        json noi_dung_cho_phep "hạng được dùng: DB_I, II, III_IV, PK_TRAM"
+        int ty_le_thanh_toan
+        string ghi_chu_nguyen_van
+        bool can_hoi_chan
+        string trang_thai "cho_duoc_si_duyet, da_duyet, tu_choi"
+    }
+    BHYT_DANH_MUC_HOAT_CHAT {
+        string dong_id PK
+        string hoat_chat_id PK
+        string cach_khop
+        string do_tin_cay_anh_xa "tu_dong, chac_chan, can_duyet"
+    }
+    BHYT_TIEU_CHI {
+        string tieu_chi_id PK
+        string dong_id FK
+        string loai "chan_doan, xet_nghiem_nguong, hoi_chan, ..."
+        string mo_ta
+        string doan_nguyen_van
+        json tham_so
+        bool may_kiem_duoc
+        string trang_thai "cho_duoc_si_duyet"
+    }
+    BHYT_QUY_DINH_CHUNG {
+        string ma PK
+        string van_ban_id FK
+        string noi_dung
+        string ap_dung "luu_y, kiem_duoc"
+    }
+    PHIEU_HOI_CHAN {
+        string phieu_hoi_chan_id PK
+        string dot_dieu_tri_id FK
+        datetime thoi_diem
+        string ly_do
+        string thanh_phan_vai_tro "chỉ vai trò, không tên"
+        string ket_luan
+        string hoat_chat_ids
+    }
+```

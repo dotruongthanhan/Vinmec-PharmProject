@@ -1,0 +1,10 @@
+ma_co_so: "BVX-GIA-LAP"
+ten_hien_thi: "Bệnh viện X giả lập hạng I"
+la_gia_lap: true
+hang: "I"
+ma_hang_danh_muc: "DB_I"        # cột hạng của TT 20 gộp "đặc biệt, I"
+loai_benh_vien: "da_khoa"
+danh_sach_khoa: ["co_xuong_khop", "noi", "ngoai", "hoi_suc_tich_cuc", "cap_cuu", "ung_buou"]
+thuoc_vuot_hang_da_dang_ky: []  # [{hoat_chat_id, nhom_duong_dung}]
+cua_so_xet_nghiem_ngay_mac_dinh: 7
+xet_nghiem_sau_khi_dung_gio: 6

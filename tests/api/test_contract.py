@@ -30,6 +30,7 @@ INLINE_FIELDS: dict[str, set[str]] = {
     "MetricInput": {"nhan", "gia_tri_text", "don_vi", "ban_ghi_id", "thoi_diem_text"},
     "Findings": {"can_chu_y", "dat", "yeu_to_chua_kiem", "so_luat_da_chay"},
     "Orders": {"thong_tin_text", "cho_duyet", "dang_dung"},
+    "OrderLineMeta": {"chi_tiet_y_lenh_id", "trang_thai_dong", "bat_dau", "ket_thuc", "cach_dung"},
     "LabResult": {
         "thoi_diem_text",
         "ten",
@@ -52,6 +53,18 @@ INLINE_FIELDS: dict[str, set[str]] = {
         "trich_nguyen_van",
     },
     "AiFindings": {"can_chu_y", "dat"},
+    "NguonTomTat": {"nhan", "so_doan"},
+    "BuocAI": {
+        "ma",
+        "ten",
+        "trang_thai",
+        "chi_tiet",
+        "nguon",
+        "thoi_gian_ms",
+        "ly_do",
+        "goi_y",
+    },
+    "TienTrinhHoiDap": {"dang_chay", "cac_buoc", "da_chay_ms"},
     "ChayAI": {"chay_lai"},
 }
 
@@ -95,10 +108,43 @@ def test_interface_field_sets_match_contract() -> None:
         assert f"`{field}`" in v12_doc
     contract_fields["GuiCauHoi"].add("nhan_dinh_id")
     contract_fields["TraLoi"].add("thoi_gian_ms")
+    contract_fields["TraLoi"].add("ma_vet")
+    contract_fields["TraLoi"].add("minh_hoa")
     queue_fields = {"ma_y_lenh", "thoi_diem_ke", "nguoi_benh_tom_tat", "thuoc"}
     for field in queue_fields:
         assert f"`{field}`" in v12_doc
     contract_fields["DongHangDoi"].update(queue_fields)
+    for name, fields in _parse_contract_interfaces(
+        ROOT / "plan/api-hop-dong-v1.5-hanh-chinh.md"
+    ).items():
+        contract_fields.setdefault(name, set()).update(fields)
+
+    for name, fields in _parse_contract_interfaces(
+        ROOT / "plan/api-hop-dong-v1.4-ho-so-y-lenh-phieu.md"
+    ).items():
+        contract_fields.setdefault(name, set()).update(fields)
+    # Bổ sung BHYT-B5 được mô tả bằng đoạn văn trong hợp đồng v1.4.
+    contract_fields["BangYLenh"].add("dong_meta")
+    contract_fields["MedicalOrder"].add("dong_meta")
+
+    v16_doc = (ROOT / "plan/api-hop-dong-v1.6-ma-tran-tuong-tac.md").read_text(encoding="utf-8")
+    assert "ma_tran_tuong_tac: MaTranTuongTac | null" in v16_doc
+    contract_fields["ChiTietCa"].add("ma_tran_tuong_tac")
+
+    for name, fields in _parse_contract_interfaces(
+        ROOT / "plan/api-hop-dong-v1.7-lich-su-tham-dinh.md"
+    ).items():
+        contract_fields.setdefault(name, set()).update(fields)
+
+    v18_fields = _parse_contract_interfaces(ROOT / "plan/api-hop-dong-v1.8-tra-cuu.md")
+    assert len(v18_fields) == 26  # +GoiYThuoc, KetQuaGoiYThuoc (T105)
+    for name, fields in v18_fields.items():
+        contract_fields.setdefault(name, set()).update(fields)
+
+    v110_doc = (ROOT / "plan/plan-1.10-tien-trinh-ai-ui.md").read_text(encoding="utf-8")
+    for field in ("cac_buoc", "da_chay_ms", "thuong_le_ms"):
+        assert f"`{field}`" in v110_doc
+    contract_fields["KetQuaAI"].update({"cac_buoc", "da_chay_ms", "thuong_le_ms"})
 
     for name, fields in contract_fields.items():
         model = getattr(schemas, name)
@@ -141,10 +187,18 @@ def test_all_demo_cases_validate_without_internal_display_codes(
     body = response.json()
     ChiTietCa.model_validate(body, extra="forbid")
     _check_display_strings(body)
-    for finding in body["nhan_dinh"]["can_chu_y"] + body["nhan_dinh"]["dat"]:
-        assert finding["nhan_dinh_id"] == (
-            finding["ma_luat"] + "|" + ",".join(sorted(finding["chi_tiet_y_lenh_id"]))
-        )
+    all_findings = body["nhan_dinh"]["can_chu_y"] + body["nhan_dinh"]["dat"]
+    base_counts: dict[str, int] = {}
+    for finding in all_findings:
+        base = finding["ma_luat"] + "|" + ",".join(sorted(finding["chi_tiet_y_lenh_id"]))
+        base_counts[base] = base_counts.get(base, 0) + 1
+    assert len({f["nhan_dinh_id"] for f in all_findings}) == len(all_findings)
+    for finding in all_findings:
+        base = finding["ma_luat"] + "|" + ",".join(sorted(finding["chi_tiet_y_lenh_id"]))
+        if base_counts[base] == 1:
+            assert finding["nhan_dinh_id"] == base
+        else:
+            assert finding["nhan_dinh_id"].startswith(base + "|")
         assert finding["dien_giai_ai"] is None
         assert finding["de_xuat_ai"] is None
         assert finding["trich_dan"] == []

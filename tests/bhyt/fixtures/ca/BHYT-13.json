@@ -1,0 +1,60 @@
+{
+  "ca_id": "BHYT-13",
+  "mo_ta_ngan": "Ca giả lập BHYT-13: Dòng tên tự do không phân giải được hoạt chất",
+  "nguoi_benh": {
+    "nguoi_benh_id": "NB-BHYT-13",
+    "tuoi": 44,
+    "gioi_tinh": "nu"
+  },
+  "tinh_trang_di_ung": {
+    "trang_thai": "khong_di_ung_da_hoi",
+    "nguon": "EMR",
+    "thoi_diem": "2026-11-10T07:30:00+07:00"
+  },
+  "di_ung": [],
+  "dot_dieu_tri": {
+    "dot_dieu_tri_id": "DT-BHYT-13",
+    "khoa_dieu_tri": "Nội tổng hợp",
+    "loai_dieu_tri": "ngoai_tru",
+    "thoi_diem_bat_dau": "2026-11-10T07:30:00+07:00"
+  },
+  "chan_doan": [
+    {
+      "chan_doan_id": "CD-BHYT13-01",
+      "ma_icd10": "K29.7",
+      "noi_dung": "Viêm dạ dày",
+      "loai": "chinh"
+    }
+  ],
+  "co_dia": [],
+  "sinh_hieu": [],
+  "xet_nghiem": [],
+  "vi_sinh": [],
+  "dien_bien": [],
+  "phieu_hoi_chan": [],
+  "thuoc_dang_dung": [],
+  "y_lenh_cho_duyet": {
+    "y_lenh_id": "YL-BHYT-13",
+    "khoa_ke_don": "Nội tổng hợp",
+    "luong_duyet": "hau_kiem",
+    "muc_uu_tien": null,
+    "thoi_diem_ke": "2026-11-10T08:30:00+07:00",
+    "chi_tiet": [
+      {
+        "chi_tiet_y_lenh_id": "CT-BHYT13-01",
+        "thuoc_id": null,
+        "ten_tu_do": "Chế phẩm giả lập chưa định danh XYZ-999",
+        "loai_san_pham": "thuoc",
+        "lieu_moi_lan": 1.0,
+        "don_vi_lieu": "viên",
+        "duong_dung": "uống",
+        "bat_dau": "2026-11-10T09:00:00+07:00",
+        "trang_thai_dong": "active",
+        "doi_tuong_thanh_toan": "bhyt",
+        "lich_dung": []
+      }
+    ]
+  },
+  "danh_muc_thuoc": [],
+  "danh_muc_hoat_chat": []
+}
