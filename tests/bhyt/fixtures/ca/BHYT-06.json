@@ -30,7 +30,14 @@
   "sinh_hieu": [],
   "xet_nghiem": [],
   "vi_sinh": [],
-  "dien_bien": [],
+  "dien_bien": [
+    {
+      "dien_bien_id": "DB-BHYT-06-02",
+      "loai_ho_so": "Phieu kham gia lap",
+      "noi_dung": "Khám khớp gối phải: đau khi vận động, X-quang thoái hóa khớp gối độ II theo Kellgren-Lawrence, mức độ trung bình.",
+      "thoi_diem_ghi": "2026-11-10T08:30:00+07:00"
+    }
+  ],
   "phieu_hoi_chan": [],
   "thuoc_dang_dung": [],
   "y_lenh_cho_duyet": {

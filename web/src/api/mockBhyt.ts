@@ -1,5 +1,5 @@
 import { MOCK_DRUGS } from './mockLookup.ts'
-import type { ChiTietCa, CoSoBHYT, DongDanhMuc, KetQuaBHYTCa, KetQuaDongBHYT, NutKetQua, QuyDinhChung, TraCuuBHYT, VanBanBHYT } from './types.ts'
+import type { ChiTietCa, CoSoBHYT, DongDanhMuc, KetQuaBHYTAI, KetQuaBHYTCa, KetQuaDongBHYT, NutKetQua, QuyDinhChung, TraCuuBHYT, VanBanBHYT } from './types.ts'
 import { flattenOrderLines } from '../lib/unifiedOrderLines.ts'
 
 /** Văn bản danh mục BHYT dùng cho dữ liệu mẫu chế độ demo (hợp đồng v1.11). */
@@ -580,6 +580,17 @@ export function buildMockCaseBhyt(detail: ChiTietCa): KetQuaBHYTCa {
       giai_thich: summary[ketLuan],
       bang_chung: ketLuan === 'dat' ? [{ loai: 'xet_nghiem', ban_ghi_id: null, mo_ta: 'Albumin 2,3 g/dl (giả lập)', sau_khi_dung: false }] : [],
     } : null
+    if (detail.ca_id === 'DEMO-02' && id.endsWith('BHYT-THIEU') && node) {
+      node.phep = 'tat_ca'
+      node.con = [0, 1].map((index) => ({
+        ...node, phep: 'tieu_chi', con: [],
+        tieu_chi: {
+          ...node.tieu_chi!, tieu_chi_id: `${row!.dong_id}:AI${index + 1}`,
+          loai: 'tinh_trang_lam_sang', mo_ta: `Tiêu chí văn bản tự do mẫu ${index + 1} (giả lập)`,
+        },
+      }))
+      node.tieu_chi = null
+    }
     return {
       chi_tiet_y_lenh_id: id, ten_hien_thi: line.tenThuoc, nhom: line.laTrongTam ? 'cho_duyet' : 'dang_dung',
       hoat_chat_ids: isAlbumin ? ['albumin_human_usp'] : row?.thanh_phan.map((part) => part.hoat_chat_id) ?? [],
@@ -593,6 +604,33 @@ export function buildMockCaseBhyt(detail: ChiTietCa): KetQuaBHYTCa {
     }
   })
   return { ca_id: detail.ca_id, co_so: MOCK_CO_SO_BHYT, van_ban: MOCK_VAN_BAN_BHYT, dong, bi_cat: false, mien_tru: `${MOCK_MIEN_TRU_BHYT} Tỷ lệ chưa tính mức hưởng của thẻ.` }
+}
+
+/** Minh họa trích dẫn giả lập, không suy luận hoặc sửa kết luận BHYT. */
+export function buildMockCaseBhytAi(result: KetQuaBHYTCa, startedAt?: number, delayMs = 0): KetQuaBHYTAI {
+  const enabled = result.ca_id === 'DEMO-02'
+  const status = !enabled ? 'tat' : startedAt === undefined ? 'chua_chay'
+    : Date.now() - startedAt < delayMs ? 'dang_chay' : 'xong'
+  const row = result.dong.find((line) => line.chi_tiet_y_lenh_id.endsWith('BHYT-THIEU'))
+  const leaves = row?.cay_ket_qua?.con ?? []
+  return {
+    ca_id: result.ca_id, trang_thai: status,
+    dong: status === 'xong' && row ? [{
+      chi_tiet_y_lenh_id: row.chi_tiet_y_lenh_id, nhom: row.nhom,
+      bang_chung_ai: leaves.map((leaf, index) => ({
+        tieu_chi_id: leaf.tieu_chi!.tieu_chi_id,
+        nhan_dinh: index === 0 ? 'co_bang_chung' : 'khong_thay',
+        ban_ghi_id: index === 0 ? 'DB-DEMO02-BHYT-AI' : null,
+        loai_ban_ghi: index === 0 ? 'dien_bien' : null,
+        trich_doan: index === 0 ? 'Nội dung diễn biến giả lập để dược sĩ kiểm chứng tiêu chí mẫu.' : null,
+        nhan: index === 0 ? 'AI tìm thấy, chờ dược sĩ xác nhận' : 'AI không thấy trong văn bản tự do',
+      })),
+    }] : [],
+    so_lan_goi_llm: status === 'xong' ? 1 : 0,
+    canh_bao: enabled ? [] : ['AI tìm bằng chứng chưa bật cho ca demo này.'],
+    mo_hinh: enabled ? 'gia-lap' : null,
+    thoi_gian_ms: status === 'xong' ? delayMs : null,
+  }
 }
 
 /** Dựng kết quả tra cứu BHYT giả lập cho chế độ demo; trả null nếu hoạt chất không có trong MOCK_DRUGS. */

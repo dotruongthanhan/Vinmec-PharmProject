@@ -118,6 +118,53 @@ def get_case_bhyt(
         )
 
 
+@router.post("/cases/{ca_id}/bhyt/ai", response_model=s.KetQuaBHYTAI)
+def start_bhyt_ai(
+    ca_id: Annotated[str, Path(min_length=1, max_length=80, pattern="^[A-Za-z0-9_-]+$")],
+    request: Request,
+    response: Response,
+    principal: Writer,
+    body: Annotated[s.ChayAI | None, Body()] = None,
+) -> s.KetQuaBHYTAI | JSONResponse:
+    """Vai trò duoc_si_ls/admin, kiểm ghi trực tuyến như /ai; chống trùng theo ca."""
+    response.headers["Cache-Control"] = "private, no-store"
+    service = _service(request)
+    service.require_case(ca_id)
+    try:
+        return service.start_bhyt_ai(
+            ca_id, store=_bhyt_store(request), co_so=_bhyt_co_so(request),
+            restart=body.chay_lai if body is not None else False, principal=principal,
+        )
+    except BhytChuaNapError:
+        request.state.ma_loi = "bhyt_chua_nap"
+        return JSONResponse(
+            status_code=503, content={"ma_loi": "bhyt_chua_nap"},
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+
+@router.get("/cases/{ca_id}/bhyt/ai", response_model=s.KetQuaBHYTAI)
+def get_bhyt_ai(
+    ca_id: Annotated[str, Path(min_length=1, max_length=80, pattern="^[A-Za-z0-9_-]+$")],
+    request: Request,
+    response: Response,
+    principal: Caller,
+) -> s.KetQuaBHYTAI | JSONResponse:
+    """Vai trò đọc duoc_si_ls/admin như /ai, không khởi động tác vụ."""
+    response.headers["Cache-Control"] = "private, no-store"
+    service = _service(request)
+    service.require_case(ca_id)
+    try:
+        _bhyt_co_so(request)
+        return service.get_bhyt_ai(ca_id, store=_bhyt_store(request))
+    except BhytChuaNapError:
+        request.state.ma_loi = "bhyt_chua_nap"
+        return JSONResponse(
+            status_code=503, content={"ma_loi": "bhyt_chua_nap"},
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+
 @router.get("/cases/{ca_id}/lich-su-tham-dinh", response_model=s.LichSuThamDinh)
 def get_review_history(
     ca_id: str, request: Request, response: Response, principal: Caller

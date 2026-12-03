@@ -73,6 +73,8 @@ function createLazyMockClient(): ReviewApiClient {
     getBhytThuoc: async (hoatChatId, options) => (await load()).getBhytThuoc(hoatChatId, options),
     getBhytVanBan: async (options) => (await load()).getBhytVanBan(options),
     getCaseBhyt: async (caId, options) => (await load()).getCaseBhyt(caId, options),
+    startCaseBhytAi: async (caId, options) => (await load()).startCaseBhytAi(caId, options),
+    getCaseBhytAi: async (caId, options) => (await load()).getCaseBhytAi(caId, options),
     checkInteractions: async (payload, options) => (await load()).checkInteractions(payload, options),
     getFormulas: async (options) => (await load()).getFormulas(options),
     calculateFormula: async (ma, payload, options) => (await load()).calculateFormula(ma, payload, options),

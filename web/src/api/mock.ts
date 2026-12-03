@@ -1,5 +1,5 @@
 import { ApiError } from './client.ts'
-import { addMockBhytLines, buildMockBhytThuoc, buildMockCaseBhyt, MOCK_VAN_BAN_BHYT } from './mockBhyt.ts'
+import { addMockBhytLines, buildMockBhytThuoc, buildMockCaseBhyt, buildMockCaseBhytAi, MOCK_VAN_BAN_BHYT } from './mockBhyt.ts'
 import { MOCK_DRUGS, MOCK_FORMULAS, buildMockDrugDetail } from './mockLookup.ts'
 import { foldName } from '../lib/lookup.ts'
 import type { ReviewApiClient } from './client.ts'
@@ -26,6 +26,7 @@ import type {
   GuiPhanHoi,
   HealthResponse,
   KetQuaAI,
+  KetQuaBHYTAI,
   KetQuaBHYTCa,
   KetQuaCongThuc,
   KetQuaGoiYThuoc,
@@ -116,6 +117,7 @@ export class MockClient implements ReviewApiClient {
   private readonly recordsData: Record<string, Record<string, BanGhi>>
   private readonly sourcesData: Record<string, Record<string, DoanNguon>>
   private readonly aiRuns: Record<string, MockAiRunState> = {}
+  private readonly bhytAiRuns = new Map<string, number>()
   private readonly askRuns: Record<string, MockAskRunState> = {}
   private readonly aiFeedbackByCase: Record<string, Record<string, PhanHoiDaGhi>> = {}
 
@@ -1196,6 +1198,19 @@ export class MockClient implements ReviewApiClient {
     const detail = this.detailsData[caId]
     if (!detail) throw new ApiError('khong_tim_thay', 'Không tìm thấy ca.', 404)
     return cloneData(buildMockCaseBhyt(addMockBhytLines(cloneData(detail))))
+  }
+
+  async startCaseBhytAi(caId: string, options?: { chayLai?: boolean; signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    const current = await this.getCaseBhytAi(caId, options)
+    if (current.trang_thai === 'tat' || current.trang_thai === 'dang_chay' ||
+      (current.trang_thai === 'xong' && !options?.chayLai)) return current
+    this.bhytAiRuns.set(caId, Date.now())
+    return this.getCaseBhytAi(caId, options)
+  }
+
+  async getCaseBhytAi(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    const result = await this.getCaseBhyt(caId, options)
+    return cloneData(buildMockCaseBhytAi(result, this.bhytAiRuns.get(caId), this.aiDelayMs))
   }
 
   async checkInteractions(payload: TraTuongTacYeuCau): Promise<KetQuaTraTuongTac> {

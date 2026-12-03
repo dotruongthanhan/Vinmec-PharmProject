@@ -660,3 +660,21 @@ Kiểm tra ngoại tuyến: `uv run --offline --no-sync --no-env-file python -m 
 Hai bộ hỏi chung dùng chung hàm dựng tóm tắt và phiên che định danh nhiều ca. Nguồn tệp tra thêm các thư mục `app.case_dirs_bo_sung`; bộ đánh giá truyền danh sách định danh đã lấy từ đúng thư mục ca vào tác tử. Tóm tắt tác tử che cả định danh đã biết và định danh theo mẫu, chỉ hiện mã `HS-`, `DEMO-`, `BHYT-` ở nhãn mã ca; có thông báo nếu rút gọn theo `case_context.max_chars`.
 
 Không đổi trường hoặc số bản ghi nguồn: 66 ca mặc định và 17 ca BHYT. Không tải hay ghi lại tệp ca. Lệnh kiểm bằng LLM giả: `uv run pytest -q tests/agent/test_ask_global.py`; nghiệm thu toàn bộ: `uv run ruff check app tests`, `uv run pytest -q`.
+
+### Bằng chứng BHYT trong văn bản tự do 03/12/2026 – BHYT-B6a
+
+Thêm một diễn biến giả lập `DB-BHYT-06-02` trong `data/mock/bhyt/BHYT-06.json`
+và bản sao trong `tests/bhyt/fixtures/ca/BHYT-06.json`. Không tải dữ liệu; vẫn 17 ca BHYT,
+riêng ca 06 có 2 diễn biến nguồn, 1 diễn biến trong fixture. Giữ các trường
+`dien_bien_id`, `loai_ho_so`, `noi_dung`, `thoi_diem_ghi`; bản ghi mới lúc 08:30 ngày
+10/11/2026, trước giờ bắt đầu thuốc 09:00. Nội dung mức độ bệnh chỉ phục vụ tìm
+trích dẫn; kết luận bộ luật không thay đổi.
+
+`BhytEvidenceFinder` đọc `dien_bien.noi_dung`, `phieu_hoi_chan.ly_do/ket_luan` và
+`chan_doan.noi_dung` trong bộ nhớ. Mỗi bản ghi gửi mô hình có `ban_ghi_id` tạm,
+`loai_ban_ghi`, `van_ban` đã che định danh, lọc chèn lệnh và bọc khung dữ liệu.
+Nguồn tệp tra định danh cả trong `app.case_dirs_bo_sung`; thiếu định danh thì dừng
+AI, không gửi văn bản. Bước chuẩn bị và kiểm trích dẫn cùng chịu hạn chót tổng;
+bỏ bản ghi vượt `case_context.max_chars` trước khi che.
+Không lưu prompt hoặc trích đoạn xuống tệp/DB; số dòng tạm phụ thuộc ca và trần ngữ cảnh.
+Lệnh kiểm ngoại tuyến, LLM giả: `uv run --no-env-file pytest -q tests/bhyt/test_ai_evidence.py tests/bhyt/test_ai_evidence_api.py`.

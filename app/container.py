@@ -43,6 +43,7 @@ from app.tracing import Tracer, khoi_tao_tracer, lay_tracer_mac_dinh
 
 if TYPE_CHECKING:
     from app.agent.asker import AgenticAsker
+    from app.bhyt.ai_evidence import BhytEvidenceFinder
     from app.orchestration.ask import CaseAsker
     from app.orchestration.evidence import LazyRetrieverFactory
 
@@ -227,6 +228,23 @@ class Container:
     def bhyt_co_so(self) -> CoSoBHYT:
         """Đọc cấu hình cơ sở BHYT (giả lập cho MVP) theo `bhyt.co_so`."""
         return load_co_so_bhyt(self._resolve_path(self.settings.bhyt.co_so))
+
+    @_LockedCachedProperty
+    def bhyt_evidence_finder(self) -> BhytEvidenceFinder:
+        """Dựng bộ tìm trích dẫn BHYT riêng, không phụ thuộc kho truy xuất."""
+        from app.bhyt.ai_evidence import BhytEvidenceFinder
+        from app.llm.setup import build_llm
+
+        llm: LLMClient | None = None
+        if self.settings.bhyt.ai.bat:
+            try:
+                llm = build_llm(self)
+            except ConfigError:
+                pass
+        return BhytEvidenceFinder(
+            llm, settings=self.settings.bhyt.ai, case_settings=self.settings.case_context,
+            model_name=self.settings.llm.model,
+        )
 
     @_LockedCachedProperty
     def rule_context(self) -> RuleContext:

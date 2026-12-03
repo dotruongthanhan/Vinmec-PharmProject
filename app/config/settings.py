@@ -388,6 +388,16 @@ def assert_tracer_settings_allowed(tracer: TracerSettings) -> None:
         )
 
 
+class BhytAiSettings(BaseModel):
+    """Trần tìm bằng chứng tự do; mỗi dòng thuốc chỉ gọi mô hình một lần."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    bat: bool = True
+    toi_da_lan_goi: int = Field(default=10, ge=1, le=10)
+    thoi_gian_toi_da_giay: float = Field(default=90, gt=0, allow_inf_nan=False)
+
+
 class BhytSettings(BaseModel):
     """Cấu hình nguồn dữ liệu và đường dẫn danh mục điều kiện chi trả BHYT."""
 
@@ -400,6 +410,7 @@ class BhytSettings(BaseModel):
     ten_goi_khac_tep: str = Field(default="data/kb_curated/bhyt/ten_goi_khac.yaml", max_length=1000)
     co_so: str = "config/bhyt/co_so.yaml"
     bo_dem_giay: int = Field(default=600, ge=0, le=86400)
+    ai: BhytAiSettings = Field(default_factory=BhytAiSettings)
 
 
 class AppSettings(BaseModel):

@@ -32,6 +32,7 @@ from app.api.presenter import (
 )
 from app.api.rate_limit import LlmRateLimits, SlidingWindowLimiter
 from app.auth.principal import Principal
+from app.bhyt.ai_evidence import BhytEvidenceFinder
 from app.bhyt.evaluator import evaluate_case
 from app.bhyt.models import CoSoBHYT, KetQuaBHYTCa
 from app.bhyt.store import BhytStore
@@ -228,6 +229,7 @@ class CaseService:
         review_store: ReviewResultStore | None = None,
         limits: LlmRateLimits | None = None,
         tracer: Any = _AUTO,
+        bhyt_ai_runner: Any = _AUTO,
     ) -> None:
         resolved_renal_path = (
             Path(renal_rules_path)
@@ -285,6 +287,8 @@ class CaseService:
         self._lock = RLock()
         self._db_cache: dict[str, tuple[float, CaBenh, s.MedicalRecord]] = {}
         self._jobs = AiJobManager()
+        self._bhyt_jobs = AiJobManager()
+        self._bhyt_ai_cases: dict[str, CaBenh] = {}
         self._ask_progress = AskProgressRegistry()
         self._limits = limits if limits is not None else LlmRateLimits.from_env()
         self._ai_cases: set[str] = set()
@@ -310,6 +314,11 @@ class CaseService:
         elif self._ai_enabled and self._container is not None:
             self._asker_impl = self._build_default_asker(self._container)
         self._tracer: Tracer | None = self._build_default_tracer() if tracer is _AUTO else tracer
+        self._bhyt_ai_runner: BhytEvidenceFinder | None = (
+            self._container.bhyt_evidence_finder
+            if bhyt_ai_runner is _AUTO and self._container is not None
+            else None if bhyt_ai_runner is _AUTO else bhyt_ai_runner
+        )
 
     def _build_default_tracer(self) -> Tracer:
         """Khởi tạo tracer của dịch vụ theo cấu hình."""
@@ -410,6 +419,9 @@ class CaseService:
         with self._persist_lock:
             self._shut_down = True
         self._jobs.shutdown()
+        self._bhyt_jobs.shutdown()
+        if self._bhyt_ai_runner is not None:
+            self._bhyt_ai_runner.close()
         self._detail_executor.shutdown(wait=True)
         self._persist_executor.shutdown(wait=True)
         if self._retriever_factory is not None:
@@ -478,6 +490,7 @@ class CaseService:
                     self._persisted_results.pop(case_id, None)
                     self._db_cache.pop(case_id, None)
                     self._ai_cases.discard(case_id)
+                    self._bhyt_ai_cases.pop(case_id, None)
                     self._ask_sources.pop(case_id, None)
                 self._cases = updated
                 self._load_errors = [s.LoadError(tep=path, loi=error) for path, error in errors]
@@ -663,6 +676,73 @@ class CaseService:
             case = self._get_case(case_id)
         return evaluate_case_bhyt(case, store=store, co_so=co_so)
 
+    def require_case(self, case_id: str) -> None:
+        """Kiểm ca trước khi đọc danh mục hoặc tạo việc BHYT AI, cùng phạm vi quyền /ai."""
+        self._ensure_cases()
+        with self._lock:
+            self._get_case(case_id)
+
+    def _present_bhyt_job(self, case_id: str, state: AiJobState | None) -> s.KetQuaBHYTAI:
+        """Chỉ xuất kết quả của phiên bản ca hiện tại, không động vào hàng đợi /ai."""
+        if state is None:
+            return s.KetQuaBHYTAI(ca_id=case_id, trang_thai="chua_chay")
+        current = self._bhyt_ai_cases.get(case_id) is self._get_case(case_id)
+        if state.trang_thai == "dang_chay":
+            return s.KetQuaBHYTAI(ca_id=case_id, trang_thai="dang_chay")
+        if not current:
+            return s.KetQuaBHYTAI(ca_id=case_id, trang_thai="chua_chay")
+        if isinstance(state.ket_qua, s.KetQuaBHYTAI):
+            return state.ket_qua.model_copy(deep=True)
+        return s.KetQuaBHYTAI(
+            ca_id=case_id, trang_thai="loi", canh_bao=["Tìm bằng chứng BHYT AI gặp lỗi."],
+        )
+
+    def start_bhyt_ai(
+        self, case_id: str, *, store: BhytStore, co_so: CoSoBHYT,
+        restart: bool = False, principal: Principal | None = None,
+    ) -> s.KetQuaBHYTAI:
+        """Người ghi nộp việc riêng theo ca; chỉ trừ ngân sách ngay trước từng lần gọi."""
+        self.require_case(case_id)
+        store.van_ban()
+        with self._lock:
+            case = self._get_case(case_id)
+            runner = self._bhyt_ai_runner
+            if runner is None or not runner.enabled:
+                return s.KetQuaBHYTAI(ca_id=case_id, trang_thai="tat")
+            state = self._bhyt_jobs.get(case_id)
+            if state is not None and state.trang_thai == "dang_chay":
+                return self._present_bhyt_job(case_id, state)
+            current = self._bhyt_ai_cases.get(case_id) is case
+            if state is not None and not restart and current:
+                return self._present_bhyt_job(case_id, state)
+            route = "/api/cases/{ca_id}/bhyt/ai"
+            if self._bhyt_jobs.pending_count() >= self._bhyt_jobs.max_pending:
+                raise self._queue_full_error(principal, route)
+            self._enforce_llm_limits(
+                self._limits.ai_limiter, principal, route,
+                "Bạn đã yêu cầu phân tích AI quá nhiều lần.", take_budget=False,
+            )
+            rule_result = evaluate_case_bhyt(case, store=store, co_so=co_so)
+            try:
+                state = self._bhyt_jobs.start(
+                    case_id, lambda: runner.run(case, rule_result, self._limits.daily_budget),
+                    restart=restart or not current,
+                )
+            except AiQueueFullError:
+                raise self._queue_full_error(principal, route) from None
+            self._bhyt_ai_cases[case_id] = case
+            return self._present_bhyt_job(case_id, state)
+
+    def get_bhyt_ai(self, case_id: str, *, store: BhytStore) -> s.KetQuaBHYTAI:
+        """Người đọc chỉ lấy trạng thái; không chấm lại cây hay tạo việc nền."""
+        self.require_case(case_id)
+        store.van_ban()
+        with self._lock:
+            runner = self._bhyt_ai_runner
+            if runner is None or not runner.enabled:
+                return s.KetQuaBHYTAI(ca_id=case_id, trang_thai="tat")
+            return self._present_bhyt_job(case_id, self._bhyt_jobs.get(case_id))
+
     def _persist_review_if_needed(
         self,
         case_id: str,
@@ -808,9 +888,11 @@ class CaseService:
         user_prefix = principal.nguoi_dung_id[:8] if principal is not None else "anon"
         _LOGGER.warning("llm_rate_limited ma=%s path=%s user=%s", code, route_path, user_prefix)
 
-    def _queue_full_error(self, principal: Principal | None) -> HTTPException:
+    def _queue_full_error(
+        self, principal: Principal | None, route_path: str = "/api/cases/{ca_id}/ai"
+    ) -> HTTPException:
         """Tạo lỗi 429 khi hàng đợi AI nền đã đạt trần số việc chưa xong."""
-        self._log_limit_block("hang_doi_day", "/api/cases/{ca_id}/ai", principal)
+        self._log_limit_block("hang_doi_day", route_path, principal)
         return HTTPException(
             429,
             detail={
@@ -826,8 +908,10 @@ class CaseService:
         principal: Principal | None,
         route_path: str,
         rate_message: str,
+        *,
+        take_budget: bool = True,
     ) -> None:
-        """Kiểm giới hạn tốc độ theo người dùng rồi trừ ngân sách lượt trong ngày."""
+        """Kiểm tần suất; luồng tự tính ngân sách từng lần gửi có thể bỏ trừ ở cổng."""
         user_key = principal.nguoi_dung_id if principal is not None else "__anonymous__"
         wait = limiter.hit(user_key)
         if wait is not None:
@@ -841,7 +925,7 @@ class CaseService:
                 },
                 headers={"Retry-After": str(wait_sec)},
             )
-        if not self._limits.daily_budget.take():
+        if take_budget and not self._limits.daily_budget.take():
             reset_fn = getattr(self._limits.daily_budget, "seconds_until_reset", None)
             wait_sec = int(reset_fn()) if callable(reset_fn) else 3600
             self._log_limit_block("het_ngan_sach_ngay", route_path, principal)

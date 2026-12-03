@@ -1,6 +1,7 @@
 import type { ReviewApiClient } from '@/api/client'
 import type { KetQuaBHYTCa, KetQuaDongBHYT } from '@/api/types'
 import type { UnifiedOrderLine } from '@/lib/unifiedOrderLines'
+import { clearCaseBhytAi } from './caseBhytAi'
 
 export interface CaseBhytState {
   data: KetQuaBHYTCa | null
@@ -83,6 +84,7 @@ export function withCaseBhytPrefetch<T extends ReviewApiClient>(client: T): T & 
     return getCase(caId, options)
   }
   client.abortAll = () => {
+    clearCaseBhytAi(client)
     const cache = requests.get(client)
     for (const entry of cache?.values() ?? []) entry.controller.abort()
     cache?.clear()

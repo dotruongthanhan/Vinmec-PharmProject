@@ -10,6 +10,7 @@ from app.bhyt.models import BangChungBHYT as BangChungBHYT
 from app.bhyt.models import CoSoTomTat as CoSoTomTat
 from app.bhyt.models import DanhSachVanBanBHYT as DanhSachVanBanBHYT
 from app.bhyt.models import DongDanhMuc as DongDanhMuc
+from app.bhyt.models import KetQuaBHYTAI as KetQuaBHYTAI
 from app.bhyt.models import KetQuaBHYTCa as KetQuaBHYTCa
 from app.bhyt.models import KetQuaDongBHYT as KetQuaDongBHYT
 from app.bhyt.models import NoiDungChoPhep as NoiDungChoPhep

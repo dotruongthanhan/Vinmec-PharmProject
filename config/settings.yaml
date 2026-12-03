@@ -105,6 +105,10 @@ tracer:
       ra_moi_trieu: 0.0
 
 bhyt:
+  ai:
+    bat: true
+    toi_da_lan_goi: 10
+    thoi_gian_toi_da_giay: 90
   ten_goi_khac_tep: "data/kb_curated/bhyt/ten_goi_khac.yaml"
   nguon: "auto"                     # auto | file | db
   danh_muc_tep: "data/kb_curated/bhyt/danh_muc.jsonl"

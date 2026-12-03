@@ -51,6 +51,12 @@
       "loai_ho_so": "Phieu dieu tri gia lap",
       "noi_dung": "Ho so gia lap phuc vu kiem thu dieu kien BHYT. So do nhan trac bo sung chi la du lieu minh hoa.",
       "thoi_diem_ghi": "2026-11-10T08:30:00+07:00"
+    },
+    {
+      "dien_bien_id": "DB-BHYT-06-02",
+      "loai_ho_so": "Phieu kham gia lap",
+      "noi_dung": "Khám khớp gối phải: đau khi vận động, X-quang thoái hóa khớp gối độ II theo Kellgren-Lawrence, mức độ trung bình.",
+      "thoi_diem_ghi": "2026-11-10T08:30:00+07:00"
     }
   ],
   "phieu_hoi_chan": [],

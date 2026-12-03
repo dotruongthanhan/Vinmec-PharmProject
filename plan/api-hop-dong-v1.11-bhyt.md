@@ -181,3 +181,53 @@ Quy tắc:
 | 422 | Sai mẫu, sai tham số, quá 30 dòng |
 | 429 | Vượt tần suất |
 | 503 `bhyt_chua_nap` | Chưa nạp danh mục |
+
+## 6. Mốc 3 – AI tìm bằng chứng trong văn bản tự do (chốt 03/12, đợt B6)
+
+Chủ kho mở B6 ngày 03/12. **Kết quả bộ luật (mục 4) là đường lui an toàn và không bao giờ bị AI sửa**: AI không đổi `trang_thai` của nút, không đổi `ket_luan`, `ty_le_*` của dòng. AI chỉ gắn **đoạn trích kèm mã bản ghi** cho các lá tiêu chí cần đọc văn bản tự do, để dược sĩ xác nhận nhanh.
+
+### 6.1. Lá được tìm
+
+Lá tiêu chí có trạng thái `can_duoc_si_xem` hoặc `khong_du_du_lieu` **và** (`nguon_bang_chung == "van_ban_tu_do"` hoặc `loai` thuộc `chan_doan`, `tinh_trang_lam_sang`, `muc_do_benh`, `bac_dieu_tri`, `hoi_chan`). Bỏ nhánh `ngoai_pham_vi`. Dòng `khong_ap_dung`, `ngoai_danh_muc` không tìm.
+
+### 6.2. Điểm cuối
+
+| Phương thức | Đường | Quyền | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/cases/{ca_id}/bhyt/ai` | người ghi (như `POST /ai`) | Thân `{"chay_lai": bool}` (tuỳ chọn). Khởi động việc nền nếu chưa có / `chay_lai`; đang chạy thì trả trạng thái hiện có. Tần suất + `daily_budget` như `/ai` |
+| `GET` | `/api/cases/{ca_id}/bhyt/ai` | người đọc | Chỉ đọc trạng thái |
+
+Ca không tồn tại → 404 trước mọi việc khác. Danh mục chưa nạp → 503 `bhyt_chua_nap`. AI tắt hoặc không có LLM → 200 `trang_thai: "tat"`.
+
+### 6.3. `KetQuaBHYTAI`
+
+```
+{
+  "ca_id": str,
+  "trang_thai": "chua_chay" | "dang_chay" | "xong" | "loi" | "tat",
+  "dong": [
+    {
+      "chi_tiet_y_lenh_id": str, "nhom": "cho_duyet" | "dang_dung",
+      "bang_chung_ai": [
+        {
+          "tieu_chi_id": str,
+          "nhan_dinh": "co_bang_chung" | "khong_thay",
+          "ban_ghi_id": str | null,        // mã bản ghi thật (đã khôi phục), null khi khong_thay
+          "loai_ban_ghi": "dien_bien" | "phieu_hoi_chan" | "chan_doan" | null,
+          "trich_doan": str | null,        // ≤ 300 ký tự, là chuỗi con nguyên văn của bản ghi
+          "nhan": "AI tìm thấy, chờ dược sĩ xác nhận" | "AI không thấy trong văn bản tự do"
+        }
+      ]
+    }
+  ],
+  "so_lan_goi_llm": int,                  // ≤ 10
+  "canh_bao": [str],                      // ví dụ "Bỏ 1 trích dẫn không khớp nguyên văn"
+  "mo_hinh": str | null,
+  "thoi_gian_ms": int | null
+}
+```
+
+- Mỗi dòng thuốc tối đa **1 lần gọi LLM**, mỗi yêu cầu tối đa **10 lần** (dòng thứ 11 trở đi bỏ, có cảnh báo). Mỗi lần gọi thật trừ đúng 1 lượt `daily_budget`.
+- **Kiểm trích dẫn bắt buộc**: `trich_doan` phải là chuỗi con (sau chuẩn hoá khoảng trắng, NFC) của văn bản đã che của bản ghi `ban_ghi_id`; `tieu_chi_id` phải thuộc danh sách lá đã gửi; sai → bỏ mục đó và ghi `canh_bao`. Không đoán lại.
+- Văn bản tự do gửi LLM: đã che định danh (phiên che của ca), qua lọc chèn lệnh, đặt trong khung dữ liệu; mã bản ghi thay bằng mã tạm. Chỉ dùng trong bộ nhớ, **không lưu**; kết quả giữ trong bộ nhớ tiến trình như `/ai`.
+- Lỗi LLM, quá giờ, JSON sai → `trang_thai: "loi"`, `dong: []`; giao diện vẫn hiện kết quả bộ luật.

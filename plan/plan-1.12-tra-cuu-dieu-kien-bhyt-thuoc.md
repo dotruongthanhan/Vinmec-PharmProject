@@ -796,12 +796,12 @@ Theo quy ước chọn agent của chủ kho (27/11):
 | B3 | ✅ `6fda620` | 228 dòng có điều kiện → 476 tiêu chí (agy Hydrogen dịch từng phần, Claude kiểm) | **Dược sĩ chưa duyệt** (không liên lạc được): kiểm tự động + Claude đọc tay + nhãn "chưa được dược sĩ duyệt" |
 | B4 | ✅ `6fda620`, `1c7d986` | Bộ chấm `app/bhyt/evaluator.py`, `GET /api/cases/{ca_id}/bhyt`; `phieu_hoi_chan`, `doi_tuong_thanh_toan` lên RDS; 17 ca BHYT, **17/17 đúng kết luận và lý do** | Không có bảng lưu kết quả, không có `POST` chạy lại và bảng phản hồi BHYT: kết quả tính khi gọi |
 | B5 | ✅ `270d6af` | Nhãn BHYT dưới tên thuốc trong bảng y lệnh (theo Q2: hiện trực tiếp), đoạn "Điều kiện thanh toán BHYT" trong ngăn mở rộng (nguyên văn, cây kết quả), mục "Tra cứu BHYT" ở thanh bên; API gửi `dong_meta` | Thay thẻ "BHYT (n)" (11.3) bằng nhãn trong dòng theo Q2. **Chưa có** ngăn hai cột và nút phản hồi BHYT |
-| B6 | ⏸ hoãn | – | Chờ chủ kho mở Q13 |
+| B6 | ✅ 03/12 | AI tìm bằng chứng trong diễn biến (nút bấm, chạy nền), chỉ gắn trích đoạn đã kiểm nguyên văn, không đổi kết luận; thử thật ca 06/03/05/14 và chèn lệnh | Chủ kho mở Q13 ngày 03/12. Chưa làm phần "viết lời giải" |
 | B7 | ✅ `95310e7`, `ec20c56` | Trợ lý trong ca đọc kết quả BHYT; 10 câu `loai: bhyt`; ERD; đánh giá thật: co_dinh 7/10, agentic 6/10, **6/6 câu theo ca đạt** (co_dinh), tấn công lọt 0 | Câu hỏi **chung** về BHYT chưa tra được danh mục: chế độ chung đi bộ hỏi cũ không công cụ. Chủ kho chọn 03/12: **bật vòng tác tử cho chế độ chung** (đợt B7b) |
 | B7b | ✅ | Hỏi chung chạy vòng tác tử có công cụ, đường lui `agent.che_do_chung: co_dinh`. Câu BHYT agentic 5→8/10; 30 câu chung 23 (cũ) vs 22 (mới) | Mới, ngoài plan gốc. Tác tử đôi khi trả "không có nguồn" mà không gọi công cụ |
 | B8 | ✅ `6fb121f` | Khối tra cứu BHYT dạng bảng (Đơn chất / Phối hợp, tách hoạt chất phối hợp, thu gọn, chế độ gọn); lời dặn tác tử tra công cụ trước khi nói không có nguồn: câu chung 23/30 | Mới, theo góp ý chủ kho 03/12 |
 
-Kiểm gần nhất: pytest 2.297 qua; vitest 526 qua; ruff, tsc, oxlint, build sạch. Chưa push, chưa deploy EC2.
+Kiểm gần nhất: pytest 2.342 qua; vitest 540 qua; ruff, tsc, oxlint, build sạch. Chưa push, chưa deploy EC2.
 
 ## 17. Rủi ro
 

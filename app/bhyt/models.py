@@ -370,6 +370,61 @@ class KetQuaBHYTCa(BhytModel):
     mien_tru: str = Field(default=MIEN_TRU_BHYT_CA, max_length=MAX_CHUOI_KET_QUA_BHYT)
 
 
+MAX_BANG_CHUNG_AI_MOI_DONG = 300
+MAX_CANH_BAO_AI = 200
+NhanDinhAIBHYT = Literal["co_bang_chung", "khong_thay"]
+LoaiBanGhiAIBHYT = Literal["dien_bien", "phieu_hoi_chan", "chan_doan"]
+
+
+class BangChungAIBHYT(BhytModel):
+    """Trích dẫn đã kiểm nguyên văn; luôn chờ dược sĩ xác nhận."""
+
+    tieu_chi_id: str = Field(min_length=1, max_length=120)
+    nhan_dinh: NhanDinhAIBHYT
+    ban_ghi_id: str | None = Field(default=None, min_length=1, max_length=120)
+    loai_ban_ghi: LoaiBanGhiAIBHYT | None = None
+    trich_doan: str | None = Field(default=None, min_length=1, max_length=300)
+    nhan: Literal["AI tìm thấy, chờ dược sĩ xác nhận", "AI không thấy trong văn bản tự do"]
+
+    @model_validator(mode="after")
+    def _validate_evidence(self) -> Self:
+        """Nhãn và các trường trích dẫn phải đồng nhất với nhận định."""
+        found = self.nhan_dinh == "co_bang_chung"
+        if found:
+            if not self.ban_ghi_id or not self.loai_ban_ghi or not self.trich_doan:
+                raise ValueError("Bằng chứng thiếu bản ghi hoặc trích đoạn")
+            if self.nhan != "AI tìm thấy, chờ dược sĩ xác nhận":
+                raise ValueError("Nhãn không khớp nhận định")
+        elif (
+            any(v is not None for v in (self.ban_ghi_id, self.loai_ban_ghi, self.trich_doan))
+            or self.nhan != "AI không thấy trong văn bản tự do"
+        ):
+            raise ValueError("Không thấy bằng chứng phải để trống các trường trích dẫn")
+        return self
+
+
+class DongBHYTAI(BhytModel):
+    """Bằng chứng AI độc lập với kết luận BHYT của một dòng thuốc."""
+
+    chi_tiet_y_lenh_id: str = Field(min_length=1, max_length=120)
+    nhom: NhomDongBHYT
+    bang_chung_ai: list[BangChungAIBHYT] = Field(
+        default_factory=list, max_length=MAX_BANG_CHUNG_AI_MOI_DONG
+    )
+
+
+class KetQuaBHYTAI(BhytModel):
+    """Trạng thái và kết quả tìm trích dẫn, chỉ giữ trong bộ nhớ tiến trình."""
+
+    ca_id: str = Field(min_length=1, max_length=80)
+    trang_thai: Literal["chua_chay", "dang_chay", "xong", "loi", "tat"]
+    dong: list[DongBHYTAI] = Field(default_factory=list, max_length=MAX_DONG_CA_BHYT)
+    so_lan_goi_llm: int = Field(default=0, ge=0, le=10)
+    canh_bao: list[ChuoiNganBHYT] = Field(default_factory=list, max_length=MAX_CANH_BAO_AI)
+    mo_hinh: str | None = Field(default=None, max_length=120)
+    thoi_gian_ms: int | None = Field(default=None, ge=0)
+
+
 class BanGhiDanhMucBHYT(BaseModel):
     """Bản ghi một dòng danh mục BHYT đọc từ tệp JSONL (đầu ra B1 hoặc bản đã nạp)."""
 

@@ -856,3 +856,27 @@ export interface KetQuaBHYTCa {
   bi_cat: boolean
   mien_tru: string
 }
+
+// ---- Hợp đồng v1.11 mục 6.3: bằng chứng AI, không sửa kết quả bộ luật ----
+export interface BangChungBHYTAI {
+  tieu_chi_id: string
+  nhan_dinh: 'co_bang_chung' | 'khong_thay'
+  ban_ghi_id: string | null
+  loai_ban_ghi: 'dien_bien' | 'phieu_hoi_chan' | 'chan_doan' | null
+  trich_doan: string | null
+  nhan: 'AI tìm thấy, chờ dược sĩ xác nhận' | 'AI không thấy trong văn bản tự do'
+}
+
+export interface KetQuaBHYTAI {
+  ca_id: string
+  trang_thai: 'chua_chay' | 'dang_chay' | 'xong' | 'loi' | 'tat'
+  dong: {
+    chi_tiet_y_lenh_id: string
+    nhom: 'cho_duyet' | 'dang_dung'
+    bang_chung_ai: BangChungBHYTAI[]
+  }[]
+  so_lan_goi_llm: number
+  canh_bao: string[]
+  mo_hinh: string | null
+  thoi_gian_ms: number | null
+}

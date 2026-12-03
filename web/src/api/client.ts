@@ -12,6 +12,7 @@ import type {
   GuiPhanHoi,
   HealthResponse,
   KetQuaAI,
+  KetQuaBHYTAI,
   KetQuaBHYTCa,
   KetQuaCongThuc,
   KetQuaGoiYThuoc,
@@ -70,6 +71,8 @@ export interface ReviewApiClient {
   getBhytThuoc(hoatChatId: string, options?: { signal?: AbortSignal }): Promise<TraCuuBHYT>
   getBhytVanBan(options?: { signal?: AbortSignal }): Promise<DanhSachVanBanBHYT>
   getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa>
+  startCaseBhytAi(caId: string, options?: { chayLai?: boolean; signal?: AbortSignal }): Promise<KetQuaBHYTAI>
+  getCaseBhytAi(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTAI>
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac>
   getFormulas(options?: { signal?: AbortSignal }): Promise<DanhMucCongThuc>
   calculateFormula(ma: string, payload: TinhCongThucYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaCongThuc>
@@ -511,6 +514,19 @@ export class ApiClient implements ReviewApiClient {
 
   getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa> {
     return this.request<KetQuaBHYTCa>(`/cases/${encodeURIComponent(caId)}/bhyt`, { signal: options?.signal })
+  }
+
+  startCaseBhytAi(caId: string, options?: { chayLai?: boolean; signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    return this.request<KetQuaBHYTAI>(`/cases/${encodeURIComponent(caId)}/bhyt/ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chay_lai: Boolean(options?.chayLai) }),
+      signal: options?.signal,
+    })
+  }
+
+  getCaseBhytAi(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    return this.request<KetQuaBHYTAI>(`/cases/${encodeURIComponent(caId)}/bhyt/ai`, { signal: options?.signal })
   }
 
   checkInteractions(payload: TraTuongTacYeuCau, options?: { signal?: AbortSignal }): Promise<KetQuaTraTuongTac> {

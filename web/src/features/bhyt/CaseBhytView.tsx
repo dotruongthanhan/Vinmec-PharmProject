@@ -1,11 +1,14 @@
-import { CircleCheck, CircleHelp, CircleX, Info, TriangleAlert } from 'lucide-react'
+import { CircleCheck, CircleHelp, CircleX, Info, RotateCw, Sparkles, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { KetQuaBHYTCa, KetQuaDongBHYT, NutKetQua } from '@/api/types'
+import type { BangChungBHYTAI, KetQuaBHYTCa, KetQuaDongBHYT, NutKetQua } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { RecordId } from '@/components/ui/record-id'
 import { cn } from '@/lib/cn'
 import type { SemanticTone } from '@/lib/severity'
+import { BHYT_AI_ERROR, hasBhytAiLeaves } from './caseBhytAi'
+import { useCaseBhytAi } from './useCaseBhytAi'
 
 function conclusionTone(result: KetQuaDongBHYT): SemanticTone {
   if (result.du_lieu_chua_duyet) return 'neutral'
@@ -89,7 +92,26 @@ function BranchScope({ value }: { value: NutKetQua['noi_dung'] }) {
   )
 }
 
-function ResultNode({ node, unreviewed, roleLabel }: { node: NutKetQua; unreviewed: boolean; roleLabel?: string }) {
+function AiEvidence({ evidence }: { evidence: BangChungBHYTAI }) {
+  if (evidence.nhan_dinh === 'khong_thay') {
+    return <p className="text-xs text-fg-subtle">AI không thấy trong văn bản tự do</p>
+  }
+  const recordTypes: Record<string, string> = { dien_bien: 'Diễn biến', phieu_hoi_chan: 'Phiếu hội chẩn', chan_doan: 'Chẩn đoán' }
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-2">
+      <Badge tone="neutral" icon={<Sparkles strokeWidth={1.75} />} className="max-w-full whitespace-normal text-left">AI tìm thấy, chờ dược sĩ xác nhận</Badge>
+      <blockquote className="w-full border-l-2 border-line-strong pl-3 text-sm whitespace-pre-wrap text-fg-muted line-clamp-6 [overflow-wrap:anywhere]">{evidence.trich_doan}</blockquote>
+      <p className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-fg-subtle">
+        {evidence.loai_ban_ghi ? (Object.hasOwn(recordTypes, evidence.loai_ban_ghi) ? recordTypes[evidence.loai_ban_ghi] : evidence.loai_ban_ghi) : null}
+        {evidence.ban_ghi_id ? <RecordId id={evidence.ban_ghi_id} className="max-w-full truncate" /> : null}
+      </p>
+    </div>
+  )
+}
+
+function ResultNode({ node, unreviewed, roleLabel, evidence = [] }: {
+  node: NutKetQua; unreviewed: boolean; roleLabel?: string; evidence?: BangChungBHYTAI[]
+}) {
   const status = NODE_STATUS[node.trang_thai]
   const Icon = status.icon
   const heading = (
@@ -114,10 +136,13 @@ function ResultNode({ node, unreviewed, roleLabel }: { node: NutKetQua; unreview
           ))}
         </ul>
       ) : null}
+      {node.con.length === 0 && !node.ngoai_pham_vi ? evidence.filter((item) => item.tieu_chi_id === node.tieu_chi?.tieu_chi_id)
+        .map((item, index) => <AiEvidence key={`${item.tieu_chi_id}-${index}`} evidence={item} />) : null}
       {node.con.length > 0 ? (
         <ul className="flex min-w-0 flex-col gap-3 border-l border-line pl-3">
           {node.con.map((child, index) => (
             <ResultNode key={`${child.tieu_chi?.tieu_chi_id ?? child.phep}-${index}`} node={child} unreviewed={unreviewed}
+              evidence={node.ngoai_pham_vi ? [] : evidence}
               roleLabel={node.phep === 'mien_khi' ? index === 0 ? 'Căn cứ miễn' : 'Điều kiện bắt buộc' : undefined} />
           ))}
         </ul>
@@ -136,6 +161,35 @@ function ResultNode({ node, unreviewed, roleLabel }: { node: NutKetQua; unreview
         </details>
       ) : <>{heading}{body}</>}
     </li>
+  )
+}
+
+function BhytAiStatus({ ai }: { ai: ReturnType<typeof useCaseBhytAi> }) {
+  const status = ai.data?.trang_thai
+  const warnings = ai.data?.canh_bao ?? []
+  return (
+    <div aria-live="polite" aria-busy={ai.loading || ai.running} className="flex min-w-0 flex-col items-start gap-2 text-xs text-fg-subtle">
+      {status === 'tat' ? <p title={warnings.join('; ') || 'AI tìm bằng chứng chưa được bật'}>AI tìm bằng chứng chưa được bật</p>
+        : ai.loading ? <p>Đang tải trạng thái AI…</p> : (
+          <>
+            <Button variant="secondary" size="sm" loading={ai.running}
+              iconLeft={status === 'xong' ? <RotateCw className="size-4" strokeWidth={1.75} /> : <Sparkles className="size-4" strokeWidth={1.75} />}
+              className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left"
+              onClick={() => { void ai.start(status === 'xong') }}>
+              {ai.running ? 'AI đang đọc diễn biến…' : status === 'xong' ? 'Chạy lại' : 'AI tìm bằng chứng trong diễn biến'}
+            </Button>
+            {ai.message || status === 'loi' ? <p className="text-fg-subtle">{ai.message ?? BHYT_AI_ERROR}</p> : null}
+          </>
+        )}
+      {status !== 'tat' && warnings.length > 0 ? (
+        <div className="min-w-0 max-w-full">
+          <details>
+            <summary className="min-h-7 cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Cảnh báo ({warnings.length})</summary>
+            <ul className="flex list-disc flex-col gap-1 pl-4">{warnings.map((warning, index) => <li key={index} className="line-clamp-3 [overflow-wrap:anywhere]">{warning}</li>)}</ul>
+          </details>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -158,6 +212,10 @@ export function BhytLineDetails({ result, caseResult }: {
 }) {
   const headingId = useId()
   const treeHeadingId = useId()
+  const aiEnabled = hasBhytAiLeaves(result)
+  const ai = useCaseBhytAi(caseResult.ca_id, aiEnabled)
+  const evidence = ai.data?.trang_thai === 'xong' ? (ai.data.dong ?? []).find((row) =>
+    row.chi_tiet_y_lenh_id === result.chi_tiet_y_lenh_id && row.nhom === result.nhom)?.bang_chung_ai ?? [] : []
   if (result.ket_luan === 'khong_ap_dung') {
     return <section aria-label="Điều kiện thanh toán BHYT" className="border-t border-line pt-4 text-sm text-fg-muted"><p>{result.tom_tat}</p></section>
   }
@@ -174,6 +232,7 @@ export function BhytLineDetails({ result, caseResult }: {
         {result.du_lieu_chua_duyet ? <Badge tone="neutral"><UnreviewedMarker />dữ liệu chưa duyệt</Badge> : null}
       </div>
       <p className="text-fg">{result.tom_tat}</p>
+      {aiEnabled ? <BhytAiStatus ai={ai} /> : null}
       {catalog ? (
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-xs text-fg-subtle">Phụ lục {catalog.phu_luc} · STT {catalog.stt} · {catalog.duong_dung_van_ban}</p>
@@ -183,7 +242,7 @@ export function BhytLineDetails({ result, caseResult }: {
       {result.cay_ket_qua ? (
         <section aria-labelledby={treeHeadingId} className="flex min-w-0 flex-col gap-2">
           <h4 id={treeHeadingId} className="font-semibold text-fg">Cây kết quả</h4>
-          <ul className="flex min-w-0 flex-col gap-3"><ResultNode node={result.cay_ket_qua} unreviewed={result.du_lieu_chua_duyet} /></ul>
+          <ul className="flex min-w-0 flex-col gap-3"><ResultNode node={result.cay_ket_qua} unreviewed={result.du_lieu_chua_duyet} evidence={evidence} /></ul>
         </section>
       ) : null}
       {result.dong_ung_vien.length > 0 ? (
