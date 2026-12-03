@@ -1,0 +1,1642 @@
+- dong_id: "TT-20-2022:PL1:401:1"
+  ten_hoat_chat_van_ban: "Sorafenib"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:401:1:TC1"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:401:1:TC2"
+              - tieu_chi: "TT-20-2022:PL1:401:1:TC3"
+              - tieu_chi: "TT-20-2022:PL1:401:1:TC4"
+        ty_le: 50
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:401:1:TC5"
+          - tieu_chi: "TT-20-2022:PL1:401:1:TC6"
+        ty_le: 30
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư tế bào biểu mô gan"
+      doan_nguyen_van: "ung thư tế bào biểu mô gan"
+      tham_so:
+        icd_tien_to: ["C22.0"]
+        mo_ta_benh: "Ung thư tế bào biểu mô gan"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC2"
+      loai: chan_doan
+      mo_ta: "Ung thư biểu mô tuyến giáp biệt hóa"
+      doan_nguyen_van: "ung thư biểu mô tuyến giáp biệt hóa"
+      tham_so:
+        icd_tien_to: ["C73"]
+        mo_ta_benh: "Ung thư biểu mô tuyến giáp biệt hóa"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC3"
+      loai: muc_do_benh
+      mo_ta: "Tiến triển tại chỗ hoặc di căn"
+      doan_nguyen_van: "tiến triển tại chỗ hoặc di căn"
+      tham_so:
+        mo_ta: "Tiến triển tại chỗ hoặc di căn"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC4"
+      loai: bac_dieu_tri
+      mo_ta: "Đã thất bại điều trị với iod phóng xạ"
+      doan_nguyen_van: "đã thất bại điều trị với iod phóng xạ"
+      tham_so:
+        hoat_chat_truoc: ["iod_phong_xa"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC5"
+      loai: chan_doan
+      mo_ta: "Ung thư tế bào biểu mô thận"
+      doan_nguyen_van: "ung thư tế bào biểu mô thận"
+      tham_so:
+        icd_tien_to: ["C64"]
+        mo_ta_benh: "Ung thư tế bào biểu mô thận"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:401:1:TC6"
+      loai: muc_do_benh
+      mo_ta: "Tiến triển"
+      doan_nguyen_van: "tiến triển"
+      tham_so:
+        mo_ta: "Tiến triển"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Tỷ lệ 50% cho ung thư tế bào biểu mô gan hoặc ung thư biểu mô tuyến giáp biệt hóa tiến triển tại chỗ/di căn thất bại iod phóng xạ; 30% cho ung thư tế bào biểu mô thận tiến triển. C73 khớp ung thư tuyến giáp, thể biệt hóa cần dược sĩ đối chiếu mô bệnh học."
+
+- dong_id: "TT-20-2022:PL1:403:1"
+  ten_hoat_chat_van_ban: "Abiraterone acetate"
+  ty_le_mac_dinh: 30
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:403:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:403:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:403:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:403:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư tiền liệt tuyến"
+      doan_nguyen_van: "ung thư tiền liệt tuyến"
+      tham_so:
+        icd_tien_to: ["C61"]
+        mo_ta_benh: "Ung thư tiền liệt tuyến"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:403:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Sau khi thất bại với điều trị nội tiết"
+      doan_nguyen_van: "sau khi thất bại với điều trị nội tiết"
+      tham_so:
+        hoat_chat_truoc: ["dieu_tri_noi_tiet"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:403:1:TC3"
+      loai: bac_dieu_tri
+      mo_ta: "Sau khi thất bại với điều trị hóa trị"
+      doan_nguyen_van: "sau khi thất bại với điều trị hóa trị"
+      tham_so:
+        hoat_chat_truoc: ["hoa_tri"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:409:1"
+  ten_hoat_chat_van_ban: "Fulvestrant"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:417:1"
+  ten_hoat_chat_van_ban: "Các kháng thể gắn với interferon ở người"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:417:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:417:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:417:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:417:1:TC1"
+      loai: doi_tuong_nguoi_benh
+      mo_ta: "Trẻ em dưới 6 tuổi"
+      doan_nguyen_van: "trẻ em dưới 6 tuổi"
+      tham_so:
+        tuoi_toi_da: 6
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:417:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm trùng đường hô hấp trên cấp tính"
+      doan_nguyen_van: "nhiễm trùng đường hô hấp trên cấp tính"
+      tham_so:
+        icd_tien_to: ["J00", "J01", "J02", "J03", "J04", "J05", "J06"]
+        mo_ta_benh: "Nhiễm trùng đường hô hấp trên cấp tính"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:417:1:TC3"
+      loai: doi_tuong_nguoi_benh
+      mo_ta: "Điều trị nội trú"
+      doan_nguyen_van: "điều trị nội trú"
+      tham_so:
+        loai_dieu_tri: "noi_tru"
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:419:1"
+  ten_hoat_chat_van_ban: "Basiliximab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:420:1"
+  ten_hoat_chat_van_ban: "Glycyl funtumin (hydroclorid)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:420:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:420:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:420:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ung thư"
+      doan_nguyen_van: "điều trị ung thư"
+      tham_so:
+        icd_tien_to: ["C"]
+        mo_ta_benh: "Ung thư"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:420:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Chỉ định bổ trợ"
+      doan_nguyen_van: "chỉ định bổ trợ"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Tách mục đích 'chỉ định bổ trợ' thành tiêu chí khong_may_kiem_duoc để dược sĩ đối chiếu lâm sàng."
+
+- dong_id: "TT-20-2022:PL1:421:1"
+  ten_hoat_chat_van_ban: "Lenalidomid"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:423:1"
+  ten_hoat_chat_van_ban: "Tacrolimus"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:423:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:423:1:TC2"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:423:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:423:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:423:1:TC5"
+          - tieu_chi: "TT-20-2022:PL1:423:1:TC6"
+          - tieu_chi: "TT-20-2022:PL1:423:1:TC7"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:423:1:TC8"
+              - tieu_chi: "TT-20-2022:PL1:423:1:TC9"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:423:1:TC10"
+              - mot_trong:
+                  - tieu_chi: "TT-20-2022:PL1:423:1:TC11"
+                  - tieu_chi: "TT-20-2022:PL1:423:1:TC12"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo tờ hướng dẫn sử dụng thuốc"
+      doan_nguyen_van: "Tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán điều trị huyết học, ghép tạng của Bộ Y tế"
+      doan_nguyen_van: "Hướng dẫn chẩn đoán điều trị huyết học, ghép tạng của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC3"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Ghép tim"
+      doan_nguyen_van: "ghép tim"
+      tham_so:
+        icd_tien_to: ["Z94.1"]
+        mo_ta: "Ghép tim"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC4"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Ghép phổi"
+      doan_nguyen_van: "ghép phổi"
+      tham_so:
+        icd_tien_to: ["Z94.2"]
+        mo_ta: "Ghép phổi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC5"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Ghép tụy"
+      doan_nguyen_van: "ghép tụy"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Ghép tụy"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC6"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Ghép chi thể"
+      doan_nguyen_van: "ghép chi thể"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Ghép chi thể"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC7"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Ghép ruột"
+      doan_nguyen_van: "ghép ruột"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Ghép ruột"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC8"
+      loai: chan_doan
+      mo_ta: "Viêm thận Lupus (người lớn hoặc trẻ em)"
+      doan_nguyen_van: "viêm thận Lupus"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Viêm thận Lupus"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC9"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng đầy đủ hoặc kháng với corticoids"
+      doan_nguyen_van: "không đáp ứng đầy đủ hoặc kháng với corticoids"
+      tham_so:
+        hoat_chat_truoc: ["corticoid"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC10"
+      loai: chan_doan
+      mo_ta: "Hội chứng thận hư (người lớn hoặc trẻ em)"
+      doan_nguyen_van: "hội chứng thận hư"
+      tham_so:
+        icd_tien_to: ["N04"]
+        mo_ta_benh: "Hội chứng thận hư"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC11"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng đầy đủ hoặc kháng với corticoids"
+      doan_nguyen_van: "không đáp ứng đầy đủ hoặc kháng với corticoids"
+      tham_so:
+        hoat_chat_truoc: ["corticoid"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:423:1:TC12"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp corticoids"
+      doan_nguyen_van: "không dung nạp corticoids"
+      tham_so:
+        hoat_chat_truoc: ["corticoid"]
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Ghép tụy/chi thể/ruột trong ICD-10 WHO dùng chung Z94.8 không đặc hiệu nên để may_kiem_duoc: false. Viêm thận Lupus (thường mã cặp M32.1 + N08.5) không có mã đơn đặc hiệu nên để may_kiem_duoc: false. 'ở người lớn hoặc trẻ em' bao trùm mọi lứa tuổi nên không đặt điều kiện tuổi."
+
+- dong_id: "TT-20-2022:PL1:431:1"
+  ten_hoat_chat_van_ban: "Pinene + camphene + cineol + fenchone + borneol + anethol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:431:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:431:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:431:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:431:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị sau tán sỏi"
+      doan_nguyen_van: "điều trị sau tán sỏi"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:431:1:TC2"
+      loai: chan_doan
+      mo_ta: "Sỏi niệu quản"
+      doan_nguyen_van: "sỏi niệu quản"
+      tham_so:
+        icd_tien_to: ["N20.1"]
+        mo_ta_benh: "Sỏi niệu quản"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:431:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Kích thước sỏi < 7 mm"
+      doan_nguyen_van: "<7mm"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Kích thước sỏi < 7mm dựa trên chẩn đoán hình ảnh nên để khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:432:1"
+  ten_hoat_chat_van_ban: "Solifenacin succinate"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 70% (ty_le_mac_dinh: 70), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:440:1"
+  ten_hoat_chat_van_ban: "Rotigotine"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:470:1"
+  ten_hoat_chat_van_ban: "Phức hợp kháng yếu tố ức chế yếu tố VIII bắc cầu (Factor Eight Inhibitor Bypassing Activity - FEIBA)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:470:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:470:1:TC2"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:470:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:470:1:TC4"
+      - tieu_chi: "TT-20-2022:PL1:470:1:TC5"
+      - tieu_chi: "TT-20-2022:PL1:470:1:TC6"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ưa chảy máu nhóm A (Hemophilia A)"
+      doan_nguyen_van: "ưa chảy máu nhóm A"
+      tham_so:
+        icd_tien_to: ["D66"]
+        mo_ta_benh: "Ưa chảy máu nhóm A"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị chảy máu có kèm theo yếu tố ức chế yếu tố VIII"
+      doan_nguyen_van: "Điều trị chảy máu trên người bệnh ưa chảy máu nhóm A có kèm theo yếu tố ức chế yếu tố VIII"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC3"
+      loai: chan_doan
+      mo_ta: "Ưa chảy máu nhóm B (Hemophilia B)"
+      doan_nguyen_van: "ưa chảy máu nhóm B"
+      tham_so:
+        icd_tien_to: ["D67"]
+        mo_ta_benh: "Ưa chảy máu nhóm B"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC4"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị chảy máu có kèm theo yếu tố ức chế yếu tố IX"
+      doan_nguyen_van: "Điều trị chảy máu trên người bệnh ưa chảy máu nhóm B có kèm theo yếu tố ức chế yếu tố IX"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC5"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Chảy máu ở người bệnh không phải hemophilia có yếu tố ức chế VIII hoặc IX mắc phải"
+      doan_nguyen_van: "Điều trị chảy máu trên người bệnh khác (không phải bệnh nhân hemophilia) mà có yếu tố ức chế yếu tố VIII mắc phải hoặc yếu tố ức chế yếu tố IX mắc phải"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:470:1:TC6"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Chảy máu phẫu thuật trên người bệnh có yếu tố ức chế cần phẫu thuật"
+      doan_nguyen_van: "Điều trị chảy máu phẫu thuật trên người bệnh có kèm theo yếu tố ức chế cần được phẫu thuật"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nhánh 3 có điều kiện loại trừ 'không phải bệnh nhân hemophilia' nên để khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:480:1"
+  ten_hoat_chat_van_ban: "Tinh bột este hóa (hydroxyethyl starch)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:480:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:480:1:TC2"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:480:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:480:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:480:1:TC5"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:480:1:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Giảm thể tích tuần hoàn do mất máu cấp"
+      doan_nguyen_van: "giảm thể tích tuần hoàn do mất máu cấp"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Giảm thể tích tuần hoàn do mất máu cấp"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:480:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Sử dụng dịch truyền đơn thuần không cải thiện lâm sàng"
+      doan_nguyen_van: "khi sử dụng dịch truyền đơn thuần không cải thiện lâm sàng"
+      tham_so:
+        hoat_chat_truoc: ["dich_truyen_don_thuan"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:480:1:TC3"
+      loai: chan_doan
+      mo_ta: "Sốt xuất huyết Dengue"
+      doan_nguyen_van: "sốt xuất huyết Dengue"
+      tham_so:
+        icd_tien_to: ["A90", "A91"]
+        mo_ta_benh: "Sốt xuất huyết Dengue"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:480:1:TC4"
+      loai: muc_do_benh
+      mo_ta: "Nặng"
+      doan_nguyen_van: "nặng"
+      tham_so:
+        mo_ta: "Nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:480:1:TC5"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán và điều trị sốt xuất huyết Dengue của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán và điều trị sốt xuất huyết Dengue của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:495:1"
+  ten_hoat_chat_van_ban: "Isoprenalin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:495:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:495:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:495:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:495:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:495:1:TC1"
+      loai: cap_cuu
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:495:1:TC2"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Trụy tim mạch"
+      doan_nguyen_van: "trụy tim mạch"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Trụy tim mạch"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:495:1:TC3"
+      loai: chan_doan
+      mo_ta: "Block tim"
+      doan_nguyen_van: "block tim"
+      tham_so:
+        icd_tien_to: ["I44", "I45"]
+        mo_ta_benh: "Block tim"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:495:1:TC4"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Co thắt phế quản trong gây mê"
+      doan_nguyen_van: "co thắt phế quản trong gây mê"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Co thắt phế quản trong gây mê"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:569:1"
+  ten_hoat_chat_van_ban: "Streptokinase"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:569:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:569:1:TC2"
+          - mot_trong:
+              - tieu_chi: "TT-20-2022:PL1:569:1:TC3"
+              - tieu_chi: "TT-20-2022:PL1:569:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:569:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dùng để tiêm"
+      doan_nguyen_van: "dùng để tiêm"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:569:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Bơm rửa khoang màng phổi"
+      doan_nguyen_van: "bơm rửa khoang màng phổi"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:569:1:TC3"
+      loai: chan_doan
+      mo_ta: "Viêm màng phổi"
+      doan_nguyen_van: "viêm màng phổi"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Viêm màng phổi"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:569:1:TC4"
+      loai: chan_doan
+      mo_ta: "Mủ màng phổi"
+      doan_nguyen_van: "mủ màng phổi"
+      tham_so:
+        icd_tien_to: ["J86"]
+        mo_ta_benh: "Mủ màng phổi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Viêm màng phổi có nhiều mã ICD-10 theo căn nguyên (R09.1, J90, A15.6...) nên để may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:571:1"
+  ten_hoat_chat_van_ban: "Ticagrelor"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 70% (ty_le_mac_dinh: 70), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:572:1"
+  ten_hoat_chat_van_ban: "Urokinase"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:572:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:572:1:TC2"
+          - mot_trong:
+              - tieu_chi: "TT-20-2022:PL1:572:1:TC3"
+              - tieu_chi: "TT-20-2022:PL1:572:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:572:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dùng để tiêm"
+      doan_nguyen_van: "dùng để tiêm"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:572:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Bơm rửa khoang màng phổi"
+      doan_nguyen_van: "bơm rửa khoang màng phổi"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:572:1:TC3"
+      loai: chan_doan
+      mo_ta: "Viêm màng phổi"
+      doan_nguyen_van: "viêm màng phổi"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Viêm màng phổi"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:572:1:TC4"
+      loai: chan_doan
+      mo_ta: "Mủ màng phổi"
+      doan_nguyen_van: "mủ màng phổi"
+      tham_so:
+        icd_tien_to: ["J86"]
+        mo_ta_benh: "Mủ màng phổi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Viêm màng phổi có nhiều mã ICD-10 theo căn nguyên (R09.1, J90, A15.6...) nên để may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:578:1"
+  ten_hoat_chat_van_ban: "Fenofibrat"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:578:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:578:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:578:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị rối loạn lipid máu"
+      doan_nguyen_van: "rối loạn lipid máu"
+      tham_so:
+        icd_tien_to: ["E78"]
+        mo_ta_benh: "Rối loạn lipid máu"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:578:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản ghi 'Đối với trạm y tế xã', mã hạng dùng PK_TRAM theo quy ước."
+
+- dong_id: "TT-20-2022:PL1:586:1"
+  ten_hoat_chat_van_ban: "Bosentan"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:586:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:586:1:TC1"
+      loai: chan_doan
+      mo_ta: "Tăng áp lực động mạch phổi"
+      doan_nguyen_van: "tăng áp lực động mạch phổi"
+      tham_so:
+        icd_tien_to: ["I27.0", "I27.2"]
+        mo_ta_benh: "Tăng áp lực động mạch phổi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:588:1"
+  ten_hoat_chat_van_ban: "Prostaglandin E1"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:588:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:588:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:588:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:588:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:588:1:TC1"
+      loai: cap_cuu
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:588:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Trẻ sơ sinh"
+      doan_nguyen_van: "trẻ sơ sinh"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:588:1:TC3"
+      loai: chan_doan
+      mo_ta: "Dị tật tim bẩm sinh còn ống động mạch"
+      doan_nguyen_van: "dị tật tim bẩm sinh còn ống động mạch"
+      tham_so:
+        icd_tien_to: ["Q25.0"]
+        mo_ta_benh: "Dị tật tim bẩm sinh còn ống động mạch"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:588:1:TC4"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Mục đích mở ống động mạch"
+      doan_nguyen_van: "mở ống động mạch"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:589:1"
+  ten_hoat_chat_van_ban: "Fructose 1,6 diphosphat"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:589:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:589:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:589:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:589:1:TC4"
+      - tieu_chi: "TT-20-2022:PL1:589:1:TC5"
+      - tieu_chi: "TT-20-2022:PL1:589:1:TC6"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:589:1:TC7"
+          - tieu_chi: "TT-20-2022:PL1:589:1:TC8"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC1"
+      loai: chan_doan
+      mo_ta: "Thiếu máu cơ tim cục bộ"
+      doan_nguyen_van: "Thiếu máu cơ tim cục bộ"
+      tham_so:
+        icd_tien_to: ["I20", "I21", "I22", "I23", "I24", "I25"]
+        mo_ta_benh: "Thiếu máu cơ tim cục bộ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhồi máu cơ tim"
+      doan_nguyen_van: "nhồi máu cơ tim"
+      tham_so:
+        icd_tien_to: ["I21", "I22"]
+        mo_ta_benh: "Nhồi máu cơ tim"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC3"
+      loai: muc_do_benh
+      mo_ta: "Diện rộng giai đoạn sớm"
+      doan_nguyen_van: "diện rộng giai đoạn sớm"
+      tham_so:
+        mo_ta: "Diện rộng giai đoạn sớm"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC4"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Phẫu thuật tim thời gian tuần hoàn ngoài cơ thể"
+      doan_nguyen_van: "phẫu thuật tim thời gian tuần hoàn ngoài cơ thể"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC5"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Sốc do tai biến tim, chấn thương, chảy máu, đột quỵ hoặc nhiễm trùng nặng"
+      doan_nguyen_van: "Sốc do tai biến tim, do chấn thương, do chảy máu, do đột quỵ hoặc nhiễm trùng nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Sốc do tai biến tim, chấn thương, chảy máu, đột quỵ hoặc nhiễm trùng nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC6"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Sau phẫu thuật gan"
+      doan_nguyen_van: "Sau phẫu thuật gan"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC7"
+      loai: chan_doan
+      mo_ta: "Bỏng"
+      doan_nguyen_van: "bỏng"
+      tham_so:
+        icd_tien_to: ["T20", "T21", "T22", "T23", "T24", "T25", "T26", "T27", "T28", "T29", "T30", "T31", "T32"]
+        mo_ta_benh: "Bỏng"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:589:1:TC8"
+      loai: muc_do_benh
+      mo_ta: "Nặng"
+      doan_nguyen_van: "nặng"
+      tham_so:
+        mo_ta: "Nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:590:1"
+  ten_hoat_chat_van_ban: "Indomethacin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:590:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:590:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:590:1:TC1"
+      loai: chan_doan
+      mo_ta: "Còn ống động mạch"
+      doan_nguyen_van: "còn ống động mạch"
+      tham_so:
+        icd_tien_to: ["Q25.0"]
+        mo_ta_benh: "Còn ống động mạch"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:590:1:TC2"
+      loai: chan_doan
+      mo_ta: "Trẻ đẻ non"
+      doan_nguyen_van: "trẻ đẻ non"
+      tham_so:
+        icd_tien_to: ["P07.2", "P07.3"]
+        mo_ta_benh: "Trẻ đẻ non"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:593:1"
+  ten_hoat_chat_van_ban: "Nimodipin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:593:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:593:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:593:1:TC1"
+      loai: chan_doan
+      mo_ta: "Xuất huyết màng não do phình mạch não"
+      doan_nguyen_van: "xuất huyết màng não do phình mạch não"
+      tham_so:
+        icd_tien_to: ["I60"]
+        mo_ta_benh: "Xuất huyết màng não do phình mạch não"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:593:1:TC2"
+      loai: chan_doan
+      mo_ta: "Xuất huyết màng não do chấn thương"
+      doan_nguyen_van: "do chấn thương"
+      tham_so:
+        icd_tien_to: ["S06.6"]
+        mo_ta_benh: "Xuất huyết màng não do chấn thương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:594:1"
+  ten_hoat_chat_van_ban: "Nitric oxid (nitrogen monoxid) (NO)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:594:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:594:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:594:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:594:1:TC1"
+      loai: chan_doan
+      mo_ta: "Tăng áp lực động mạch phổi"
+      doan_nguyen_van: "tăng áp lực động mạch phổi"
+      tham_so:
+        icd_tien_to: ["I27.0", "I27.2"]
+        mo_ta_benh: "Tăng áp lực động mạch phổi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:594:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Ở trẻ em"
+      doan_nguyen_van: "ở trẻ em"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:594:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Sử dụng trong và sau phẫu thuật, can thiệp tim mạch"
+      doan_nguyen_van: "sử dụng trong và sau phẫu thuật, can thiệp tim mạch"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản chỉ ghi 'ở trẻ em' không nêu ngưỡng tuổi cụ thể nên để khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:595:1"
+  ten_hoat_chat_van_ban: "Succinic acid + nicotinamid + inosine + riboflavin natri phosphat"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:595:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:595:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:595:1:TC1"
+      loai: chan_doan
+      mo_ta: "Đột quỵ thiếu máu cục bộ"
+      doan_nguyen_van: "đột quỵ thiếu máu cục bộ"
+      tham_so:
+        icd_tien_to: ["I63"]
+        mo_ta_benh: "Đột quỵ thiếu máu cục bộ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:595:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Giai đoạn cấp tính"
+      doan_nguyen_van: "giai đoạn cấp tính"
+      tham_so:
+        mo_ta: "Giai đoạn cấp tính"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:635:1"
+  ten_hoat_chat_van_ban: "Recombinant human Epidermal Growth Factor (rhEGF)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:635:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:635:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:635:1:TC1"
+      loai: chan_doan
+      mo_ta: "Đái tháo đường"
+      doan_nguyen_van: "đái tháo đường"
+      tham_so:
+        icd_tien_to: ["E10", "E11", "E12", "E13", "E14"]
+        mo_ta_benh: "Đái tháo đường"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:635:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Tổn thương loét nặng do đái tháo đường độ 3, độ 4"
+      doan_nguyen_van: "tổn thương loét nặng do đái tháo đường độ 3, độ 4"
+      tham_so:
+        mo_ta: "Tổn thương loét nặng do đái tháo đường độ 3, độ 4"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:638:1"
+  ten_hoat_chat_van_ban: "Secukinumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:644:1"
+  ten_hoat_chat_van_ban: "Ustekinumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:650:1"
+  ten_hoat_chat_van_ban: "Gadobenic acid (dimeglumin)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:650:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:650:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Tiêm tĩnh mạch trong chụp chiếu gan"
+      doan_nguyen_van: "tiêm tĩnh mạch trong chụp chiếu gan"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:654:1"
+  ten_hoat_chat_van_ban: "Iodixanol"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:685:1"
+  ten_hoat_chat_van_ban: "Rabeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:685:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:685:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:685:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:685:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo tờ hướng dẫn sử dụng thuốc"
+      doan_nguyen_van: "tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:685:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:685:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa dạ dày tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:685:2"
+  ten_hoat_chat_van_ban: "Rabeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:685:2:TC1"
+      - tieu_chi: "TT-20-2022:PL1:685:2:TC2"
+      - tieu_chi: "TT-20-2022:PL1:685:2:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:685:2:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo tờ hướng dẫn sử dụng thuốc"
+      doan_nguyen_van: "tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:685:2:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:685:2:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa dạ dày tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:736:1"
+  ten_hoat_chat_van_ban: "L-Omithin - L- aspartat"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:736:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:736:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:736:1:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh não do gan"
+      doan_nguyen_van: "bệnh não do gan"
+      tham_so:
+        icd_tien_to: ["K72"]
+        mo_ta_benh: "Bệnh não do gan"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:736:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Từ giai đoạn 2 trở lên theo phân loại West Haven"
+      doan_nguyen_van: "từ giai đoạn 2 trở lên theo hệ thống phân loại West Haven"
+      tham_so:
+        mo_ta: "Từ giai đoạn 2 trở lên theo phân loại West Haven"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:755:2"
+  ten_hoat_chat_van_ban: "Methyl prednisolon"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:755:2:TC1"
+        - tieu_chi: "TT-20-2022:PL1:755:2:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:755:2:TC1"
+      loai: cap_cuu
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:755:2:TC2"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Phản vệ"
+      doan_nguyen_van: "phản vệ"
+      tham_so:
+        icd_tien_to: ["T78.0", "T78.2", "T80.5", "T88.6"]
+        mo_ta: "Phản vệ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:762:1"
+  ten_hoat_chat_van_ban: "Somatropin"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC5"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC6"
+            ty_le: 70
+          - tieu_chi: "TT-20-2022:PL1:762:1:TC7"
+            ty_le: 50
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC1"
+      loai: chan_doan
+      mo_ta: "Thiếu hụt hormon tăng trưởng"
+      doan_nguyen_van: "thiếu hụt hormon tăng trưởng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Thiếu hụt hormon tăng trưởng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC2"
+      loai: chan_doan
+      mo_ta: "Trẻ em sinh ra nhỏ hơn so với tuổi thai"
+      doan_nguyen_van: "trẻ em sinh ra nhỏ hơn so với tuổi thai"
+      tham_so:
+        icd_tien_to: ["P05.1"]
+        mo_ta_benh: "Trẻ em sinh ra nhỏ hơn so với tuổi thai"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC3"
+      loai: chan_doan
+      mo_ta: "Hội chứng Turner"
+      doan_nguyen_van: "hội chứng Turner"
+      tham_so:
+        icd_tien_to: ["Q96"]
+        mo_ta_benh: "Hội chứng Turner"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC4"
+      loai: chan_doan
+      mo_ta: "Chậm tăng trưởng do suy thận mãn"
+      doan_nguyen_van: "chậm tăng trưởng do suy thận mãn"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Chậm tăng trưởng do suy thận mãn"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC5"
+      loai: chan_doan
+      mo_ta: "Hội chứng Prader-Willi"
+      doan_nguyen_van: "hội chứng Prader-Willi"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Hội chứng Prader-Willi"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC6"
+      loai: doi_tuong_nguoi_benh
+      mo_ta: "Trẻ em dưới 16 tuổi"
+      doan_nguyen_van: "trẻ em dưới 16 tuổi"
+      tham_so:
+        tuoi_toi_da: 16
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:762:1:TC7"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các đối tượng còn lại (từ 16 tuổi trở lên)"
+      doan_nguyen_van: "các đối tượng còn lại"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Thiếu hụt hormon tăng trưởng (E23.0 rộng hơn) và hội chứng Prader-Willi (Q87.1 rộng hơn) không có mã đơn đặc hiệu trong ICD-10 WHO nên để may_kiem_duoc: false. Tỷ lệ 70% cho trẻ < 16 tuổi, 50% cho các đối tượng còn lại."
+
+- dong_id: "TT-20-2022:PL1:778:1"
+  ten_hoat_chat_van_ban: "Dapagliflozin"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 70% (ty_le_mac_dinh: 70), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:779:1"
+  ten_hoat_chat_van_ban: "Empagliflozin"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 70% (ty_le_mac_dinh: 70), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:786:1"
+  ten_hoat_chat_van_ban: "Insulin analog tác dụng nhanh, ngắn (Aspart, Lispro, Glulisine)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:786:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:786:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản ghi 'tại trạm y tế xã', mã hạng dùng PK_TRAM theo quy ước."
+
+- dong_id: "TT-20-2022:PL1:788:1"
+  ten_hoat_chat_van_ban: "Insulin analog trộn, hỗn hợp"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:788:1:TC1"
+            ty_le: 50
+          - tieu_chi: "TT-20-2022:PL1:788:1:TC2"
+            ty_le: 100
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:788:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:788:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dạng trộn, hỗn hợp giữa insulin Degludec và insulin Aspart"
+      doan_nguyen_van: "dạng trộn, hỗn hợp giữa insulin Degludec và insulin Aspart"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:788:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các dạng insulin analog trộn, hỗn hợp còn lại"
+      doan_nguyen_van: "các dạng còn lại"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:788:1:TC3"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nhánh tỷ lệ 50% cho dạng Degludec + Aspart và 100% cho các dạng còn lại; điều kiện cấp phát tại trạm y tế xã (PK_TRAM) bọc bằng chi_ap_dung_tai."
+
+- dong_id: "TT-20-2022:PL1:789:1"
+  ten_hoat_chat_van_ban: "Insulin người tác dụng nhanh, ngắn"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:789:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:789:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản ghi 'tại trạm y tế xã', mã hạng dùng PK_TRAM theo quy ước."
+
+- dong_id: "TT-20-2022:PL1:790:1"
+  ten_hoat_chat_van_ban: "Insulin người tác dụng trung bình, trung gian"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:790:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:790:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản ghi 'tại trạm y tế xã', mã hạng dùng PK_TRAM theo quy ước."
+
+- dong_id: "TT-20-2022:PL1:791:1"
+  ten_hoat_chat_van_ban: "Insulin người trộn, hỗn hợp"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:791:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:791:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Văn bản ghi 'tại trạm y tế xã', mã hạng dùng PK_TRAM theo quy ước."
+
+- dong_id: "TT-20-2022:PL1:809:1"
+  ten_hoat_chat_van_ban: "Alglucosidase alfa"
+  ty_le_mac_dinh: 30
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 30% (ty_le_mac_dinh: 30), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:810:1"
+  ten_hoat_chat_van_ban: "Immune globulin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC4"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC5"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC6"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC7"
+      - tieu_chi: "TT-20-2022:PL1:810:1:TC8"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC9"
+          - mot_trong:
+              - tieu_chi: "TT-20-2022:PL1:810:1:TC10"
+              - tieu_chi: "TT-20-2022:PL1:810:1:TC11"
+              - tieu_chi: "TT-20-2022:PL1:810:1:TC12"
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC13"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC14"
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC15"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC16"
+          - tieu_chi: "TT-20-2022:PL1:810:1:TC17"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC1"
+      loai: chan_doan
+      mo_ta: "Xuất huyết giảm tiểu cầu tự miễn"
+      doan_nguyen_van: "xuất huyết giảm tiểu cầu tự miễn"
+      tham_so:
+        icd_tien_to: ["D69.3"]
+        mo_ta_benh: "Xuất huyết giảm tiểu cầu tự miễn"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng với corticoid"
+      doan_nguyen_van: "không đáp ứng với corticoid"
+      tham_so:
+        hoat_chat_truoc: ["corticoid"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC3"
+      loai: chan_doan
+      mo_ta: "Hội chứng Guillain Barre"
+      doan_nguyen_van: "hội chứng Guillain Barre"
+      tham_so:
+        icd_tien_to: ["G61.0"]
+        mo_ta_benh: "Hội chứng Guillain Barre"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC4"
+      loai: chan_doan
+      mo_ta: "Bệnh Kawasaki"
+      doan_nguyen_van: "bệnh Kawasaki"
+      tham_so:
+        icd_tien_to: ["M30.3"]
+        mo_ta_benh: "Bệnh Kawasaki"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC5"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị nhiễm trùng nặng có giảm IgG"
+      doan_nguyen_van: "điều trị nhiễm trùng nặng có giảm IgG"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC6"
+      loai: chan_doan
+      mo_ta: "Thiếu hụt IgG (điều trị thay thế)"
+      doan_nguyen_van: "thiếu hụt IgG"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Thiếu hụt IgG"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC7"
+      loai: chan_doan
+      mo_ta: "Bệnh tay-chân-miệng"
+      doan_nguyen_van: "bệnh tay-chân-miệng"
+      tham_so:
+        icd_tien_to: ["B08.4"]
+        mo_ta_benh: "Bệnh tay-chân-miệng"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC8"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị phơi nhiễm sởi"
+      doan_nguyen_van: "điều trị phơi nhiễm sởi"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC9"
+      loai: chan_doan
+      mo_ta: "Điều trị sởi"
+      doan_nguyen_van: "điều trị sởi"
+      tham_so:
+        icd_tien_to: ["B05"]
+        mo_ta_benh: "Sởi"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC10"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Tình trạng nhiễm trùng nặng"
+      doan_nguyen_van: "tình trạng nhiễm trùng nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Tình trạng nhiễm trùng nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC11"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Tình trạng suy hô hấp tiến triển nhanh"
+      doan_nguyen_van: "tình trạng suy hô hấp tiến triển nhanh"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Tình trạng suy hô hấp tiến triển nhanh"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC12"
+      loai: chan_doan
+      mo_ta: "Viêm não"
+      doan_nguyen_van: "viêm não"
+      tham_so:
+        icd_tien_to: ["B05.0", "G04", "G05"]
+        mo_ta_benh: "Viêm não"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC13"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị sởi của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị sởi của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC14"
+      loai: chan_doan
+      mo_ta: "Hội chứng viêm đa hệ thống liên quan COVID-19 ở trẻ em (MIS-C)"
+      doan_nguyen_van: "Hội chứng viêm đa hệ thống liên quan COVID-19 ở trẻ em (MIS-C)"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Hội chứng viêm đa hệ thống liên quan COVID-19 ở trẻ em (MIS-C)"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC15"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 ở trẻ em của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 ở trẻ em của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC16"
+      loai: chan_doan
+      mo_ta: "Hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19"
+      doan_nguyen_van: "hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:810:1:TC17"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Thiếu hụt IgG (D80 rộng hơn), MIS-C và hội chứng giảm tiểu cầu/huyết khối sau vắc xin COVID-19 để may_kiem_duoc: false để dược sĩ kiểm chứng."
+
+- dong_id: "TT-20-2022:PL1:823:1"
+  ten_hoat_chat_van_ban: "Tolperison"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:823:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:823:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị co cứng cơ sau đột quỵ"
+      doan_nguyen_van: "co cứng cơ sau đột quỵ"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
