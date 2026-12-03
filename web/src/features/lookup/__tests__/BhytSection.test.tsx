@@ -94,16 +94,17 @@ describe('BhytSectionView', () => {
 
     const donChatPos = html.indexOf('Đơn chất')
     const phoiHopPos = html.indexOf('Phối hợp')
-    const comboTextPos = html.indexOf('Metformin + Glibenclamid')
+    const comboTextPos = html.indexOf('>Glibenclamid</div>')
 
     expect(donChatPos).toBeGreaterThan(-1)
     expect(phoiHopPos).toBeGreaterThan(donChatPos)
     expect(comboTextPos).toBeGreaterThan(phoiHopPos)
-    expect(html).toContain('Thành phần:')
-    expect(html).toContain('Metformin + Glibenclamid')
+    expect(html).not.toContain('Thành phần:')
+    expect(html).toContain('>Hoạt chất tra</th>')
+    expect(html).toContain('>Phối hợp với</th>')
   })
 
-  it('hiện "Một trong các dạng" cho dòng dang_thay_the và "Thành phần chưa nhận diện" cùng nhãn trung tính khi thiếu thành phần', () => {
+  it('hiện "Một trong các dạng" và tooltip trung tính khi thành phần chưa ánh xạ', () => {
     const isosorbide = buildMockBhytThuoc('isosorbide')!
     expect(isosorbide.don_chat).toHaveLength(2)
     expect(isosorbide.phoi_hop).toHaveLength(0)
@@ -125,7 +126,7 @@ describe('BhytSectionView', () => {
       <BhytSectionView data={albumin} loading={false} error={null} onRetry={noop} />,
     )
     expect(albHtml).toContain('Phối hợp (1)')
-    expect(albHtml).toContain('Thành phần chưa nhận diện:')
+    expect(albHtml).toContain('Thành phần chưa ánh xạ: immuno globulin')
     expect(albHtml).toContain('immuno globulin')
     expect(albHtml).toContain('Ánh xạ hoạt chất chưa đủ')
     expect(albHtml).toContain('bg-neutral-bg')
@@ -155,7 +156,7 @@ describe('BhytSectionView', () => {
     const partialHtml = renderToStaticMarkup(
       <BhytSectionView data={partialNoPending} loading={false} error={null} onRetry={noop} />,
     )
-    expect(partialHtml).toContain('Thành phần chưa nhận diện:')
+    expect(partialHtml).toContain('Thành phần chưa ánh xạ: than hoạt')
     expect(partialHtml).toContain('than hoạt')
     expect(partialHtml).toContain('Ánh xạ hoạt chất chưa đủ')
     expect(partialHtml).not.toContain('Một trong các dạng:')
@@ -166,14 +167,14 @@ describe('BhytSectionView', () => {
     const albuminHtml = renderToStaticMarkup(
       <BhytSectionView data={albumin} loading={false} error={null} onRetry={noop} />,
     )
-    expect(albuminHtml).toContain('Tỷ lệ thanh toán của thuốc: 70 %')
+    expect(albuminHtml).toContain('70%')
     expect(albuminHtml).toContain('chưa tính mức hưởng của thẻ')
 
     const trastuzumab = buildMockBhytThuoc('trastuzumab')!
     const trastuzumabHtml = renderToStaticMarkup(
       <BhytSectionView data={trastuzumab} loading={false} error={null} onRetry={noop} />,
     )
-    expect(trastuzumabHtml).toContain('Tỷ lệ theo chỉ định: 60 %, 50 % – xem điều kiện')
+    expect(trastuzumabHtml).toContain('50–60% theo nhánh')
     expect(trastuzumabHtml).toContain('chưa tính mức hưởng của thẻ')
 
     // Dự phòng khi máy chủ không gửi ty_le_cac_gia_tri nhưng ghi chú có các mức % theo nhánh.
@@ -195,16 +196,17 @@ describe('BhytSectionView', () => {
     const fallbackHtml = renderToStaticMarkup(
       <BhytSectionView data={branchWithoutList} loading={false} error={null} onRetry={noop} />,
     )
-    expect(fallbackHtml).toContain('Tỷ lệ theo chỉ định: 60 %, 50 % – xem điều kiện')
+    expect(fallbackHtml).toContain('50–60% theo nhánh')
     expect(fallbackHtml).toContain('chưa tính mức hưởng của thẻ')
   })
 
-  it('hiện nguyên văn ghi chú trong khung trích dẫn, không có thì hiện "Không có điều kiện riêng" và thoát HTML an toàn', () => {
+  it('hiện ghi chú tóm tắt, chờ mở khung trích dẫn, không có thì hiện gạch ngang và thoát HTML an toàn', () => {
     const albumin = buildMockBhytThuoc('albumin')!
     const albuminHtml = renderToStaticMarkup(
       <BhytSectionView data={albumin} loading={false} error={null} onRetry={noop} />,
     )
-    expect(albuminHtml).toContain('<blockquote')
+    expect(albuminHtml).not.toContain('<blockquote')
+    expect(albuminHtml).toContain('aria-expanded="false"')
     expect(albuminHtml).toContain(
       'Quỹ bảo hiểm y tế thanh toán 70% trong trường hợp: nồng độ albumin máu ≤ 2,5 g/dl, hoặc sốc, hoặc hội chứng suy hô hấp tiến triển.',
     )
@@ -213,7 +215,8 @@ describe('BhytSectionView', () => {
     const isoHtml = renderToStaticMarkup(
       <BhytSectionView data={isosorbide} loading={false} error={null} onRetry={noop} />,
     )
-    expect(isoHtml).toContain('Không có điều kiện riêng')
+    expect(isoHtml).toContain('>—</td>')
+    expect(isoHtml).not.toContain('aria-expanded')
     expect(isoHtml).toContain('Uống, đặt dưới lưỡi')
     expect(isoHtml).toContain('Tiêm, khí dung, xịt')
 
@@ -241,17 +244,17 @@ describe('BhytSectionView', () => {
     expect(albHtml).not.toContain('Phải hội chẩn trước khi dùng (trừ cấp cứu)')
   })
 
-  it('hiện 4 hạng cơ sở bằng biểu tượng kèm chữ ở Phụ lục I, ẩn phần này ở Phụ lục II, và hiện trang khi có', () => {
+  it('hiện 4 hạng cơ sở bằng biểu tượng có nhãn ở Phụ lục I, không phân hạng ở Phụ lục II', () => {
     const albumin = buildMockBhytThuoc('albumin')!
     const pl1Html = renderToStaticMarkup(
       <BhytSectionView data={albumin} loading={false} error={null} onRetry={noop} />,
     )
-    expect(pl1Html).toContain('Phụ lục I · STT 463 · trang 37')
-    expect(pl1Html).toContain('Cơ sở được dùng:')
-    expect(pl1Html).toContain('Hạng ĐB, I: Được dùng')
-    expect(pl1Html).toContain('Hạng II: Được dùng')
-    expect(pl1Html).toContain('Hạng III, IV: Được dùng')
-    expect(pl1Html).toContain('PK, trạm: Không dùng')
+    expect(pl1Html).toContain('PL I · 463')
+    expect(pl1Html).toContain('Nơi được dùng')
+    expect(pl1Html).toContain('aria-label="Hạng ĐB, I: được dùng"')
+    expect(pl1Html).toContain('aria-label="Hạng II: được dùng"')
+    expect(pl1Html).toContain('aria-label="Hạng III, IV: được dùng"')
+    expect(pl1Html).toContain('aria-label="PK, trạm: không dùng"')
     expect(pl1Html).toContain('<svg')
 
     const pl2Data = makeBhytPayload({
@@ -274,7 +277,8 @@ describe('BhytSectionView', () => {
     const pl2Html = renderToStaticMarkup(
       <BhytSectionView data={pl2Data} loading={false} error={null} onRetry={noop} />,
     )
-    expect(pl2Html).toContain('Phụ lục II · STT 12')
+    expect(pl2Html).toMatch(/<td\b[^>]*>II<\/td><td\b[^>]*>12<\/td>/)
+    expect(pl2Html).toContain('Không phân hạng (PL II)')
     expect(pl2Html).not.toContain('· trang ')
     expect(pl2Html).not.toContain('Cơ sở được dùng')
     expect(pl2Html).not.toContain('Hạng ĐB, I')
@@ -317,7 +321,7 @@ describe('BhytSectionView', () => {
       <BhytSectionView data={pendingMappingByPart} loading={false} error={null} onRetry={noop} />,
     )
     expect(byPartHtml).toContain('Ánh xạ hoạt chất chờ duyệt')
-    expect(byPartHtml).toContain('Dữ liệu chưa được dược sĩ duyệt')
+    expect(byPartHtml).not.toContain('Dữ liệu chưa được dược sĩ duyệt')
   })
 
   it('xử lý đủ các trạng thái: đang tải, 503 chưa nạp, không thuộc danh mục (0 và >0 chưa ánh xạ), và lỗi có nút thử lại', () => {
