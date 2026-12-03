@@ -786,6 +786,22 @@ Theo quy ước chọn agent của chủ kho (27/11):
 - Mốc 2 cần dược sĩ duyệt tiêu chí và đáp án.
 - Vì dược sĩ là điểm nghẽn (100% bảng luật plan 1.8 vẫn chưa được duyệt), tập đợt đầu nên giữ nhỏ.
 
+### 16.1. Tiến độ so với plan (cập nhật 03/12/2026)
+
+| Đợt | Trạng thái | Đã làm | Lệch so với plan |
+| :-: | :-: | :--- | :--- |
+| B0 | ✅ | Q0–Q3 chốt (mục 18), hợp đồng v1.11, brief | – |
+| B1 | ✅ | Khung Phụ lục I, II từ HTML TT 20; ánh xạ hoạt chất; tệp mô tả dữ liệu | – |
+| B2 | ✅ `86d3a9e` | DDL `db/bhyt.sql`, store, `GET /api/bhyt/*`, nhóm `bhyt` trong `tra_thuoc`, khối BHYT ở trang tra cứu | – |
+| B3 | ✅ `6fda620` | 228 dòng có điều kiện → 476 tiêu chí (agy Hydrogen dịch từng phần, Claude kiểm) | **Dược sĩ chưa duyệt** (không liên lạc được): kiểm tự động + Claude đọc tay + nhãn "chưa được dược sĩ duyệt" |
+| B4 | ✅ `6fda620`, `1c7d986` | Bộ chấm `app/bhyt/evaluator.py`, `GET /api/cases/{ca_id}/bhyt`; `phieu_hoi_chan`, `doi_tuong_thanh_toan` lên RDS; 17 ca BHYT, **17/17 đúng kết luận và lý do** | Không có bảng lưu kết quả, không có `POST` chạy lại và bảng phản hồi BHYT: kết quả tính khi gọi |
+| B5 | ✅ `270d6af` | Nhãn BHYT dưới tên thuốc trong bảng y lệnh (theo Q2: hiện trực tiếp), đoạn "Điều kiện thanh toán BHYT" trong ngăn mở rộng (nguyên văn, cây kết quả), mục "Tra cứu BHYT" ở thanh bên; API gửi `dong_meta` | Thay thẻ "BHYT (n)" (11.3) bằng nhãn trong dòng theo Q2. **Chưa có** ngăn hai cột và nút phản hồi BHYT |
+| B6 | ⏸ hoãn | – | Chờ chủ kho mở Q13 |
+| B7 | ✅ `95310e7`, `ec20c56` | Trợ lý trong ca đọc kết quả BHYT; 10 câu `loai: bhyt`; ERD; đánh giá thật: co_dinh 7/10, agentic 6/10, **6/6 câu theo ca đạt** (co_dinh), tấn công lọt 0 | Câu hỏi **chung** về BHYT chưa tra được danh mục: chế độ chung đi bộ hỏi cũ không công cụ. Chủ kho chọn 03/12: **bật vòng tác tử cho chế độ chung** (đợt B7b) |
+| B7b | ✅ | Hỏi chung chạy vòng tác tử có công cụ, đường lui `agent.che_do_chung: co_dinh`. Câu BHYT agentic 5→8/10; 30 câu chung 23 (cũ) vs 22 (mới) | Mới, ngoài plan gốc. Tác tử đôi khi trả "không có nguồn" mà không gọi công cụ |
+
+Kiểm gần nhất: pytest 2.279 qua; vitest 511 qua; ruff, tsc, oxlint, build sạch. Chưa push, chưa deploy EC2.
+
 ## 17. Rủi ro
 
 | Rủi ro | Cách giảm |

@@ -118,6 +118,7 @@ def test_agent_global_uses_verified_honest_answer(scope: str) -> None:
     )
     agent = make_agent_asker(llm)
     agent._global_asker = make_case_asker(llm)
+    agent._che_do_chung = "co_dinh"
     result = agent.ask_global([], {}, "cho tôi bảng thống kê")
     assert result.trang_thai == ("ngoai_pham_vi" if scope == "ngoai" else "khong_co_nguon")
     assert "y lệnh" in result.noi_dung

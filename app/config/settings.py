@@ -239,6 +239,7 @@ class AgentSettings(BaseModel):
     max_turns: int = Field(gt=0)
     max_attempts: int = Field(gt=0)
     max_synthesis_attempts: int = Field(gt=0)
+    che_do_chung: Literal["tac_tu", "co_dinh"] = "tac_tu"
 
 
 class LLMSettings(BaseModel):

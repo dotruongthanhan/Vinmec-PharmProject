@@ -38,6 +38,7 @@ generation:
   stream: false                     # đầu ra là JSON theo lược đồ, phải kiểm chứng xong mới hiển thị
 
 agent:
+  che_do_chung: tac_tu              # co_dinh để dùng bộ hỏi chung cũ
   max_turns: 5                      # số lượt gọi công cụ ở ô hỏi thêm
   max_attempts: 3                   # thử lại khi nhà cung cấp lỗi
   max_synthesis_attempts: 2         # số lần tổng hợp lại khi kiểm chứng trượt

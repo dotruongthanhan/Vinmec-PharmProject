@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.minh_hoa.models import BoDuLieu
 from app.core.types import Chunk
+from app.deid.known import GiaTriDinhDanh
 from app.deid.session import DeidSession
 from app.domain.models import CaBenh
 from app.orchestration.ai_review import AiRunResult
@@ -60,6 +61,7 @@ class ToolContext:
     cac_ca: tuple[CaBenh, ...] = ()
     cac_ket_qua: Mapping[str, KetQuaThamDinh] = field(default_factory=dict)
     deid_session: DeidSession | None = None
+    dinh_danh_chung: tuple[GiaTriDinhDanh, ...] | None = None
 
 
 class Tool(ABC):

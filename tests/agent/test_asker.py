@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -59,6 +59,7 @@ def _make_asker(
     llm: FakeLLM | None,
     *,
     global_asker: _SpyAsker | None = None,
+    che_do_chung: Literal["tac_tu", "co_dinh"] = "tac_tu",
 ) -> AgenticAsker:
     container = build_container("test")
     reg = DanhMucCongCu()
@@ -72,6 +73,7 @@ def _make_asker(
         case_settings=container.settings.case_context,
         renal_rules=container.renal_rules,
         max_turns=5,
+        che_do_chung=che_do_chung,
     )
 
 
@@ -101,7 +103,7 @@ def test_ask_global_delegates_to_legacy_global_asker() -> None:
     case = load_case(DEMO_02_PATH)
     rule = run_case(case, container.renal_rules)
     spy = _SpyAsker(AskResult(trang_thai="ok", noi_dung="Tổng quan từ spy."))
-    asker = _make_asker(FakeLLM([]), global_asker=spy)
+    asker = _make_asker(FakeLLM([]), global_asker=spy, che_do_chung="co_dinh")
     result = asker.ask_global([case], {case.ca_id: rule}, "Ca nào cần xem lại liều?")
     assert len(spy.global_calls) == 1
     assert result.trang_thai == "ok"
@@ -110,7 +112,7 @@ def test_ask_global_delegates_to_legacy_global_asker() -> None:
 
 def test_ask_global_returns_unsupported_without_global_asker() -> None:
     case = load_case(DEMO_02_PATH)
-    asker = _make_asker(FakeLLM([]))
+    asker = _make_asker(FakeLLM([]), che_do_chung="co_dinh")
     result = asker.ask_global([case], {}, "Ca nào cần chú ý?")
     assert result.trang_thai == "chua_san_sang"
     assert "chưa hỗ trợ" in result.noi_dung

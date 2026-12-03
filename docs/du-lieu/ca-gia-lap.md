@@ -642,4 +642,21 @@ Không thay đổi tệp nguồn, trường hay số dòng của các bộ dữ 
 
 Bộ BHYT dùng cấu trúc ca demo; các trường bổ sung gồm `phieu_hoi_chan[]` (`phieu_hoi_chan_id`, `thoi_diem`, `ly_do`, `thanh_phan_vai_tro`, `ket_luan`, `hoat_chat_ids`) và `y_lenh_cho_duyet.chi_tiet[].doi_tuong_thanh_toan`. Có 1 phiếu hội chẩn trong 17 ca. Đợt sửa này không đổi tệp ca, trường hay số bản ghi nguồn.
 
+### Nạp riêng cho đánh giá hỏi đáp 03/12/2026 – BHYT-B7
+
+`app.eval.hoi_dap.load_evaluation_cases` giữ 66 ca mặc định và chỉ gộp các tệp
+`data/mock/bhyt/BHYT-*.json` được câu hỏi chế độ `ca` tham chiếu; thêm thư mục BHYT vào
+đường tra định danh khi chấm. Không đổi `read_cases()` hoặc nguồn ca mặc định của app.
+Không đổi trường, tệp hay số ca nguồn (17 ca BHYT); bộ câu hỏi BHYT dùng 6 ca, nên lượt
+nạp đánh giá bộ này có 72 ca trong bộ nhớ, trong đó 6 ca được tham chiếu.
+
+Lệnh kiểm: `uv run python -m app.eval.hoi_dap --cau-hoi data/gold/hoi_dap/cau_hoi_bhyt_v1.jsonl --dry-run`.
+Lệnh chỉ đọc tệp, xác nhận 10 câu và 6 ca, không dựng container hoặc gọi LLM.
+
 Kiểm tra ngoại tuyến: `uv run --offline --no-sync --no-env-file python -m app.db load cases --dry-run` (66 người bệnh, 93 đợt, 228 y lệnh); thêm `--chi-thu-muc bhyt` cho 17 người bệnh, 17 đợt, 17 y lệnh và 1 phiếu. Che định danh ở chế độ DB đọc hành chính trực tiếp từ DB; kiểm thử dùng hàng ánh xạ trong bộ nhớ, kiểm cả 66 ca cũ và 17 ca BHYT, không kết nối DB thật.
+
+### Che định danh hỏi chung 03/12/2026 – BHYT-B7b
+
+Hai bộ hỏi chung dùng chung hàm dựng tóm tắt và phiên che định danh nhiều ca. Nguồn tệp tra thêm các thư mục `app.case_dirs_bo_sung`; bộ đánh giá truyền danh sách định danh đã lấy từ đúng thư mục ca vào tác tử. Tóm tắt tác tử che cả định danh đã biết và định danh theo mẫu, chỉ hiện mã `HS-`, `DEMO-`, `BHYT-` ở nhãn mã ca; có thông báo nếu rút gọn theo `case_context.max_chars`.
+
+Không đổi trường hoặc số bản ghi nguồn: 66 ca mặc định và 17 ca BHYT. Không tải hay ghi lại tệp ca. Lệnh kiểm bằng LLM giả: `uv run pytest -q tests/agent/test_ask_global.py`; nghiệm thu toàn bộ: `uv run ruff check app tests`, `uv run pytest -q`.

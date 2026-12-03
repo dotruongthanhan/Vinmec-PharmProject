@@ -354,6 +354,7 @@ class Container:
             case_settings=self.settings.case_context,
             renal_rules=self.renal_rules,
             max_turns=self.settings.agent.max_turns,
+            che_do_chung=self.settings.agent.che_do_chung,
         )
 
 

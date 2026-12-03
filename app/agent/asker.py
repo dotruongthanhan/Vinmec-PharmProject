@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from langsmith import tracing_context
 
@@ -16,6 +16,7 @@ from app.agent.tools.policy import ChinhSachCongCu
 from app.agent.tools.registry import DanhMucCongCu
 from app.config.settings import CaseContextSettings
 from app.core.interfaces import LLMClient
+from app.deid.known import GiaTriDinhDanh
 from app.domain.models import CaBenh
 from app.orchestration.ai_review import AiRunResult
 from app.orchestration.ask import ERROR_MESSAGE, NOT_READY_MESSAGE, AskResult
@@ -41,11 +42,7 @@ class _GlobalAsker(Protocol):
 
 
 class AgenticAsker:
-    """Điều phối hỏi đáp bằng đồ thị LangGraph (chế độ ca).
-
-    Chế độ chung chưa có đồ thị riêng: chuyển thẳng cho bộ hỏi chung của luồng cũ
-    (định tuyến ở mức engine, không phải công cụ của agent).
-    """
+    """Điều phối hỏi đáp theo ca và hỏi chung bằng cùng đồ thị LangGraph."""
 
     def __init__(
         self,
@@ -58,6 +55,7 @@ class AgenticAsker:
         renal_rules: RenalRuleBook | None = None,
         max_turns: int = 5,
         timeout_seconds: float = DEFAULT_AGENT_TIMEOUT_SECONDS,
+        che_do_chung: Literal["tac_tu", "co_dinh"] = "tac_tu",
     ) -> None:
         self._llm = llm
         self._danh_muc = danh_muc
@@ -68,6 +66,7 @@ class AgenticAsker:
         self._renal_rules = renal_rules
         self._max_turns = max(1, max_turns)
         self._timeout_seconds = timeout_seconds
+        self._che_do_chung = che_do_chung
         self._graph: Any = (
             dung_do_thi_hoi_dap(
                 llm=llm,
@@ -134,6 +133,12 @@ class AgenticAsker:
             ai_result=ai_result,
             nhan_dinh_id=nhan_dinh_id,
         )
+        return self._invoke_graph(ctx, cleaned_question, perf_start)
+
+    def _invoke_graph(
+        self, ctx: ToolContext, cleaned_question: str, perf_start: float
+    ) -> AskResult:
+        """Chạy đồ thị với cùng ngân sách công cụ và cách trả lỗi cho hai chế độ."""
         gateway = ToolGateway(
             self._danh_muc,
             self._chinh_sach,
@@ -179,8 +184,9 @@ class AgenticAsker:
         lich_su: list[tuple[str, str]] | None = None,
         *,
         vai_tro: str = "duoc_si_ls",
+        dinh_danh_chung: Sequence[GiaTriDinhDanh] | None = None,
     ) -> AskResult:
-        """Chế độ chung tạm thời chuyển thẳng cho bộ hỏi chung của luồng cũ."""
+        """Hỏi chung bằng tác tử; chỉ dùng bộ cũ khi cờ cấu hình chọn co_dinh."""
         perf_start = time.perf_counter()
         cleaned_question = cau_hoi.strip()
         if not 1 <= len(cleaned_question) <= 1000:
@@ -193,7 +199,20 @@ class AgenticAsker:
                 thoi_gian_ms=int((time.perf_counter() - perf_start) * 1000.0),
             )
 
-        del vai_tro
+        if self._che_do_chung == "tac_tu":
+            ctx = ToolContext(
+                vai_tro=vai_tro,
+                che_do="chung",
+                han_chot=time.monotonic() + self._timeout_seconds,
+                cau_hoi_goc=cleaned_question,
+                lich_su_goc=tuple(lich_su or ()),
+                ca=None,
+                cac_ca=tuple(cases),
+                cac_ket_qua=dict(results),
+                dinh_danh_chung=tuple(dinh_danh_chung) if dinh_danh_chung is not None else None,
+            )
+            return self._invoke_graph(ctx, cleaned_question, perf_start)
+
         if self._global_asker is None:
             return AskResult(
                 trang_thai="chua_san_sang",

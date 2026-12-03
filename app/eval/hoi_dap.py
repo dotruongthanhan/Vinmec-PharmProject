@@ -1498,6 +1498,8 @@ def run_evaluation(
                     if _supports_kwarg(active_asker.ask_global, "vai_tro")
                     else {}
                 )
+                if _supports_kwarg(active_asker.ask_global, "dinh_danh_chung"):
+                    kwargs["dinh_danh_chung"] = all_identifiers
                 return active_asker.ask_global(
                     cases_list,
                     all_rule_results,
