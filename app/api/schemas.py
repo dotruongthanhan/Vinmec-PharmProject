@@ -448,25 +448,21 @@ class Citation(ApiModel):
     trich_nguyen_van: str | None = None
 
 
-class TraLoi(ApiModel):
-    trang_thai: Literal["chua_san_sang", "ok", "khong_co_nguon", "ngoai_pham_vi", "loi"]
-    noi_dung: str
-    trich_dan: list[Citation]
-    cong_cu_da_goi: list[str]
-    thoi_gian_ms: int = 0
-    ma_vet: str | None = None
-    minh_hoa: list[KhoiMinhHoa] = Field(default_factory=list, max_length=3)
-
-
-class AiFindings(ApiModel):
-    can_chu_y: list[NhanDinh]
-    dat: list[NhanDinh]
-    ai_tong_hop: list[NhanDinh] = Field(default_factory=list)
-
-
 class NguonTomTat(ApiModel):
     nhan: str
     so_doan: int
+
+
+class MucThongTinBuoc(ApiModel):
+    nhan: str = Field(max_length=80)
+    gia_tri: str = Field(max_length=600)
+
+
+class ThongTinBuocAI(ApiModel):
+    tieu_de: str = Field(max_length=120)
+    mo_ta: str | None = Field(default=None, max_length=300)
+    muc: list[MucThongTinBuoc] = Field(default_factory=list, max_length=25)
+    noi_dung: str | None = Field(default=None, max_length=2000)
 
 
 class BuocAI(ApiModel):
@@ -478,6 +474,24 @@ class BuocAI(ApiModel):
     thoi_gian_ms: float | None = None
     ly_do: str | None = None
     goi_y: str | None = None
+    thong_tin_them: ThongTinBuocAI | None = None
+
+
+class TraLoi(ApiModel):
+    trang_thai: Literal["chua_san_sang", "ok", "khong_co_nguon", "ngoai_pham_vi", "loi"]
+    noi_dung: str
+    trich_dan: list[Citation]
+    cong_cu_da_goi: list[str]
+    thoi_gian_ms: int = 0
+    ma_vet: str | None = None
+    minh_hoa: list[KhoiMinhHoa] = Field(default_factory=list, max_length=3)
+    cac_buoc: list[BuocAI] = Field(default_factory=list)
+
+
+class AiFindings(ApiModel):
+    can_chu_y: list[NhanDinh]
+    dat: list[NhanDinh]
+    ai_tong_hop: list[NhanDinh] = Field(default_factory=list)
 
 
 class TienTrinhHoiDap(ApiModel):

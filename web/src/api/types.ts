@@ -28,6 +28,18 @@ export interface NguonTomTat {
   so_doan: number
 }
 
+export interface MucThongTinBuoc {
+  nhan: string
+  gia_tri: string
+}
+
+export interface ThongTinBuocAI {
+  tieu_de: string
+  mo_ta?: string | null
+  muc: MucThongTinBuoc[]
+  noi_dung?: string | null
+}
+
 export interface BuocAI {
   ma: string
   ten: string
@@ -37,6 +49,7 @@ export interface BuocAI {
   thoi_gian_ms: number | null
   ly_do: string | null
   goi_y: string | null
+  thong_tin_them?: ThongTinBuocAI | null
 }
 
 export interface TienTrinhHoiDap {
@@ -475,6 +488,7 @@ export interface TraLoi {
   cong_cu_da_goi: string[]
   thoi_gian_ms?: number
   minh_hoa?: KhoiMinhHoa[]
+  cac_buoc?: BuocAI[]
 }
 
 export interface HealthResponse {

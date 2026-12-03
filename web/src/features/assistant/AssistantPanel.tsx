@@ -1,5 +1,4 @@
 ﻿import {
-  ChevronRight,
   CornerDownRight,
   ExternalLink,
   History,
@@ -14,7 +13,7 @@
   Square,
   X,
 } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MinhHoaChat } from './MinhHoaChat'
 import type { KeyboardEvent } from 'react'
 import type { ReviewApiClient } from '@/api/client'
@@ -59,6 +58,7 @@ import { extractOrderCode } from '@/lib/displayFormat'
 import { inferMetricFromCitation } from '@/lib/presentation'
 import type { EvidenceTarget } from '@/lib/uiTypes'
 import { formatHistoryTime } from '@/lib/historyTime'
+import { AssistantMessageSteps } from './AssistantMessageSteps'
 import { HistoryDialog } from './HistoryDialog'
 import type { AssistantHistoryEntry } from './HistoryDialog'
 import { GLOBAL_CHAT_ID } from '@/state/useChat'
@@ -171,51 +171,7 @@ export function AssistantLiveProgress({
   )
 }
 
-/** Nút thu gọn / mở rộng danh sách bước gắn dưới tin nhắn trả lời trong phiên. */
-export function AssistantMessageSteps({
-  steps,
-  defaultExpanded = false,
-}: {
-  steps: readonly BuocAI[]
-  defaultExpanded?: boolean
-}) {
-  const stepsRegionId = useId()
-  const [expanded, setExpanded] = useState<boolean>(defaultExpanded)
-
-  if (steps.length === 0) {
-    return null
-  }
-
-  return (
-    <div className="min-w-0">
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-expanded={expanded}
-        aria-controls={stepsRegionId}
-        onClick={() => setExpanded((prev) => !prev)}
-        className="-ml-2 gap-1 px-2 text-xs text-fg-subtle hover:text-fg"
-        iconLeft={
-          <ChevronRight
-            className={cn('size-3.5 transition-transform duration-120', expanded && 'rotate-90')}
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        }
-      >
-        {expanded ? 'Ẩn các bước' : `Xem các bước (${steps.length})`}
-      </Button>
-
-      <div
-        id={stepsRegionId}
-        hidden={!expanded}
-        className={expanded ? 'mt-2 pl-1' : undefined}
-      >
-        {expanded ? <AiStepList steps={steps} liveDeltaMs={0} variant="timeline" /> : null}
-      </div>
-    </div>
-  )
-}
+export { AssistantMessageSteps }
 
 type AssistantTab = 'hoi_dap' | 'lich_su' | 'nguon'
 
@@ -572,7 +528,10 @@ export function AssistantPanel({
                         }
 
                         const status = msg.tra_loi.trang_thai
-                        const msgSteps = msg.cac_buoc ?? []
+                        const msgSteps =
+                          msg.cac_buoc && msg.cac_buoc.length > 0
+                            ? msg.cac_buoc
+                            : (msg.tra_loi.cac_buoc ?? [])
                         const errorSteps = msgSteps.filter(
                           (step) => step.trang_thai === 'loi' && (step.ly_do || step.goi_y),
                         )

@@ -20,16 +20,74 @@ TrangThaiBuoc = Literal["cho", "dang_chay", "xong", "loi", "bo_qua"]
 AskProgressKey = tuple[str, str]
 
 
-def _clip_str(value: str) -> str:
+def _clip_str(value: str, limit: int = MAX_PROGRESS_TEXT_LEN) -> str:
     """Cắt chuỗi theo trần độ dài hiển thị."""
-    return value[:MAX_PROGRESS_TEXT_LEN]
+    return value[:limit]
 
 
-def _clip_opt(value: str | None) -> str | None:
+def _clip_opt(value: str | None, limit: int = MAX_PROGRESS_TEXT_LEN) -> str | None:
     """Cắt chuỗi tuỳ chọn theo trần độ dài hiển thị."""
     if value is None:
         return None
-    return value[:MAX_PROGRESS_TEXT_LEN]
+    return value[:limit]
+
+
+class MucThongTinBuoc(BaseModel):
+    """Một dòng cặp nhãn–giá trị trong hộp chi tiết mở rộng của một bước AI."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    nhan: str
+    gia_tri: str
+
+    @field_validator("nhan", mode="before")
+    @classmethod
+    def _clip_nhan(cls, value: object) -> object:
+        """Cắt nhãn tối đa 80 ký tự."""
+        return _clip_str(value, 80) if isinstance(value, str) else value
+
+    @field_validator("gia_tri", mode="before")
+    @classmethod
+    def _clip_gia_tri(cls, value: object) -> object:
+        """Cắt giá trị tối đa 600 ký tự."""
+        return _clip_str(value, 600) if isinstance(value, str) else value
+
+
+class ThongTinBuoc(BaseModel):
+    """Dữ liệu chi tiết mở rộng cho nút Xem thêm của một bước tiến trình AI."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tieu_de: str
+    mo_ta: str | None = None
+    muc: list[MucThongTinBuoc] = Field(default_factory=list, max_length=25)
+    noi_dung: str | None = None
+
+    @field_validator("tieu_de", mode="before")
+    @classmethod
+    def _clip_tieu_de(cls, value: object) -> object:
+        """Cắt tiêu đề tối đa 120 ký tự."""
+        return _clip_str(value, 120) if isinstance(value, str) else value
+
+    @field_validator("mo_ta", mode="before")
+    @classmethod
+    def _clip_mo_ta(cls, value: object) -> object:
+        """Cắt mô tả tối đa 300 ký tự."""
+        return _clip_str(value, 300) if isinstance(value, str) else value
+
+    @field_validator("muc", mode="before")
+    @classmethod
+    def _limit_muc(cls, value: object) -> object:
+        """Giới hạn tối đa 25 mục hiển thị trong modal."""
+        if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+            return list(value)[:25]
+        return value
+
+    @field_validator("noi_dung", mode="before")
+    @classmethod
+    def _clip_noi_dung(cls, value: object) -> object:
+        """Cắt nội dung chi tiết tối đa 2000 ký tự."""
+        return _clip_str(value, 2000) if isinstance(value, str) else value
 
 
 class NguonTomTat(BaseModel):
@@ -62,6 +120,8 @@ class BuocTienTrinh(BaseModel):
     thoi_gian_ms: float | None = None
     ly_do: str | None = None
     goi_y: str | None = None
+    thong_tin_them: ThongTinBuoc | None = None
+    thong_tin_them: ThongTinBuoc | None = None
 
     @field_validator("ma", "ten", "chi_tiet", "ly_do", "goi_y", mode="before")
     @classmethod
@@ -86,6 +146,7 @@ class _StepRecord:
     thoi_gian_ms: float | None = None
     ly_do: str | None = None
     goi_y: str | None = None
+    thong_tin_them: ThongTinBuoc | None = None
 
 
 class TienTrinh:
@@ -153,12 +214,14 @@ class TienTrinh:
             record.chi_tiet = _clip_opt(chi_tiet)
             record.ly_do = None
             record.goi_y = None
+            record.thong_tin_them = None
 
     def xong(
         self,
         ma: str,
         chi_tiet: str | None = None,
         nguon: list[NguonTomTat] | None = None,
+        thong_tin_them: ThongTinBuoc | None = None,
     ) -> None:
         """Đánh dấu bước hoàn tất và chốt thời lượng chạy."""
         with self._lock:
@@ -180,8 +243,31 @@ class TienTrinh:
             )
             record.ly_do = None
             record.goi_y = None
+            record.thong_tin_them = (
+                thong_tin_them.model_copy(deep=True) if thong_tin_them is not None else None
+            )
 
-    def loi(self, ma: str, ly_do: str, goi_y: str | None = None) -> None:
+    def cap_nhat_thong_tin_them(
+        self,
+        ma: str,
+        thong_tin_them: ThongTinBuoc | None,
+    ) -> None:
+        """Cập nhật thông tin mở rộng của bước đã ghi mà không đổi thời lượng."""
+        with self._lock:
+            idx = self._index.get(_clip_str(ma))
+            if idx is None:
+                return
+            self._steps[idx].thong_tin_them = (
+                thong_tin_them.model_copy(deep=True) if thong_tin_them is not None else None
+            )
+
+    def loi(
+        self,
+        ma: str,
+        ly_do: str,
+        goi_y: str | None = None,
+        thong_tin_them: ThongTinBuoc | None = None,
+    ) -> None:
         """Đánh dấu bước lỗi kèm lý do an toàn và gợi ý cho dược sĩ."""
         with self._lock:
             idx = self._index.get(_clip_str(ma))
@@ -197,6 +283,9 @@ class TienTrinh:
             record.chi_tiet = None
             record.ly_do = _clip_opt(ly_do)
             record.goi_y = _clip_opt(goi_y)
+            record.thong_tin_them = (
+                thong_tin_them.model_copy(deep=True) if thong_tin_them is not None else None
+            )
 
     def dang_chay_ma(self) -> str | None:
         """Trả mã bước đang ở trạng thái dang_chay gần nhất nếu có."""
@@ -255,6 +344,11 @@ class TienTrinh:
                         thoi_gian_ms=elapsed_ms,
                         ly_do=record.ly_do,
                         goi_y=record.goi_y,
+                        thong_tin_them=(
+                            record.thong_tin_them.model_copy(deep=True)
+                            if record.thong_tin_them is not None
+                            else None
+                        ),
                     )
                 )
             return snapshot
@@ -277,7 +371,7 @@ tien_trinh_hien_tai: ContextVar[TienTrinh | None] = ContextVar(
 
 
 def ghi_buoc(
-    hanh_dong: Literal["dang_ky", "them", "bat_dau", "xong", "loi"],
+    hanh_dong: Literal["dang_ky", "them", "bat_dau", "xong", "loi", "cap_nhat_thong_tin_them"],
     ma: str,
     *,
     ten: str | None = None,
@@ -285,8 +379,10 @@ def ghi_buoc(
     nguon: list[NguonTomTat] | None = None,
     ly_do: str | None = None,
     goi_y: str | None = None,
+    thong_tin_them: ThongTinBuoc | None = None,
 ) -> None:
     """Ghi sự kiện vào bộ tiến trình trong ContextVar và span node của tracer nếu có."""
+    # Không truyền thong_tin_them sang tracer để tuyệt đối không lưu định danh thật vào vết.
     if not ma.startswith("cong_cu_"):
         if hanh_dong == "bat_dau":
             bat_dau_buoc_node(ma)
@@ -310,9 +406,16 @@ def ghi_buoc(
     elif hanh_dong == "bat_dau":
         tracker.bat_dau(ma, chi_tiet=chi_tiet, ten=ten)
     elif hanh_dong == "xong":
-        tracker.xong(ma, chi_tiet=chi_tiet, nguon=nguon)
+        tracker.xong(ma, chi_tiet=chi_tiet, nguon=nguon, thong_tin_them=thong_tin_them)
     elif hanh_dong == "loi":
-        tracker.loi(ma, ly_do=ly_do or "Bước phân tích gặp lỗi", goi_y=goi_y)
+        tracker.loi(
+            ma,
+            ly_do=ly_do or "Bước phân tích gặp lỗi",
+            goi_y=goi_y,
+            thong_tin_them=thong_tin_them,
+        )
+    elif hanh_dong == "cap_nhat_thong_tin_them":
+        tracker.cap_nhat_thong_tin_them(ma, thong_tin_them)
 
 
 @dataclass

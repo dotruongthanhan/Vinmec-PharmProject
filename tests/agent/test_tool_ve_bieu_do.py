@@ -176,7 +176,6 @@ def test_rejection_shows_safe_guidance(kind: str) -> None:
         assert "tinh_chi_so (cockcroft_gault)" not in result.noi_dung
 
 
-
 class CalcDataTool(DataTool):
     ten: ClassVar[str] = "tinh_chi_so"
 
@@ -220,6 +219,7 @@ def test_dataset_help_truncates_at_item_boundary() -> None:
             f"{ma}: " + ", ".join(f"{col.ten} ({col.kieu})" for col in ds.cot)
             for ma, ds in gateway.bo_du_lieu.items()
         ]
+
 
 def test_success_trace_contains_only_metrics(tmp_path: Path) -> None:
     gateway, ctx = setup_gateway()

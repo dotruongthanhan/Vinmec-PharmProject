@@ -53,6 +53,8 @@ INLINE_FIELDS: dict[str, set[str]] = {
     },
     "AiFindings": {"can_chu_y", "dat", "ai_tong_hop"},
     "NguonTomTat": {"nhan", "so_doan"},
+    "MucThongTinBuoc": {"nhan", "gia_tri"},
+    "ThongTinBuocAI": {"tieu_de", "mo_ta", "muc", "noi_dung"},
     "BuocAI": {
         "ma",
         "ten",
@@ -62,6 +64,7 @@ INLINE_FIELDS: dict[str, set[str]] = {
         "thoi_gian_ms",
         "ly_do",
         "goi_y",
+        "thong_tin_them",
     },
     "TienTrinhHoiDap": {"dang_chay", "cac_buoc", "da_chay_ms"},
     "ChayAI": {"chay_lai"},
@@ -141,6 +144,7 @@ def test_interface_field_sets_match_contract() -> None:
     for field in ("cac_buoc", "da_chay_ms", "thuong_le_ms"):
         assert f"`{field}`" in v110_doc
     contract_fields["KetQuaAI"].update({"cac_buoc", "da_chay_ms", "thuong_le_ms"})
+    contract_fields["TraLoi"].add("cac_buoc")
     contract_fields["CanCu"].update(
         {"url_goc", "nhan_nguon", "duong_dan_muc", "trich_nguyen_van", "trang_pdf"}
     )

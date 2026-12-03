@@ -27,6 +27,7 @@ class KeHoachTacTu(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     hanh_dong: Literal["goi_cong_cu", "tra_loi", "khong_du_can_cu", "hoi_lai"]
+    ly_do_ke_hoach: str | None = Field(default=None, max_length=300)
     goi: list[LoiGoiCongCu] = Field(default_factory=list, max_length=3)
     tra_loi: AskLLMOutput | None = None
     cau_hoi_lai: str | None = Field(default=None, max_length=300)

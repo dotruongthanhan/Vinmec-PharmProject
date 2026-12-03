@@ -171,8 +171,17 @@ export function useChat(
             nextIdRef.current += 1
             const aId = `restored-a-${nextIdRef.current}`
             nextIdRef.current += 1
+            const restoredSteps =
+              Array.isArray(turn.tra_loi.cac_buoc) && turn.tra_loi.cac_buoc.length > 0
+                ? turn.tra_loi.cac_buoc
+                : undefined
             list.push({ id: uId, vai: 'nguoi_dung', noi_dung: turn.cau_hoi })
-            list.push({ id: aId, vai: 'he_thong', tra_loi: turn.tra_loi })
+            list.push({
+              id: aId,
+              vai: 'he_thong',
+              tra_loi: turn.tra_loi,
+              ...(restoredSteps ? { cac_buoc: restoredSteps } : {}),
+            })
           }
           if (list.length > 0) {
             restored[caId] = list
@@ -507,11 +516,14 @@ export function useChat(
         return
       }
 
+      const replySteps = Array.isArray(reply.cac_buoc) && reply.cac_buoc.length > 0 ? reply.cac_buoc : []
       const assistantMsg: ChatMessage = {
         id: createId('assistant'),
         vai: 'he_thong',
         tra_loi: reply,
-        ...(finalSteps.length > 0 ? { cac_buoc: finalSteps } : {}),
+        ...((replySteps.length > 0 ? replySteps : finalSteps).length > 0
+          ? { cac_buoc: replySteps.length > 0 ? replySteps : finalSteps }
+          : {}),
         ...(finalDaChayMs !== null ? { da_chay_ms: finalDaChayMs } : {}),
       }
       const latestForCase = messagesRef.current[caId] ?? []

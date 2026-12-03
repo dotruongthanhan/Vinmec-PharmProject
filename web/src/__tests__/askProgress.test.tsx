@@ -398,4 +398,39 @@ describe('AssistantPanel hiển thị tiến trình hỏi đáp', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
     expect(html).toContain('&lt;script&gt;bad()&lt;/script&gt;')
   })
+
+  it('hiển thị nút Xem thêm chỉ cho các bước có thong_tin_them', () => {
+    const stepsWithInfo: BuocAI[] = [
+      {
+        ma: 'agent_che_pii',
+        ten: 'Che thông tin định danh',
+        trang_thai: 'xong',
+        chi_tiet: '1 mục được gắn mã tạm',
+        nguon: [],
+        thoi_gian_ms: 120,
+        ly_do: null,
+        goi_y: null,
+        thong_tin_them: {
+          tieu_de: 'Thông tin định danh đã che',
+          mo_ta: 'Danh sách cặp giá trị thật → mã tạm.',
+          muc: [{ nhan: 'Họ tên', gia_tri: 'Nguyễn Văn Giả → [TEN_1]' }],
+        },
+      },
+      {
+        ma: 'agent_chan_dau_vao',
+        ten: 'Kiểm tra câu hỏi',
+        trang_thai: 'xong',
+        chi_tiet: null,
+        nguon: [],
+        thoi_gian_ms: 0,
+        ly_do: null,
+        goi_y: null,
+      },
+    ]
+
+    const html = renderToStaticMarkup(
+      <AssistantMessageSteps steps={stepsWithInfo} defaultExpanded />,
+    )
+    expect((html.match(/>Xem thêm</g) ?? []).length).toBe(1)
+  })
 })

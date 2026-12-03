@@ -1,6 +1,7 @@
 import { ArrowRight, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ClinicalMarkdown } from '@/components/ui/ClinicalMarkdown'
+import { AssistantMessageSteps } from './AssistantMessageSteps'
 import {
   Dialog,
   DialogBody,
@@ -86,25 +87,33 @@ export function HistoryDialog({
                   <p className="text-sm text-fg-muted">Chưa có tin nhắn.</p>
                 ) : (
                   <ol className="flex min-w-0 max-w-full flex-col gap-2">
-                    {entry.messages.map((msg) =>
-                      msg.vai === 'nguoi_dung' ? (
+                    {entry.messages.map((msg) => {
+                      if (msg.vai === 'nguoi_dung') {
+                        return (
+                          <li
+                            key={msg.id}
+                            className="max-w-[85%] self-end rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+                          >
+                            <span className="mb-0.5 block text-2xs font-semibold text-fg-subtle">Dược sĩ</span>
+                            {msg.noi_dung}
+                          </li>
+                        )
+                      }
+                      const msgSteps =
+                        msg.cac_buoc && msg.cac_buoc.length > 0
+                          ? msg.cac_buoc
+                          : (msg.tra_loi.cac_buoc ?? [])
+                      return (
                         <li
                           key={msg.id}
-                          className="max-w-[85%] self-end rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+                          className="flex min-w-0 max-w-[92%] flex-col gap-2 self-start rounded-md border border-primary-line bg-primary-soft/40 px-3 py-2 text-sm leading-relaxed text-fg"
                         >
-                          <span className="mb-0.5 block text-2xs font-semibold text-fg-subtle">Dược sĩ</span>
-                          {msg.noi_dung}
-                        </li>
-                      ) : (
-                        <li
-                          key={msg.id}
-                          className="min-w-0 max-w-[92%] self-start rounded-md border border-primary-line bg-primary-soft/40 px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-fg"
-                        >
-                          <span className="mb-0.5 block text-2xs font-semibold text-fg-subtle">Trợ lý</span>
+                          <span className="block text-2xs font-semibold text-fg-subtle">Trợ lý</span>
+                          {msgSteps.length > 0 ? <AssistantMessageSteps steps={msgSteps} /> : null}
                           <ClinicalMarkdown text={msg.tra_loi.noi_dung} citations={msg.tra_loi.trich_dan} />
                         </li>
-                      ),
-                    )}
+                      )
+                    })}
                   </ol>
                 )}
               </section>

@@ -22,11 +22,11 @@ from app.agent.tools.policy import ChinhSachCongCu
 from app.agent.tools.registry import DanhMucCongCu
 from app.config.settings import CaseContextSettings
 from app.core.interfaces import LLMClient
-from app.core.progress import ghi_buoc, tien_trinh_hien_tai
+from app.core.progress import MucThongTinBuoc, ThongTinBuoc, ghi_buoc, tien_trinh_hien_tai
 from app.core.types import ChatMessage
 from app.deid.scrubber import TOKEN_PATTERN, DeidError, restore_text
 from app.deid.session import DeidSession
-from app.llm.case_context import format_num, open_deid_session
+from app.llm.case_context import RecordIdMap, format_num, open_deid_session
 from app.llm.prompt_loader import load_prompt
 from app.orchestration.ask import (
     ERROR_MESSAGE,
@@ -84,6 +84,118 @@ _AGENT_PLACEHOLDER_RE = re.compile(
     r"\{\{(van_ban_ca|doan_nguon|lich_su|cau_hoi|loi_lan_truoc|"
     r"danh_sach_cong_cu|so_vong_con_lai)\}\}"
 )
+_EXCLUDED_PII_FIELDS = (
+    "Họ tên, Ngày sinh, Địa chỉ, Số điện thoại, Số BHYT, CCCD, "
+    "Người liên hệ, Mã người bệnh, Mã ca/hồ sơ, Mã đợt điều trị, Mã bản ghi thật"
+)
+_PII_TOKEN_GROUP_LABELS = {
+    "TEN": "Họ tên",
+    "NGAY": "Ngày sinh",
+    "SDT": "Số điện thoại",
+    "DIACHI": "Địa chỉ",
+    "BHYT": "Số BHYT",
+    "CCCD": "CCCD",
+    "MA": "Mã định danh",
+    "MAIL": "Email",
+    "SO": "Số định danh",
+}
+_PLAN_ACTION_LABELS = {
+    "goi_cong_cu": "Gọi công cụ tra cứu",
+    "tra_loi": "Đủ căn cứ → Chuyển kiểm chứng",
+    "hoi_lai": "Hỏi lại dược sĩ để làm rõ",
+    "khong_du_can_cu": "Chưa đủ căn cứ → Trả lời thận trọng",
+}
+
+
+def _pii_token_group_label(token: str) -> str:
+    """Đổi mã tạm kiểu [TEN_1] sang nhãn nhóm thông tin định danh tiếng Việt."""
+    prefix = token.strip("[]").rsplit("_", 1)[0].upper()
+    return _PII_TOKEN_GROUP_LABELS.get(prefix, prefix or "Định danh")
+
+
+def _build_pii_step_info(session: DeidSession) -> ThongTinBuoc:
+    """Dựng bảng cứng liệt kê trường bị lọc và các cặp giá trị thật → mã tạm (không gửi AI)."""
+    muc: list[MucThongTinBuoc] = [
+        MucThongTinBuoc(nhan="Trường luôn loại bỏ", gia_tri=_EXCLUDED_PII_FIELDS),
+    ]
+    if session.anh_xa:
+        for ma_tam, gia_tri_that in list(session.anh_xa.items())[:24]:
+            muc.append(
+                MucThongTinBuoc(
+                    nhan=_pii_token_group_label(ma_tam),
+                    gia_tri=f"{gia_tri_that} → {ma_tam}",
+                )
+            )
+    else:
+        muc.append(
+            MucThongTinBuoc(
+                nhan="Thay thế trong văn bản",
+                gia_tri=(
+                    "Không phát hiện giá trị định danh cần gắn mã tạm "
+                    "trong câu hỏi hoặc diễn biến ca."
+                ),
+            )
+        )
+    return ThongTinBuoc(
+        tieu_de="Thông tin định danh đã che",
+        mo_ta=(
+            "Danh sách cố định các trường định danh bị lọc bỏ và cặp giá trị thật → mã tạm "
+            "trước khi gửi sang AI."
+        ),
+        muc=muc,
+    )
+
+
+def _restore_plan_text(
+    text: str | None,
+    anh_xa: dict[str, str] | None,
+    ids: RecordIdMap | None,
+) -> str | None:
+    """Khôi phục tên/mã thật nếu chuỗi kế hoạch có chứa mã tạm trong phiên."""
+    if not text or not text.strip():
+        return None
+    restored = text.strip()
+    if anh_xa:
+        restored = restore_text(restored, anh_xa)
+    if ids is not None:
+        restored = ids.doi_van_ban_sang_that(restored)
+    return restored
+
+
+def _build_plan_step_info(
+    luot: int,
+    *,
+    action_label: str,
+    ke_hoach: KeHoachTacTu | None = None,
+    errors: str | None = None,
+    anh_xa: dict[str, str] | None = None,
+    ids: RecordIdMap | None = None,
+) -> ThongTinBuoc:
+    """Dựng chi tiết kế hoạch mà tác tử AI đã xác định ở lượt tương ứng."""
+    muc: list[MucThongTinBuoc] = [MucThongTinBuoc(nhan="Hành động", gia_tri=action_label)]
+    if ke_hoach is not None:
+        reason_text = _restore_plan_text(ke_hoach.ly_do_ke_hoach, anh_xa, ids)
+        if reason_text:
+            muc.append(MucThongTinBuoc(nhan="Kế hoạch", gia_tri=reason_text))
+        for idx, call in enumerate(ke_hoach.goi, start=1):
+            params_text = json.dumps(call.tham_so, ensure_ascii=False)
+            restored_params = _restore_plan_text(params_text, anh_xa, ids) or params_text
+            muc.append(
+                MucThongTinBuoc(
+                    nhan=f"Công cụ {idx}",
+                    gia_tri=f"{call.cong_cu}({restored_params})",
+                )
+            )
+        followup = _restore_plan_text(ke_hoach.cau_hoi_lai, anh_xa, ids)
+        if followup and ke_hoach.hanh_dong == "hoi_lai":
+            muc.append(MucThongTinBuoc(nhan="Câu hỏi lại", gia_tri=followup))
+    if errors:
+        muc.append(MucThongTinBuoc(nhan="Lý do", gia_tri=errors))
+    return ThongTinBuoc(
+        tieu_de=f"Kế hoạch Agent — Lượt {luot}",
+        mo_ta="Quyết định điều phối và tham số công cụ tác tử AI đã xác định ở lượt này.",
+        muc=muc,
+    )
 
 
 def _sanitize_agent_markers(text: str) -> str:
@@ -227,7 +339,12 @@ class ChePii:
                 loai_dinh_danh=kinds,
                 thanh_cong=True,
             )
-        ghi_buoc("xong", "agent_che_pii")
+        ghi_buoc(
+            "xong",
+            "agent_che_pii",
+            chi_tiet=f"{len(session.anh_xa)} mục được gắn mã tạm" if session.anh_xa else None,
+            thong_tin_them=_build_pii_step_info(session),
+        )
         return {
             "session": session,
             "ctx": replace(ctx, deid_session=session),
@@ -277,9 +394,15 @@ class ChuanBiNguCanh:
 
     @an_toan
     def __call__(self, state: HoiDapState) -> dict[str, Any]:
-        ghi_buoc("bat_dau", "agent_ngu_canh", ten="Đọc hồ sơ ca và chạy bộ luật")
         ctx = state["ctx"]
         assert ctx.ca is not None
+        reused_rules = ctx.ket_qua_luat is not None
+        step_title = (
+            "Đọc hồ sơ ca và kết quả thẩm định"
+            if reused_rules
+            else "Đọc hồ sơ ca và chạy bộ luật"
+        )
+        ghi_buoc("bat_dau", "agent_ngu_canh", ten=step_title)
         ngu_canh = chuan_bi_ngu_canh_ca(
             ctx.ca,
             ctx.ket_qua_luat,
@@ -297,11 +420,30 @@ class ChuanBiNguCanh:
                 ngu_canh.van_ban_ca,
             ),
         )
-        ghi_buoc(
-            "xong",
-            "agent_ngu_canh",
-            chi_tiet=f"{len(ngu_canh.active_result.phat_hien)} phát hiện của bộ luật",
-        )
+        session = state.get("session")
+        if session is not None:
+            ghi_buoc(
+                "cap_nhat_thong_tin_them",
+                "agent_che_pii",
+                thong_tin_them=_build_pii_step_info(session),
+            )
+        rule_count = len(ngu_canh.active_result.phat_hien)
+        if reused_rules:
+            detail_parts = [f"Dùng sẵn {rule_count} phát hiện luật"]
+            if ctx.ai_result is not None and ctx.ai_result.llm.trang_thai == "ok":
+                ai_count = sum(
+                    1
+                    for item in ctx.ai_result.llm.nhan_dinh
+                    if item.nguon_goc == "ai_da_kiem_chung"
+                    or item.de_xuat is not None
+                    or item.dien_giai is not None
+                )
+                if ai_count > 0:
+                    detail_parts.append(f"{ai_count} nhận định AI")
+            detail_text = " · ".join(detail_parts)
+        else:
+            detail_text = f"{rule_count} phát hiện của bộ luật"
+        ghi_buoc("xong", "agent_ngu_canh", chi_tiet=detail_text)
         return {"ngu_canh": ngu_canh}
 
 
@@ -439,6 +581,11 @@ class TacTu:
                     "xong",
                     step_ma,
                     chi_tiet="Đầu ra sai định dạng, chuyển sang trả lời thận trọng",
+                    thong_tin_them=_build_plan_step_info(
+                        luot,
+                        action_label="Sai định dạng JSON → Chuyển trả lời thận trọng",
+                        errors=errors or "Không khớp lược đồ KeHoachTacTu",
+                    ),
                 )
                 return {
                     "ke_hoach": None,
@@ -448,7 +595,16 @@ class TacTu:
                     "can_du_phong": True,
                     "ly_do_du_phong": "sai_luoc_do",
                 }
-            ghi_buoc("xong", step_ma, chi_tiet="Đầu ra sai định dạng, thử lại")
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet="Đầu ra sai định dạng, thử lại",
+                thong_tin_them=_build_plan_step_info(
+                    luot,
+                    action_label="Sai định dạng JSON → Thử lại",
+                    errors=errors or "Không khớp lược đồ KeHoachTacTu",
+                ),
+            )
             return {
                 "ke_hoach": None,
                 "so_vong": next_round,
@@ -460,7 +616,28 @@ class TacTu:
                 ),
             }
 
+        plan_action_label = _PLAN_ACTION_LABELS.get(ke_hoach.hanh_dong, ke_hoach.hanh_dong)
+
+        def _plan_info(
+            action_override: str | None = None,
+            errors_note: str | None = None,
+        ) -> ThongTinBuoc:
+            return _build_plan_step_info(
+                luot,
+                action_label=action_override or plan_action_label,
+                ke_hoach=ke_hoach,
+                errors=errors_note,
+                anh_xa=ngu_canh.anh_xa,
+                ids=ngu_canh.ids,
+            )
+
         if forced_answer and ke_hoach.hanh_dong not in ("tra_loi", "hoi_lai"):
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet="Bắt buộc trả lời bằng chữ không đạt",
+                thong_tin_them=_plan_info("Không trả lời bằng chữ sau khi hết lượt vẽ"),
+            )
             return {
                 "ke_hoach": None,
                 "luot_tac_tu": luot,
@@ -470,7 +647,12 @@ class TacTu:
 
         if ke_hoach.hanh_dong == "goi_cong_cu":
             if time.monotonic() >= ctx.han_chot:
-                ghi_buoc("xong", step_ma, chi_tiet="Hết thời gian xử lý")
+                ghi_buoc(
+                    "xong",
+                    step_ma,
+                    chi_tiet="Hết thời gian xử lý",
+                    thong_tin_them=_plan_info("Gọi công cụ → Hết thời gian xử lý"),
+                )
                 return {
                     "ke_hoach": ke_hoach,
                     "so_lan_sai_luoc_do": 0,
@@ -484,12 +666,24 @@ class TacTu:
             if chi_ve and state.get("so_vong_ve", 0) >= 3:
                 if state.get("da_nhac_het_luot_ve", False):
                     if state.get("da_buoc_tra_loi_chu", False):
+                        ghi_buoc(
+                            "xong",
+                            step_ma,
+                            chi_tiet="Hết lượt vẽ minh hoạ",
+                            thong_tin_them=_plan_info("Vượt giới hạn lượt vẽ → Dự phòng"),
+                        )
                         return {
                             "ke_hoach": None,
                             "luot_tac_tu": luot,
                             "can_du_phong": True,
                             "ly_do_du_phong": "khong_du_can_cu",
                         }
+                    ghi_buoc(
+                        "xong",
+                        step_ma,
+                        chi_tiet="Yêu cầu trả lời bằng chữ",
+                        thong_tin_them=_plan_info("Hết lượt vẽ → Ép trả lời bằng chữ"),
+                    )
                     return {
                         "ke_hoach": None,
                         "luot_tac_tu": luot,
@@ -500,6 +694,12 @@ class TacTu:
                             "hoặc hỏi lại, không gọi công cụ."
                         ),
                     }
+                ghi_buoc(
+                    "xong",
+                    step_ma,
+                    chi_tiet="Nhắc kết thúc bằng lời",
+                    thong_tin_them=_plan_info("Hết lượt vẽ → Nhắc trả lời bằng chữ"),
+                )
                 return {
                     "ke_hoach": None,
                     "luot_tac_tu": luot,
@@ -507,7 +707,12 @@ class TacTu:
                     "loi_lan_truoc": "het_luot_ve: không vẽ thêm, hãy trả lời bằng chữ",
                 }
             if not chi_ve and so_vong >= self._max_turns:
-                ghi_buoc("xong", step_ma, chi_tiet="Hết lượt gọi công cụ")
+                ghi_buoc(
+                    "xong",
+                    step_ma,
+                    chi_tiet="Hết lượt gọi công cụ",
+                    thong_tin_them=_plan_info("Hết lượt gọi công cụ → Dự phòng"),
+                )
                 return {
                     "ke_hoach": ke_hoach,
                     "so_lan_sai_luoc_do": 0,
@@ -515,7 +720,12 @@ class TacTu:
                     "can_du_phong": True,
                     "ly_do_du_phong": "het_luot",
                 }
-            ghi_buoc("xong", step_ma, chi_tiet=f"Đề xuất {len(ke_hoach.goi)} công cụ")
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet=f"Đề xuất {len(ke_hoach.goi)} công cụ",
+                thong_tin_them=_plan_info(),
+            )
             return {
                 "ke_hoach": ke_hoach,
                 "so_lan_sai_luoc_do": 0,
@@ -530,6 +740,12 @@ class TacTu:
             and so_vong < self._max_turns
             and not forced_answer
         ):
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet="Cần dựng minh hoạ bổ sung",
+                thong_tin_them=_plan_info("Nhắc gọi công cụ vẽ minh hoạ trước khi trả lời"),
+            )
             return {
                 "ke_hoach": None,
                 "luot_tac_tu": luot,
@@ -538,7 +754,12 @@ class TacTu:
             }
 
         if ke_hoach.hanh_dong == "tra_loi":
-            ghi_buoc("xong", step_ma, chi_tiet="Đủ căn cứ, chuyển kiểm chứng")
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet="Đủ căn cứ, chuyển kiểm chứng",
+                thong_tin_them=_plan_info(),
+            )
             return {
                 "ke_hoach": ke_hoach,
                 "buoc_tra_loi_chu": False,
@@ -571,7 +792,15 @@ class TacTu:
                 vet = vet_hien_tai.get()
                 if vet is not None:
                     vet.tang_so_bi_chan()
-                ghi_buoc("xong", step_ma, chi_tiet="Câu hỏi lại không đạt kiểm chứng")
+                ghi_buoc(
+                    "xong",
+                    step_ma,
+                    chi_tiet="Câu hỏi lại không đạt kiểm chứng",
+                    thong_tin_them=_plan_info(
+                        "Hỏi lại dược sĩ (không đạt kiểm chứng)",
+                        errors_note="Câu hỏi lại có số chưa đối chiếu hoặc nội dung vượt phạm vi",
+                    ),
+                )
                 return {
                     "ke_hoach": ke_hoach,
                     "so_lan_sai_luoc_do": 0,
@@ -582,7 +811,12 @@ class TacTu:
             restored = ngu_canh.ids.doi_van_ban_sang_that(
                 restore_text(cau_hoi_lai, ngu_canh.anh_xa)
             )
-            ghi_buoc("xong", step_ma, chi_tiet="Hỏi lại dược sĩ")
+            ghi_buoc(
+                "xong",
+                step_ma,
+                chi_tiet="Hỏi lại dược sĩ",
+                thong_tin_them=_plan_info(),
+            )
             return {
                 "ke_hoach": ke_hoach,
                 "so_lan_sai_luoc_do": 0,
@@ -590,7 +824,12 @@ class TacTu:
                 "ket_qua": AskResult(trang_thai="ok", noi_dung=restored, trich_dan=[]),
             }
 
-        ghi_buoc("xong", step_ma, chi_tiet="Chuyển luồng dự phòng")
+        ghi_buoc(
+            "xong",
+            step_ma,
+            chi_tiet="Chuyển luồng dự phòng",
+            thong_tin_them=_plan_info(),
+        )
         return {
             "ke_hoach": ke_hoach,
             "so_lan_sai_luoc_do": 0,

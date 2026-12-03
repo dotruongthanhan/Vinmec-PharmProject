@@ -513,3 +513,6 @@ def test_ask_progress_consecutive_requests_do_not_let_old_clear_new(
         after_2 = client.get("/api/cases/DEMO-02/ask/tien-trinh").json()
         assert after_2["dang_chay"] is False
         assert after_2["cac_buoc"][0]["chi_tiet"] == "Lượt 2"
+        resp_2 = f2.result(timeout=3.0).json()
+        assert len(resp_2["cac_buoc"]) >= 2
+        assert resp_2["cac_buoc"][0]["chi_tiet"] == "Lượt 2"

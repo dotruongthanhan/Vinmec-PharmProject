@@ -405,3 +405,110 @@ def test_node_exception_routes_to_fallback_without_leaking_message(
     assert result.noi_dung == ERROR_MESSAGE
     assert secret_exc not in result.noi_dung
     assert "agent_du_phong" in steps
+
+
+def test_step_extra_info_records_pii_mapping_reused_rules_and_plan_details() -> None:
+    from app.agent.asker import AgenticAsker
+    from app.config.settings import CaseContextSettings
+    from app.llm.schema import KetQuaLLM, NhanDinhCuoi, NhanDinhDeXuat
+    from app.pipeline import run_case
+    from app.rules import load_renal_rules
+
+    case = load_case(ROOT / "data/mock/demo/DEMO-02.json")
+    precomputed = run_case(case, load_renal_rules())
+    ai_run = AiRunResult(
+        llm=KetQuaLLM(
+            trang_thai="ok",
+            nhan_dinh=[
+                NhanDinhCuoi(
+                    nguon_goc="ai_da_kiem_chung",
+                    de_xuat=NhanDinhDeXuat(
+                        chi_tiet_y_lenh_id=["CT-DEMO02-01"],
+                        yeu_to=3,
+                        ket_luan="can_xem",
+                        muc_do="can_luu_y",
+                        nhan_xet="Cần xem xét chỉnh liều.",
+                        ban_ghi_ids=["XN-DEMO02-01"],
+                        trich_dan=[],
+                    ),
+                )
+            ],
+            so_lan_goi=1,
+            phien_ban_prompt="tong_hop.v1",
+        ),
+        doan=[],
+        canh_bao=[],
+        thoi_gian_ms=10.0,
+    )
+    tracker = TienTrinh()
+    registry = DanhMucCongCu()
+    registry.dang_ky(_FakeTool("Vancomycin cần chỉnh liều theo CrCl."))
+    llm = FakeLLM(
+        [
+            {
+                "hanh_dong": "goi_cong_cu",
+                "ly_do_ke_hoach": "Tra liều thận chuẩn của vancomycin trước khi trả lời.",
+                "goi": [{"cong_cu": "cong_cu_thu", "tham_so": {"cau_truy_van": "vancomycin"}}],
+            },
+            {
+                "hanh_dong": "tra_loi",
+                "ly_do_ke_hoach": "Đã có đầy đủ ngưỡng chỉnh liều từ bảng tra cứu.",
+                "tra_loi": {
+                    "pham_vi": "trong",
+                    "tra_loi": "Creatinin của [TEN_1] là 212 umol/L [1].",
+                    "trich_dan": [
+                        {
+                            "so": 1,
+                            "loai": "du_lieu_ca",
+                            "ma": temp_id(case.ca_id, "XN-DEMO02-01"),
+                        }
+                    ],
+                },
+            },
+        ]
+    )
+    asker = AgenticAsker(
+        llm=llm,
+        danh_muc=registry,
+        chinh_sach=_policy(["cong_cu_thu"]),
+        global_asker=None,
+        prompt_path=ROOT / "config/prompts/tac_tu.v1.md",
+        case_settings=CaseContextSettings(max_chars=12000, notes_latest_n=3),
+    )
+    token = tien_trinh_hien_tai.set(tracker)
+    try:
+        result = asker.ask(
+            case,
+            f"Xem liều thuốc cho {DEMO_02_NAME}?",
+            ket_qua=precomputed,
+            ai_result=ai_run,
+        )
+    finally:
+        tien_trinh_hien_tai.reset(token)
+
+    assert result.trang_thai == "ok"
+    steps = {step.ma: step for step in tracker.chup()}
+    pii_step = steps["agent_che_pii"]
+    assert pii_step.thong_tin_them is not None
+    pii_values = [item.gia_tri for item in pii_step.thong_tin_them.muc]
+    assert any("Họ tên" in item for item in pii_values)
+    assert any(f"{DEMO_02_NAME} → [TEN_1]" in item for item in pii_values)
+
+    ctx_step = steps["agent_ngu_canh"]
+    assert ctx_step.ten == "Đọc hồ sơ ca và kết quả thẩm định"
+    assert ctx_step.chi_tiet is not None
+    assert "Dùng sẵn" in ctx_step.chi_tiet
+    assert "1 nhận định AI" in ctx_step.chi_tiet
+
+    plan_1 = steps["agent_tac_tu_1"]
+    assert plan_1.thong_tin_them is not None
+    plan_1_pairs = {item.nhan: item.gia_tri for item in plan_1.thong_tin_them.muc}
+    assert plan_1_pairs["Hành động"] == "Gọi công cụ tra cứu"
+    assert "Tra liều thận chuẩn" in plan_1_pairs["Kế hoạch"]
+    assert "cong_cu_thu" in plan_1_pairs["Công cụ 1"]
+
+    plan_2 = steps["agent_tac_tu_2"]
+    assert plan_2.thong_tin_them is not None
+    plan_2_pairs = {item.nhan: item.gia_tri for item in plan_2.thong_tin_them.muc}
+    assert plan_2_pairs["Hành động"] == "Đủ căn cứ → Chuyển kiểm chứng"
+    assert "ngưỡng chỉnh liều" in plan_2_pairs["Kế hoạch"]

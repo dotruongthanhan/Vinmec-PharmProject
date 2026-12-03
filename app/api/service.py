@@ -138,6 +138,19 @@ def _present_progress_steps(steps: Sequence[BuocTienTrinh]) -> list[s.BuocAI]:
             thoi_gian_ms=step.thoi_gian_ms,
             ly_do=step.ly_do,
             goi_y=step.goi_y,
+            thong_tin_them=(
+                s.ThongTinBuocAI(
+                    tieu_de=step.thong_tin_them.tieu_de,
+                    mo_ta=step.thong_tin_them.mo_ta,
+                    muc=[
+                        s.MucThongTinBuoc(nhan=m.nhan, gia_tri=m.gia_tri)
+                        for m in step.thong_tin_them.muc
+                    ],
+                    noi_dung=step.thong_tin_them.noi_dung,
+                )
+                if step.thong_tin_them is not None
+                else None
+            ),
         )
         for step in steps
     ]
@@ -1246,6 +1259,8 @@ class CaseService:
                             while len(case_sources) > _MAX_ASK_SOURCES_PER_KEY:
                                 del case_sources[next(iter(case_sources))]
 
+            progress_tracker.chot(succeeded)
+            persisted_steps = _present_progress_steps(progress_tracker.chup())
             response = s.TraLoi(
                 trang_thai=result.trang_thai,
                 noi_dung=result.noi_dung,
@@ -1266,6 +1281,7 @@ class CaseService:
                 minh_hoa=(
                     result.minh_hoa if case_id != "__global__" and engine_name == "agentic" else []
                 ),
+                cac_buoc=persisted_steps,
             )
             with self._lock:
                 self._save_chat_log(case_id, request.cau_hoi, response, principal)

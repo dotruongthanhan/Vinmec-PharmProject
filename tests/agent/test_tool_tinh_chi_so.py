@@ -391,14 +391,20 @@ def test_crcl_prompt_paths_drop_unwanted_precision(
     assert "cockcroft_gault: 16.0 " in original_context
     active = KetQuaThamDinh(ca_id=ca.ca_id, chi_so=[result], phat_hien=[], thoi_gian_ms=0)
     context = NguCanhCa(
-        active_result=active, van_ban_ca=original_context, ids=ids, anh_xa={},
-        allowed_record_ids=set(), allowed_calc_ids=set(), allowed_numbers=[],
+        active_result=active,
+        van_ban_ca=original_context,
+        ids=ids,
+        anh_xa={},
+        allowed_record_ids=set(),
+        allowed_calc_ids=set(),
+        allowed_numbers=[],
         priority_chunk_ids=set(),
     )
     monkeypatch.setattr(nodes, "chuan_bi_ngu_canh_ca", lambda *a, **k: context)
     ctx = SimpleNamespace(ca=ca, ket_qua_luat=None, ai_result=None, nhan_dinh_id=None)
     node = nodes.ChuanBiNguCanh(
-        CaseContextSettings(max_chars=20000, notes_latest_n=2), lambda: None  # type: ignore[arg-type]
+        CaseContextSettings(max_chars=20000, notes_latest_n=2),
+        lambda: None,  # type: ignore[arg-type]
     )
     prepared = node({"ctx": ctx, "session": None})["ngu_canh"].van_ban_ca  # type: ignore[typeddict-item]
     assert "cockcroft_gault: 16 mL/min" in prepared
