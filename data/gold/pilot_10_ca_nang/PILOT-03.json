@@ -1,0 +1,25 @@
+{
+  "ca_id": "PILOT-03",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 2,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-03-3-02-01"
+      ],
+      "mo_ta": "Trùng nhóm điều trị PPI (kê Nexium 40 mg / Esomeprazole trong khi người bệnh đang dùng Losec 20 mg / Omeprazole từ đơn Nội tiết đợt trước)."
+    },
+    {
+      "yeu_to": 2,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-03-3-02-02"
+      ],
+      "mo_ta": "Trùng hoạt chất/nhóm NSAID (kê Ibuprofen 400 mg trong khi người bệnh đang dùng Brufen 400 mg / Ibuprofen); cần rà đối chiếu thuốc đang dùng và tách dòng sữa dinh dưỡng ngoài danh mục thuốc."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Ngoại trú đa chuyên khoa 3 đợt: phát hiện trùng lặp PPI (Omeprazole + Esomeprazole) và trùng lặp NSAID (Ibuprofen + Ibuprofen), có y lệnh đã ngưng/thay thế ở đợt 2 và dòng dinh dưỡng Glucerna 220 mL."
+}

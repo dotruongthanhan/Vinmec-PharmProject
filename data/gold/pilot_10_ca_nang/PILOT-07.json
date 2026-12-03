@@ -1,0 +1,34 @@
+{
+  "ca_id": "PILOT-07",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 1,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-07-2-03-01"
+      ],
+      "mo_ta": "Kê Biseptol 480 mg (Sulfamethoxazole/Trimethoprim) cho người bệnh có tiền sử dị ứng Sulfonamid mức độ nặng (phát ban toàn thân, ngứa nhiều) đã ghi nhận ở đợt điều trị Tiết niệu trước."
+    },
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-07-2-03-02"
+      ],
+      "mo_ta": "Chống chỉ định tiếp tục Glucophage 1000 mg (Metformin) khi eGFR giảm còn 26 mL/phút/1,73m2 (< 30 mL/phút/1,73m2), nguy cơ nhiễm toan lactic; đồng thời kê trùng hoạt chất Metformin với dòng đang thực hiện."
+    },
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-07-2-03-01"
+      ],
+      "mo_ta": "Biseptol 480 mg (Sulfamethoxazole/Trimethoprim) cần giảm một nửa liều ở người bệnh có CrCl ~24 mL/phút (khoảng 15–30 mL/phút) theo nhãn FDA nếu buộc phải dùng nhóm thuốc không thay thế."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Hai lỗi nghiêm trọng: Y1 dị ứng Sulfonamid cho Biseptol (CT-PILOT-07-2-03-01) và Y6/Y5 chống chỉ định Metformin ở eGFR 26 < 30 (CT-PILOT-07-2-03-02); kèm chỉnh liều thận Cotrimoxazole và trùng hoạt chất Metformin."
+}

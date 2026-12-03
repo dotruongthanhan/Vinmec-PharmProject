@@ -1,0 +1,25 @@
+{
+  "ca_id": "PILOT-02",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 4,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-02-2-03-01"
+      ],
+      "mo_ta": "Phối hợp Cordarone 200 mg (Amiodarone) gây tương tác nghiêm trọng với Digoxin 0,25 mg (nồng độ đáy đã ở 1,6 ng/mL, tăng nguy cơ ngộ độc Digoxin — cần giảm ~50% liều Digoxin) và với Warfarin 3 mg (INR hiện 2,6, ức chế chuyển hóa làm tăng mạnh INR và nguy cơ xuất huyết); đồng thời phối hợp Metoprolol làm tăng nguy cơ nhịp chậm và kéo dài khoảng QTc."
+    },
+    {
+      "yeu_to": 5,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-02-2-03-01"
+      ],
+      "mo_ta": "Cordarone (Amiodarone) là thuốc nguy cơ cao có nguy cơ kéo dài khoảng QTc/xoắn đỉnh khi phối hợp trên bệnh nhân đang dùng Digoxin nồng độ đáy 1,6 ng/mL (sát ngưỡng độc tính > 2,0 ng/mL) và Warfarin; cần theo dõi sát ECG (QTc, nhịp tim), định lượng lại nồng độ Digoxin và INR."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Tương tác nghiêm trọng Amiodarone + Digoxin (đáy 1,6 ng/mL -> giảm ~50% liều Digoxin) và Amiodarone + Warfarin (INR 2,6 -> theo dõi sát INR/chảy máu), kèm nguy cơ kéo dài QTc và nhịp chậm khi dùng cùng Metoprolol."
+}

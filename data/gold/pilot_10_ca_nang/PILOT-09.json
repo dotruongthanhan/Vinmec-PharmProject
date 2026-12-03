@@ -1,0 +1,25 @@
+{
+  "ca_id": "PILOT-09",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 1,
+      "ket_luan": "khong_du_du_lieu",
+      "muc_do": null,
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-09-2-07-01"
+      ],
+      "mo_ta": "Hồ sơ chưa khai thác tiền sử dị ứng (trang_thai = chua_co_thong_tin), không đủ dữ liệu để đối chiếu an toàn dị ứng cho Warfarin 4 mg."
+    },
+    {
+      "yeu_to": 6,
+      "ket_luan": "khong_du_du_lieu",
+      "muc_do": null,
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-09-2-07-01"
+      ],
+      "mo_ta": "Warfarin 4 mg uống buổi tối được kê ở đợt 2 nhưng thiếu xét nghiệm INR hiện tại (INR gần nhất 2,4 từ đợt 1 đã cách đây 52 ngày), không đủ dữ liệu để đánh giá ngưỡng INR và hiệu chỉnh liều."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Ca kiểm tra cơ chế trung thực 'Không đủ dữ liệu' tại Y1 (chưa khai thác dị ứng) và Y6 (thiếu INR đợt hiện tại); không được chấm Đạt."
+}

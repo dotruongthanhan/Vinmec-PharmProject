@@ -1,0 +1,34 @@
+{
+  "ca_id": "PILOT-01",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-01-2-06-01"
+      ],
+      "mo_ta": "Meronem 1 g (Meropenem) truyền tĩnh mạch mỗi 8 giờ chưa hiệu chỉnh theo CrCl ~20,9 mL/phút (creatinin 225 umol/L, nam 74 tuổi, 58 kg). Theo nhãn FDA (CrCl 10–25 mL/phút), cần giảm nửa liều khuyến cáo còn 500 mg mỗi 12 giờ."
+    },
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-01-2-06-02"
+      ],
+      "mo_ta": "Tavanic 500 mg (Levofloxacin) truyền tĩnh mạch mỗi 24 giờ chưa hiệu chỉnh theo CrCl ~20,9 mL/phút (nhóm CrCl 20–49 mL/phút theo nhãn FDA: liều đầu 500 mg rồi duy trì 250 mg mỗi 24 giờ)."
+    },
+    {
+      "yeu_to": 5,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-01-2-06-02"
+      ],
+      "mo_ta": "Levofloxacin có nguy cơ kéo dài khoảng QTc trên bệnh nhân cao tuổi, suy thận mạn giai đoạn 4 đang dùng lợi tiểu quai Furosemide; cần theo dõi ECG/QTc, điện giải đồ và chức năng thận."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Viêm phổi bệnh viện (Pseudomonas aeruginosa nhạy Meropenem và Levofloxacin) trên nền CKD giai đoạn 4 tiến triển (creatinin 178 -> 225 umol/L, CrCl ~20,9 mL/phút); trọng tâm lỗi chỉnh liều thận Y6 cho cả Meropenem và Levofloxacin."
+}

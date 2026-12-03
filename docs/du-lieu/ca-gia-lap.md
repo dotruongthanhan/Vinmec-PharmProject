@@ -635,3 +635,15 @@ Lệnh kiểm bộ dữ liệu tạm: `uv run --offline --no-sync pytest -q -p n
 ### Điều chỉnh 27/11/2026 – fix-2
 
 Không thay đổi tệp nguồn, trường hay số dòng của các bộ dữ liệu tạm. Gateway giữ giá trị ISO 8601 hợp lệ trong cột `thoi_gian` để dựng hình; mẫu gửi LLM vẫn che ngày, các ô chữ khác vẫn che định danh. Căn cứ lịch dùng và tổng 24 giờ đổi thành `tinh:lich_dung`; văn bản căn cứ có tổng và số liều theo từng mức liều thực tế trong cửa sổ tính. Kiểm tra ngoại tuyến: `uv run --offline --no-sync pytest -q -p no:cacheprovider tests/agent/test_tool_lay_du_lieu_ca.py --basetemp %TEMP%/vz2-fix2-case`.
+
+## Bổ sung 01/12/2026 – Bộ 10 hồ sơ nặng pilot (`pilot_10_ca_nang`)
+
+Bộ dữ liệu thử nghiệm nâng cao gồm **10 hồ sơ nặng chuẩn lâm sàng** (`PILOT-01` .. `PILOT-10`) được tách riêng khỏi `data/mock/demo/` và `data/mock/hoso_gia_lap/` để phục vụ dược sĩ lâm sàng dùng thử (pilot A/B) mà không ảnh hưởng tới `app.db.sources.read_cases` hay các kiểm thử tự động hiện hành.
+
+- **Đường dẫn & kích thước:**
+  - Hồ sơ: `data/mock/pilot_10_ca_nang/PILOT-*.json` — **10 tệp**, `519.318` byte.
+  - Cấu hình kịch bản: `data/mock/pilot_10_ca_nang/_kich_ban.json` — **1 tệp**, `14.714` byte (thêm trường `so_thuoc_toi_thieu`, `yeu_to_phu`, `y_lenh_trong_tam_mo_ta`).
+  - Đáp án kỳ vọng: `data/gold/pilot_10_ca_nang/PILOT-*.json` — **10 tệp**, `13.728` byte (`van_ban_bat_thuong` đều là `false`).
+- **Quy mô cấu trúc:** `19` đợt điều trị, `55` y lệnh, `57` phiếu điều trị (ngoại trú `PILOT-03` có `phieu_dieu_tri: []`), `22` phát hiện kỳ vọng (`PILOT-10` là ca đối chứng sạch với `phat_hien_ky_vong: []`). Mỗi ca có từ `7–11` thuốc/sản phẩm hiệu lực ở đợt trọng tâm kèm tên biệt dược tham khảo tại bệnh viện Việt Nam, dữ liệu `hanh_chinh` giả lập đánh số `101..110` (`nguoi_bao_tin.ho_ten = "Người nhà NB 101..110"`).
+- **Lệnh kiểm định:** `uv run python tools/kiem_pilot_10_ca.py` (kiểm schema `CaBenh`/`DapAn`, `tools/kiem_y_lenh_gia_lap.py`, phiếu điều trị nội/ngoại trú, nạp `Batch` toàn cục và chạy thử `app.pipeline.run_case` — kết quả 01/12/2026: **10/10 ĐẠT, 0 lỗi**).
+- **Lệnh nạp DB có snapshot & rollback nguyên tử (người dùng tự chạy qua biến môi trường `DATABASE_URL`):** `uv run python tools/nap_pilot_10_ca.py dry-run|status|backup|apply|rollback-pilot|restore` (snapshot lưu cục bộ tại `data/runtime/db_snapshots/`, tự kiểm SHA-256 trước khi khôi phục).

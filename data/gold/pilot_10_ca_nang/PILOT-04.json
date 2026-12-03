@@ -1,0 +1,34 @@
+{
+  "ca_id": "PILOT-04",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-04-2-02-01"
+      ],
+      "mo_ta": "Chống chỉ định / nguy cơ độc thận nặng khi dùng Ketorolac 30 mg tiêm tĩnh mạch trên người bệnh có tổn thương thận cấp (N17.9, creatinin tăng cấp từ 95 lên 188 umol/L)."
+    },
+    {
+      "yeu_to": 4,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-04-2-02-01"
+      ],
+      "mo_ta": "Tương tác nghiêm trọng giữa Ketorolac (NSAID) và Lovenox (Enoxaparin 40 mg tiêm dưới da đang dùng) làm tăng đáng kể nguy cơ chảy máu hậu phẫu."
+    },
+    {
+      "yeu_to": 7,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-04-2-02-02"
+      ],
+      "mo_ta": "Lỗi gộp lịch dùng mất liều tối (BN03) trên dòng Efferalgan 500 mg: kê 2 lần/ngày (mỗi 12 giờ, sáng 08:00 và tối 20:00) nhưng lịch dùng chỉ có 2 mốc 08:00 cách nhau 24 giờ."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Hậu kiểm 24h y lệnh tủ trực ca đêm (luong_duyet=hau_kiem, vai_tro_nguoi_ke=bac_si_truc, loai=cap_cuu, muc_uu_tien=khan, nguon_thuoc=tu_truc). Kiểm tra Ketorolac trong tổn thương thận cấp + phối hợp Enoxaparin và lỗi gộp lịch mất liều tối BN03."
+}

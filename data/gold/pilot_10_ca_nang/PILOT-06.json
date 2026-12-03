@@ -1,0 +1,25 @@
+{
+  "ca_id": "PILOT-06",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 6,
+      "ket_luan": "can_xem",
+      "muc_do": "nghiem_trong",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-06-1-04-01"
+      ],
+      "mo_ta": "Kê tiếp Rocephin 2 g (Ceftriaxone) truyền tĩnh mạch dù kháng sinh đồ cấy nước tiểu Ngày 4 (Escherichia coli sinh ESBL) báo đề kháng Ceftriaxone (R), chỉ nhạy Meropenem (S) và Amikacin (S)."
+    },
+    {
+      "yeu_to": 2,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-06-1-04-02"
+      ],
+      "mo_ta": "Kê thêm Lovenox 40 mg/0,4 mL (Enoxaparin) tiêm dưới da lúc 20:00 từ bác sĩ trực gây trùng hoạt chất chống đông và trùng giờ tiêm 20:00 (Y2/Y7) với dòng Lovenox 40 mg/0,4 mL đang thực hiện (CT-PILOT-06-1-02-01)."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Ca nội trú Ngoại chỉnh hình hậu phẫu kết hợp xương gãy cổ xương đùi: kháng sinh Ceftriaxone đề kháng trên kháng sinh đồ (Y6 nghiêm trọng) và trùng hoạt chất chống đông Enoxaparin lúc 20:00 (Y2/Y7)."
+}

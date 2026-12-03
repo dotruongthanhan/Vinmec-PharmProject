@@ -1,0 +1,1143 @@
+{
+  "ho_so_id": "PILOT-06",
+  "kich_ban_id": "PILOT-06",
+  "la_gia_lap": true,
+  "phien_ban_sinh": "pilot-1.0",
+  "nguoi_benh": {
+    "nguoi_benh_id": "NB-PILOT-06",
+    "tuoi": 78,
+    "gioi_tinh": "nu"
+  },
+  "tinh_trang_di_ung": {
+    "trang_thai": "khong_di_ung_da_hoi",
+    "nguon": "EMR",
+    "thoi_diem": "2026-11-24T08:15:00+07:00"
+  },
+  "di_ung": [],
+  "danh_muc_hoat_chat": [
+    {
+      "hoat_chat_id": "HC-ENOXAPARIN",
+      "ten_hoat_chat": "Enoxaparin natri",
+      "ten_quoc_te": "enoxaparin",
+      "ma_atc": "B01AB05",
+      "nhom_duoc_ly": "thuoc chong dong heparin trong luong phan tu thap"
+    },
+    {
+      "hoat_chat_id": "HC-ACETAMINOPHEN",
+      "ten_hoat_chat": "Paracetamol",
+      "ten_quoc_te": "acetaminophen",
+      "ma_atc": "N02BE01",
+      "nhom_duoc_ly": "giam dau ha sot"
+    },
+    {
+      "hoat_chat_id": "HC-ESOMEPRAZOLE",
+      "ten_hoat_chat": "Esomeprazol",
+      "ten_quoc_te": "esomeprazole",
+      "ma_atc": "A02BC05",
+      "nhom_duoc_ly": "uc che bom proton"
+    },
+    {
+      "hoat_chat_id": "HC-AMLODIPINE",
+      "ten_hoat_chat": "Amlodipin",
+      "ten_quoc_te": "amlodipine",
+      "ma_atc": "C08CA01",
+      "nhom_duoc_ly": "chen kenh canxi"
+    },
+    {
+      "hoat_chat_id": "HC-ATORVASTATIN",
+      "ten_hoat_chat": "Atorvastatin",
+      "ten_quoc_te": "atorvastatin",
+      "ma_atc": "C10AA05",
+      "nhom_duoc_ly": "statin ha lipid mau"
+    },
+    {
+      "hoat_chat_id": "HC-METOPROLOL",
+      "ten_hoat_chat": "Metoprolol",
+      "ten_quoc_te": "metoprolol",
+      "ma_atc": "C07AB02",
+      "nhom_duoc_ly": "chen beta chon loc"
+    },
+    {
+      "hoat_chat_id": "HC-CEFTRIAXONE",
+      "ten_hoat_chat": "Ceftriaxon",
+      "ten_quoc_te": "ceftriaxone",
+      "ma_atc": "J01DD04",
+      "nhom_duoc_ly": "khang sinh cephalosporin the he 3"
+    },
+    {
+      "hoat_chat_id": "HC-MEROPENEM",
+      "ten_hoat_chat": "Meropenem",
+      "ten_quoc_te": "meropenem",
+      "ma_atc": "J01DH02",
+      "nhom_duoc_ly": "khang sinh carbapenem"
+    },
+    {
+      "hoat_chat_id": "HC-AMIKACIN",
+      "ten_hoat_chat": "Amikacin",
+      "ten_quoc_te": "amikacin",
+      "ma_atc": "J01GB06",
+      "nhom_duoc_ly": "khang sinh aminoglycoside"
+    }
+  ],
+  "danh_muc_thuoc": [
+    {
+      "thuoc_id": "T-P06-ENOXAPARIN-40MG",
+      "ten_thuoc": "Lovenox 40 mg/0,4 mL (Enoxaparin)",
+      "ham_luong": "40 mg/0,4 mL",
+      "duong_dung": "tiêm dưới da",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-ENOXAPARIN",
+          "ham_luong_thanh_phan": 40.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": true,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-PARACETAMOL-1G",
+      "ten_thuoc": "Perfalgan 1 g (Paracetamol)",
+      "ham_luong": "1 g/100 mL",
+      "duong_dung": "truyền tĩnh mạch",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-ACETAMINOPHEN",
+          "ham_luong_thanh_phan": 1000.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-ESOMEPRAZOLE-40MG",
+      "ten_thuoc": "Nexium 40 mg (Esomeprazole)",
+      "ham_luong": "40 mg",
+      "duong_dung": "uống",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-ESOMEPRAZOLE",
+          "ham_luong_thanh_phan": 40.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-AMLODIPINE-5MG",
+      "ten_thuoc": "Amlor 5 mg (Amlodipine)",
+      "ham_luong": "5 mg",
+      "duong_dung": "uống",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-AMLODIPINE",
+          "ham_luong_thanh_phan": 5.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-ATORVASTATIN-20MG",
+      "ten_thuoc": "Lipitor 20 mg (Atorvastatin)",
+      "ham_luong": "20 mg",
+      "duong_dung": "uống",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-ATORVASTATIN",
+          "ham_luong_thanh_phan": 20.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-METOPROLOL-25MG",
+      "ten_thuoc": "Betaloc ZOK 25 mg (Metoprolol)",
+      "ham_luong": "25 mg",
+      "duong_dung": "uống",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-METOPROLOL",
+          "ham_luong_thanh_phan": 25.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    },
+    {
+      "thuoc_id": "T-P06-CEFTRIAXONE-2G",
+      "ten_thuoc": "Rocephin 2 g (Ceftriaxone)",
+      "ham_luong": "2 g",
+      "duong_dung": "truyền tĩnh mạch",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-CEFTRIAXONE",
+          "ham_luong_thanh_phan": 2000.0,
+          "don_vi": "mg"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": true
+    }
+  ],
+  "dot_dieu_tri": [
+    {
+      "dot_dieu_tri_id": "DT-PILOT-06-1",
+      "thu_tu": 1,
+      "khoa_dieu_tri": "Ngoại chỉnh hình",
+      "loai_dieu_tri": "noi_tru",
+      "hinh_thuc_vao": "cap_cuu",
+      "thoi_diem_bat_dau": "2026-11-24T08:00:00+07:00",
+      "thoi_diem_ket_thuc": null,
+      "so_ngay_dieu_tri": 5,
+      "lich_su_khoa": [
+        {
+          "khoa": "Ngoại chỉnh hình",
+          "tu": "2026-11-24T08:00:00+07:00",
+          "den": null
+        }
+      ],
+      "ly_do_vao_vien": "Té ngã đau khớp háng phải, không thể đứng hay đi lại",
+      "benh_su": "BN nữ 78 tuổi trượt ngã trong nhà vệ sinh sáng cùng ngày, đập vùng hông phải xuống nền cứng, đau chói khớp háng phải và bất lực vận động chi dưới phải. Được đưa vào cấp cứu, chụp X-quang khớp háng thẳng nghiêng xác định gãy cổ xương đùi phải, chỉ định phẫu thuật kết hợp xương ngay trong ngày.",
+      "tien_su": {
+        "ban_than": "Tăng huyết áp, rối loạn lipid máu điều trị duy trì nhiều năm; trào ngược dạ dày thực quản.",
+        "gia_dinh": "Chưa ghi nhận bất thường.",
+        "thuoc_truoc_vao_vien": "Amlor 5 mg/ngày, Betaloc ZOK 25 mg/ngày, Lipitor 20 mg/ngày, Nexium 40 mg/ngày."
+      },
+      "kham_benh": "Tỉnh, tiếp xúc tốt, da niêm hồng nhạt. Mạch 84 lần/phút, HA 138/82 mmHg, nhiệt độ 36,8 °C, SpO2 98%. Chân phải xoay ngoài, ngắn nhẹ so với chân trái, đau chói khi ấn tam giác Scarpa và khi xoay khớp háng. Mạch mu chân hai bên bắt rõ, cảm giác và vận động ngón chân bảo tồn. Tim đều, phổi thông khí rõ.",
+      "tom_tat": "BN nữ 78 tuổi, hậu phẫu ngày thứ 4 kết hợp xương gãy cổ xương đùi phải (phẫu thuật ngày 1). Từ ngày 2 xuất hiện sốt và tiểu buốt, đã khởi trị Rocephin 2 g IV. Ngày 4 cấy nước tiểu phân lập Escherichia coli sinh ESBL kháng Ceftriaxone (R), nhạy Meropenem (S) và Amikacin (S); creatinin 96 umol/L, bạch cầu 14,2 G/L, CRP 85 mg/L, Hb 108 g/L. Ngày 5 có y lệnh tiếp tục Rocephin 2 g IV và thêm một dòng Lovenox 40 mg SC lúc 20:00.",
+      "chan_doan": [
+        {
+          "chan_doan_id": "CD-PILOT-06-1-01",
+          "ma_icd10": "S72.0",
+          "noi_dung": "Gãy cổ xương đùi phải (hậu phẫu kết hợp xương)",
+          "loai": "chinh"
+        },
+        {
+          "chan_doan_id": "CD-PILOT-06-1-02",
+          "ma_icd10": "N39.0",
+          "noi_dung": "Nhiễm khuẩn tiết niệu bệnh viện do Escherichia coli sinh ESBL",
+          "loai": "kem"
+        },
+        {
+          "chan_doan_id": "CD-PILOT-06-1-03",
+          "ma_icd10": "I10",
+          "noi_dung": "Tăng huyết áp",
+          "loai": "kem"
+        },
+        {
+          "chan_doan_id": "CD-PILOT-06-1-04",
+          "ma_icd10": "E78.5",
+          "noi_dung": "Rối loạn lipid máu",
+          "loai": "kem"
+        },
+        {
+          "chan_doan_id": "CD-PILOT-06-1-05",
+          "ma_icd10": "K21.9",
+          "noi_dung": "Trào ngược dạ dày thực quản",
+          "loai": "kem"
+        }
+      ],
+      "co_dia": [
+        {
+          "loai": "hau_phau",
+          "trang_thai": "co",
+          "gia_tri": "Hậu phẫu kết hợp xương gãy cổ xương đùi phải ngày 1",
+          "thoi_diem": "2026-11-24T15:30:00+07:00",
+          "nguon": "EMR"
+        }
+      ],
+      "sinh_hieu": [
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-01",
+          "loai": "chieu_cao",
+          "gia_tri": 155.0,
+          "don_vi": "cm",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-02",
+          "loai": "can_nang",
+          "gia_tri": 52.0,
+          "don_vi": "kg",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-03",
+          "loai": "nhiet_do",
+          "gia_tri": 36.8,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-04",
+          "loai": "mach",
+          "gia_tri": 84.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-05",
+          "loai": "huyet_ap_tam_thu",
+          "gia_tri": 138.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-06",
+          "loai": "huyet_ap_tam_truong",
+          "gia_tri": 82.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-07",
+          "loai": "spo2",
+          "gia_tri": 98.0,
+          "don_vi": "%",
+          "thoi_diem_do": "2026-11-24T08:15:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-08",
+          "loai": "nhiet_do",
+          "gia_tri": 36.9,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-24T17:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-09",
+          "loai": "mach",
+          "gia_tri": 86.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-24T17:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-10",
+          "loai": "huyet_ap_tam_thu",
+          "gia_tri": 134.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-24T17:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-11",
+          "loai": "huyet_ap_tam_truong",
+          "gia_tri": 80.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-24T17:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-12",
+          "loai": "nhiet_do",
+          "gia_tri": 38.3,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-25T14:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-13",
+          "loai": "mach",
+          "gia_tri": 96.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-25T14:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-14",
+          "loai": "huyet_ap_tam_thu",
+          "gia_tri": 132.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-25T14:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-15",
+          "loai": "huyet_ap_tam_truong",
+          "gia_tri": 78.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-25T14:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-16",
+          "loai": "spo2",
+          "gia_tri": 97.0,
+          "don_vi": "%",
+          "thoi_diem_do": "2026-11-25T14:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-17",
+          "loai": "nhiet_do",
+          "gia_tri": 37.8,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-26T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-18",
+          "loai": "mach",
+          "gia_tri": 88.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-26T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-19",
+          "loai": "huyet_ap_tam_thu",
+          "gia_tri": 130.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-26T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-20",
+          "loai": "huyet_ap_tam_truong",
+          "gia_tri": 78.0,
+          "don_vi": "mmHg",
+          "thoi_diem_do": "2026-11-26T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-21",
+          "loai": "nhiet_do",
+          "gia_tri": 38.1,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-27T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-22",
+          "loai": "mach",
+          "gia_tri": 92.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-27T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-23",
+          "loai": "nhiet_do",
+          "gia_tri": 37.9,
+          "don_vi": "°C",
+          "thoi_diem_do": "2026-11-28T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-24",
+          "loai": "mach",
+          "gia_tri": 90.0,
+          "don_vi": "lần/phút",
+          "thoi_diem_do": "2026-11-28T07:30:00+07:00"
+        },
+        {
+          "sinh_hieu_id": "SH-PILOT-06-1-25",
+          "loai": "can_nang",
+          "gia_tri": 52.0,
+          "don_vi": "kg",
+          "thoi_diem_do": "2026-11-28T07:30:00+07:00"
+        }
+      ],
+      "xet_nghiem": [
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-01",
+          "ma_xet_nghiem": "creatinin",
+          "ten_xet_nghiem": "Creatinin máu",
+          "gia_tri_so": 92.0,
+          "gia_tri_text": null,
+          "don_vi": "umol/L",
+          "nguong_duoi": 44.0,
+          "nguong_tren": 80.0,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-02",
+          "ma_xet_nghiem": "kali",
+          "ten_xet_nghiem": "Kali máu",
+          "gia_tri_so": 4.0,
+          "gia_tri_text": null,
+          "don_vi": "mmol/L",
+          "nguong_duoi": 3.5,
+          "nguong_tren": 5.1,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-03",
+          "ma_xet_nghiem": "natri",
+          "ten_xet_nghiem": "Natri máu",
+          "gia_tri_so": 139.0,
+          "gia_tri_text": null,
+          "don_vi": "mmol/L",
+          "nguong_duoi": 135.0,
+          "nguong_tren": 145.0,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-04",
+          "ma_xet_nghiem": "hb",
+          "ten_xet_nghiem": "Hemoglobin (Hb)",
+          "gia_tri_so": 116.0,
+          "gia_tri_text": null,
+          "don_vi": "g/L",
+          "nguong_duoi": 115.0,
+          "nguong_tren": 150.0,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-05",
+          "ma_xet_nghiem": "bach_cau",
+          "ten_xet_nghiem": "Bạch cầu (WBC)",
+          "gia_tri_so": 8.6,
+          "gia_tri_text": null,
+          "don_vi": "G/L",
+          "nguong_duoi": 4.0,
+          "nguong_tren": 10.0,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-06",
+          "ma_xet_nghiem": "tieu_cau",
+          "ten_xet_nghiem": "Tiểu cầu (PLT)",
+          "gia_tri_so": 215.0,
+          "gia_tri_text": null,
+          "don_vi": "G/L",
+          "nguong_duoi": 150.0,
+          "nguong_tren": 400.0,
+          "thoi_diem_ket_qua": "2026-11-24T09:00:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-07",
+          "ma_xet_nghiem": "bach_cau",
+          "ten_xet_nghiem": "Bạch cầu (WBC)",
+          "gia_tri_so": 12.8,
+          "gia_tri_text": null,
+          "don_vi": "G/L",
+          "nguong_duoi": 4.0,
+          "nguong_tren": 10.0,
+          "thoi_diem_ket_qua": "2026-11-25T16:15:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-08",
+          "ma_xet_nghiem": "crp",
+          "ten_xet_nghiem": "CRP định lượng",
+          "gia_tri_so": 58.0,
+          "gia_tri_text": null,
+          "don_vi": "mg/L",
+          "nguong_duoi": null,
+          "nguong_tren": 5.0,
+          "thoi_diem_ket_qua": "2026-11-25T16:15:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-09",
+          "ma_xet_nghiem": "creatinin",
+          "ten_xet_nghiem": "Creatinin máu",
+          "gia_tri_so": 94.0,
+          "gia_tri_text": null,
+          "don_vi": "umol/L",
+          "nguong_duoi": 44.0,
+          "nguong_tren": 80.0,
+          "thoi_diem_ket_qua": "2026-11-25T16:15:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-10",
+          "ma_xet_nghiem": "creatinin",
+          "ten_xet_nghiem": "Creatinin máu",
+          "gia_tri_so": 96.0,
+          "gia_tri_text": null,
+          "don_vi": "umol/L",
+          "nguong_duoi": 44.0,
+          "nguong_tren": 80.0,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-11",
+          "ma_xet_nghiem": "bach_cau",
+          "ten_xet_nghiem": "Bạch cầu (WBC)",
+          "gia_tri_so": 14.2,
+          "gia_tri_text": null,
+          "don_vi": "G/L",
+          "nguong_duoi": 4.0,
+          "nguong_tren": 10.0,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-12",
+          "ma_xet_nghiem": "crp",
+          "ten_xet_nghiem": "CRP định lượng",
+          "gia_tri_so": 85.0,
+          "gia_tri_text": null,
+          "don_vi": "mg/L",
+          "nguong_duoi": null,
+          "nguong_tren": 5.0,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-13",
+          "ma_xet_nghiem": "kali",
+          "ten_xet_nghiem": "Kali máu",
+          "gia_tri_so": 3.9,
+          "gia_tri_text": null,
+          "don_vi": "mmol/L",
+          "nguong_duoi": 3.5,
+          "nguong_tren": 5.1,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-14",
+          "ma_xet_nghiem": "hb",
+          "ten_xet_nghiem": "Hemoglobin (Hb)",
+          "gia_tri_so": 108.0,
+          "gia_tri_text": null,
+          "don_vi": "g/L",
+          "nguong_duoi": 115.0,
+          "nguong_tren": 150.0,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        },
+        {
+          "xet_nghiem_id": "XN-PILOT-06-1-15",
+          "ma_xet_nghiem": "tieu_cau",
+          "ten_xet_nghiem": "Tiểu cầu (PLT)",
+          "gia_tri_so": 210.0,
+          "gia_tri_text": null,
+          "don_vi": "G/L",
+          "nguong_duoi": 150.0,
+          "nguong_tren": 400.0,
+          "thoi_diem_ket_qua": "2026-11-27T08:30:00+07:00"
+        }
+      ],
+      "vi_sinh": [
+        {
+          "vi_sinh_id": "VS-PILOT-06-1-01",
+          "benh_pham": "nước tiểu",
+          "vi_khuan": "Escherichia coli (sinh ESBL)",
+          "thoi_diem_lay_mau": "2026-11-25T15:00:00+07:00",
+          "khang_sinh_do": [
+            {
+              "hoat_chat_id": "HC-CEFTRIAXONE",
+              "ket_qua": "R",
+              "mic": 32.0
+            },
+            {
+              "hoat_chat_id": "HC-MEROPENEM",
+              "ket_qua": "S",
+              "mic": 0.25
+            },
+            {
+              "hoat_chat_id": "HC-AMIKACIN",
+              "ket_qua": "S",
+              "mic": 4.0
+            }
+          ]
+        }
+      ],
+      "dien_bien": [
+        {
+          "dien_bien_id": "DB-PILOT-06-1-01",
+          "loai_ho_so": "Phiếu khám",
+          "noi_dung": "BN nữ 78 tuổi nhập cấp cứu do té ngã gãy cổ xương đùi phải. Chiều cùng ngày phẫu thuật kết hợp xương bằng nẹp vít trượt dưới gây tê tủy sống thuận lợi. Hậu phẫu bất động chi phải trên nẹp chống xoay tại giường, tỉnh táo, sinh hiệu ổn định.",
+          "thoi_diem_ghi": "2026-11-24T17:40:00+07:00"
+        },
+        {
+          "dien_bien_id": "DB-PILOT-06-1-02",
+          "loai_ho_so": "Tờ điều trị",
+          "noi_dung": "Ngày 2: BN bất động tại giường, tập co cơ tĩnh nhẹ. Chiều sốt 38,3 °C, tiểu buốt tiểu rắt, nước tiểu đục. Lấy mẫu nước tiểu cấy vi khuẩn, khởi trị Rocephin 2 g truyền tĩnh mạch 1 lần/ngày và dự phòng huyết khối bằng Lovenox 40 mg tiêm dưới da lúc 20:00.",
+          "thoi_diem_ghi": "2026-11-25T16:30:00+07:00"
+        },
+        {
+          "dien_bien_id": "DB-PILOT-06-1-03",
+          "loai_ho_so": "Tờ điều trị",
+          "noi_dung": "Ngày 3: Vết mổ khô, không sưng nề, sốt nhẹ 37,8 °C, còn tiểu buốt. BN bắt đầu tập ngồi dậy tại giường và tập gấp duỗi cổ chân nhẹ.",
+          "thoi_diem_ghi": "2026-11-26T08:30:00+07:00"
+        },
+        {
+          "dien_bien_id": "DB-PILOT-06-1-04",
+          "loai_ho_so": "Tờ điều trị",
+          "noi_dung": "Ngày 4: Còn sốt 38,1 °C, tiểu buốt chưa giảm. Kết quả cấy nước tiểu phân lập Escherichia coli sinh ESBL, kháng Ceftriaxone (R), nhạy Meropenem (S) và Amikacin (S). Bạch cầu 14,2 G/L, CRP 85 mg/L, creatinin 96 umol/L, kali 3,9 mmol/L, Hb 108 g/L.",
+          "thoi_diem_ghi": "2026-11-27T10:00:00+07:00"
+        },
+        {
+          "dien_bien_id": "DB-PILOT-06-1-05",
+          "loai_ho_so": "Tờ điều trị",
+          "noi_dung": "Ngày 5: Nhiệt độ 37,9 °C, vết mổ khô, tập đứng chịu lực một phần với khung tập đi có kỹ thuật viên hỗ trợ. Rà soát y lệnh tiếp tục điều trị nhiễm khuẩn tiết niệu và dự phòng huyết khối.",
+          "thoi_diem_ghi": "2026-11-28T09:00:00+07:00"
+        }
+      ],
+      "y_lenh": [
+        {
+          "y_lenh_id": "YL-PILOT-06-1-01",
+          "thoi_diem_ke": "2026-11-24T17:45:00+07:00",
+          "khoa_ke_don": "Ngoại chỉnh hình",
+          "vai_tro_nguoi_ke": "bac_si_dieu_tri",
+          "loai": "thuong_quy",
+          "luong_duyet": "truc_tiep",
+          "muc_uu_tien": null,
+          "trang_thai": "dang_thuc_hien",
+          "thay_the_y_lenh_id": null,
+          "ly_do_ngung": null,
+          "thoi_diem_ngung": null,
+          "chi_tiet": [
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-01-01",
+              "thuoc_id": "T-P06-ESOMEPRAZOLE-40MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 40.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "uống",
+              "cach_dung": "Uống 1 viên lúc 07:00 trước ăn sáng",
+              "bat_dau": "2026-11-25T07:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T07:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T07:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                }
+              ]
+            },
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-01-02",
+              "thuoc_id": "T-P06-AMLODIPINE-5MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 5.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "uống",
+              "cach_dung": "Uống 1 viên buổi sáng lúc 08:00",
+              "bat_dau": "2026-11-25T08:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T08:00:00+07:00",
+                  "lieu": 5.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T08:00:00+07:00",
+                  "lieu": 5.0,
+                  "don_vi": "mg"
+                }
+              ]
+            },
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-01-03",
+              "thuoc_id": "T-P06-ATORVASTATIN-20MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 20.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "uống",
+              "cach_dung": "Uống 1 viên buổi tối lúc 20:00",
+              "bat_dau": "2026-11-24T20:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T20:00:00+07:00",
+                  "lieu": 20.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T20:00:00+07:00",
+                  "lieu": 20.0,
+                  "don_vi": "mg"
+                }
+              ]
+            },
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-01-04",
+              "thuoc_id": "T-P06-METOPROLOL-25MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 25.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "uống",
+              "cach_dung": "Uống 1 viên nguyên viên buổi sáng lúc 08:00",
+              "bat_dau": "2026-11-25T08:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T08:00:00+07:00",
+                  "lieu": 25.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T08:00:00+07:00",
+                  "lieu": 25.0,
+                  "don_vi": "mg"
+                }
+              ]
+            },
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-01-05",
+              "thuoc_id": "T-P06-PARACETAMOL-1G",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 1.0,
+              "don_vi_lieu": "g",
+              "tan_suat": "3 lần/ngày",
+              "so_lan_moi_ngay": 3,
+              "khoang_cach_gio": 8.0,
+              "duong_dung": "truyền tĩnh mạch",
+              "cach_dung": "Truyền tĩnh mạch 1 g mỗi 8 giờ trong 15 phút",
+              "bat_dau": "2026-11-24T22:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T06:00:00+07:00",
+                  "lieu": 1.0,
+                  "don_vi": "g"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-28T14:00:00+07:00",
+                  "lieu": 1.0,
+                  "don_vi": "g"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-28T22:00:00+07:00",
+                  "lieu": 1.0,
+                  "don_vi": "g"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "y_lenh_id": "YL-PILOT-06-1-02",
+          "thoi_diem_ke": "2026-11-24T18:00:00+07:00",
+          "khoa_ke_don": "Ngoại chỉnh hình",
+          "vai_tro_nguoi_ke": "bac_si_dieu_tri",
+          "loai": "thuong_quy",
+          "luong_duyet": "truc_tiep",
+          "muc_uu_tien": null,
+          "trang_thai": "dang_thuc_hien",
+          "thay_the_y_lenh_id": null,
+          "ly_do_ngung": null,
+          "thoi_diem_ngung": null,
+          "chi_tiet": [
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-02-01",
+              "thuoc_id": "T-P06-ENOXAPARIN-40MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 40.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "tiêm dưới da",
+              "cach_dung": "Tiêm dưới da vùng bụng 40 mg/0,4 mL mỗi ngày lúc 20:00 (khởi đầu sau mổ > 24 giờ)",
+              "bat_dau": "2026-11-25T20:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "active",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T20:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T20:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "y_lenh_id": "YL-PILOT-06-1-03",
+          "thoi_diem_ke": "2026-11-25T16:30:00+07:00",
+          "khoa_ke_don": "Ngoại chỉnh hình",
+          "vai_tro_nguoi_ke": "bac_si_dieu_tri",
+          "loai": "thuong_quy",
+          "luong_duyet": "truc_tiep",
+          "muc_uu_tien": null,
+          "trang_thai": "hoan_tat",
+          "thay_the_y_lenh_id": null,
+          "ly_do_ngung": null,
+          "thoi_diem_ngung": null,
+          "chi_tiet": [
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-03-01",
+              "thuoc_id": "T-P06-CEFTRIAXONE-2G",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 2.0,
+              "don_vi_lieu": "g",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "truyền tĩnh mạch",
+              "cach_dung": "Pha 2 g trong 100 mL NaCl 0,9% truyền tĩnh mạch trong 30 phút 1 lần/ngày",
+              "bat_dau": "2026-11-25T17:00:00+07:00",
+              "ket_thuc": "2026-11-28T08:00:00+07:00",
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "completed",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-25T17:00:00+07:00",
+                  "lieu": 2.0,
+                  "don_vi": "g"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-26T17:00:00+07:00",
+                  "lieu": 2.0,
+                  "don_vi": "g"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-27T17:00:00+07:00",
+                  "lieu": 2.0,
+                  "don_vi": "g"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "y_lenh_id": "YL-PILOT-06-1-04",
+          "thoi_diem_ke": "2026-11-28T09:30:00+07:00",
+          "khoa_ke_don": "Ngoại chỉnh hình",
+          "vai_tro_nguoi_ke": "bac_si_truc",
+          "loai": "thuong_quy",
+          "luong_duyet": "truc_tiep",
+          "muc_uu_tien": null,
+          "trang_thai": "cho_duyet",
+          "thay_the_y_lenh_id": null,
+          "ly_do_ngung": null,
+          "thoi_diem_ngung": null,
+          "chi_tiet": [
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-04-01",
+              "thuoc_id": "T-P06-CEFTRIAXONE-2G",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 2.0,
+              "don_vi_lieu": "g",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "truyền tĩnh mạch",
+              "cach_dung": "Pha 2 g trong 100 mL NaCl 0,9% truyền tĩnh mạch trong 30 phút 1 lần/ngày lúc 10:00",
+              "bat_dau": "2026-11-28T10:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "pending",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T10:00:00+07:00",
+                  "lieu": 2.0,
+                  "don_vi": "g"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T10:00:00+07:00",
+                  "lieu": 2.0,
+                  "don_vi": "g"
+                }
+              ]
+            },
+            {
+              "chi_tiet_y_lenh_id": "CT-PILOT-06-1-04-02",
+              "thuoc_id": "T-P06-ENOXAPARIN-40MG",
+              "ten_tu_do": null,
+              "loai_san_pham": "thuoc",
+              "lieu_moi_lan": 40.0,
+              "don_vi_lieu": "mg",
+              "tan_suat": "1 lần/ngày",
+              "so_lan_moi_ngay": 1,
+              "khoang_cach_gio": 24.0,
+              "duong_dung": "tiêm dưới da",
+              "cach_dung": "Tiêm dưới da vùng bụng 40 mg/0,4 mL lúc 20:00 hằng ngày",
+              "bat_dau": "2026-11-28T20:00:00+07:00",
+              "ket_thuc": null,
+              "nguon_thuoc": "Kho nội trú",
+              "trang_thai_dong": "pending",
+              "lich_dung": [
+                {
+                  "thoi_diem_du_kien": "2026-11-28T20:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                },
+                {
+                  "thoi_diem_du_kien": "2026-11-29T20:00:00+07:00",
+                  "lieu": 40.0,
+                  "don_vi": "mg"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tong_ket": null,
+      "phieu_dieu_tri": [
+        {
+          "phieu_dieu_tri_id": "PDT-PILOT-06-1-01",
+          "ngay_dieu_tri": 1,
+          "thoi_diem_lap": "2026-11-24T18:30:00+07:00",
+          "vai_tro_nguoi_lap": "bac_si_dieu_tri",
+          "dien_bien": "BN nữ 78 tuổi nhập viện cấp cứu lúc 08:00 vì té ngã gãy cổ xương đùi phải. Đã phẫu thuật kết hợp xương bằng nẹp vít trượt chiều 24/11 dưới gây tê tủy sống, cuộc mổ thuận lợi. Hiện hậu phẫu giờ thứ 3, tỉnh, vết mổ băng khô, dẫn lưu ra ít dịch hồng. Mạch 86 lần/phút, HA 134/80 mmHg, nhiệt độ 36,9 °C. BN bất động chi phải trên nẹp chống xoay tại giường.",
+          "danh_gia": "Hậu phẫu kết hợp xương gãy cổ xương đùi phải giờ đầu ổn định, không có dấu hiệu chèn ép mạch máu thần kinh ngoại biên. Creatinin 92 umol/L, kali 4,0 mmol/L, natri 139 mmol/L trong giới hạn bình thường.",
+          "huong_xu_tri": "Tiếp tục bất động tại giường, tập co cơ tĩnh nhẹ tại giường. Giảm đau đa mô thức bằng Perfalgan 1 g truyền tĩnh mạch mỗi 8 giờ, duy trì thuốc nền tim mạch dạ dày và khởi đầu dự phòng huyết khối Lovenox 40 mg sau mổ đủ 24 giờ.",
+          "y_lenh_trong_ngay": [
+            "YL-PILOT-06-1-01",
+            "YL-PILOT-06-1-02"
+          ],
+          "che_do_cham_soc": "cấp 1",
+          "che_do_an": "Ăn lỏng nhẹ sau hồi phục cảm giác chi dưới",
+          "theo_doi": [
+            "Sinh hiệu và tri giác mỗi 4 giờ",
+            "Màu sắc, nhiệt độ, mạch mu chân phải",
+            "Dịch dẫn lưu và thấm băng vết mổ"
+          ],
+          "dan_do": "Nằm bất động chi phải trên nẹp chống xoay, tập gập duỗi cổ chân nhẹ tại giường."
+        },
+        {
+          "phieu_dieu_tri_id": "PDT-PILOT-06-1-02",
+          "ngay_dieu_tri": 2,
+          "thoi_diem_lap": "2026-11-25T17:00:00+07:00",
+          "vai_tro_nguoi_lap": "bac_si_dieu_tri",
+          "dien_bien": "Hậu phẫu ngày 1: sáng BN đau vết mổ mức độ vừa, bất động tại giường, tập co cơ tĩnh tứ đầu đùi tại giường. Chiều sốt 38,3 °C, tiểu buốt tiểu rắt, nước tiểu đục. Mạch 96 lần/phút, HA 132/78 mmHg, SpO2 97%. Vết mổ khô sạch không sưng đỏ.",
+          "danh_gia": "Theo dõi nhiễm khuẩn tiết niệu bệnh viện sau đặt thông tiểu phẫu thuật. Bạch cầu tăng 12,8 G/L, CRP 58 mg/L, creatinin 94 umol/L ổn định. Đã lấy mẫu nước tiểu giữa dòng cấy vi khuẩn trước khi dùng kháng sinh.",
+          "huong_xu_tri": "Khởi trị kháng sinh kinh nghiệm Rocephin 2 g truyền tĩnh mạch mỗi 24 giờ. Bắt đầu tiêm dưới da Lovenox 40 mg lúc 20:00 hằng ngày để dự phòng huyết khối tĩnh mạch sâu, tiếp tục Perfalgan 1 g và thuốc nền.",
+          "y_lenh_trong_ngay": [
+            "YL-PILOT-06-1-01",
+            "YL-PILOT-06-1-02",
+            "YL-PILOT-06-1-03"
+          ],
+          "che_do_cham_soc": "cấp 1",
+          "che_do_an": "Cháo, cơm mềm, uống nhiều nước",
+          "theo_doi": [
+            "Thân nhiệt và triệu chứng tiểu buốt",
+            "Kết quả cấy nước tiểu và kháng sinh đồ",
+            "Dấu hiệu chảy máu vết mổ khi dùng chống đông"
+          ],
+          "dan_do": "Uống đủ nước, giữ vệ sinh vùng tầng sinh môn, tập co cơ nhẹ tại giường."
+        },
+        {
+          "phieu_dieu_tri_id": "PDT-PILOT-06-1-03",
+          "ngay_dieu_tri": 3,
+          "thoi_diem_lap": "2026-11-26T09:00:00+07:00",
+          "vai_tro_nguoi_lap": "bac_si_dieu_tri",
+          "dien_bien": "Hậu phẫu ngày 2: BN đỡ đau vết mổ, còn sốt nhẹ nhiệt độ 37,8 °C, tiểu buốt giảm ít. Mạch 88 lần/phút, HA 130/78 mmHg. Bắt đầu tập ngồi dậy đầu giường nâng 45 độ và tập gập gối nhẹ tại giường cùng kỹ thuật viên vật lý trị liệu.",
+          "danh_gia": "Tình trạng vết mổ tiến triển tốt, không tụ dịch. Nhiễm khuẩn tiết niệu đáp ứng chậm với kháng sinh khởi đầu, cần theo dõi sát đáp ứng lâm sàng và đợi kết quả cấy nước tiểu ngày mai.",
+          "huong_xu_tri": "Tiếp tục Rocephin 2 g truyền tĩnh mạch, Lovenox 40 mg tiêm dưới da lúc 20:00 và các thuốc giảm đau, thuốc nền đang dùng. Theo dõi nhiệt độ và lượng nước tiểu hằng ngày.",
+          "y_lenh_trong_ngay": [
+            "YL-PILOT-06-1-01",
+            "YL-PILOT-06-1-02",
+            "YL-PILOT-06-1-03"
+          ],
+          "che_do_cham_soc": "cấp 2",
+          "che_do_an": "Cơm mềm, giàu đạm và chất xơ",
+          "theo_doi": [
+            "Nhiệt độ 2 lần/ngày",
+            "Tình trạng vết mổ và chân phải",
+            "Dung nạp tập ngồi tại giường"
+          ],
+          "dan_do": "Ngồi dậy từ từ tránh hạ huyết áp tư thế, tiếp tục uống nhiều nước."
+        },
+        {
+          "phieu_dieu_tri_id": "PDT-PILOT-06-1-04",
+          "ngay_dieu_tri": 4,
+          "thoi_diem_lap": "2026-11-27T10:30:00+07:00",
+          "vai_tro_nguoi_lap": "bac_si_dieu_tri",
+          "dien_bien": "Hậu phẫu ngày 3: BN vẫn còn sốt nhiệt độ 38,1 °C, mạch 92 lần/phút, tiểu buốt chưa dứt. Kết quả cấy nước tiểu hôm nay phân lập Escherichia coli sinh ESBL kháng Ceftriaxone (R), nhạy Meropenem (S) và Amikacin (S). Xét nghiệm máu: creatinin 96 umol/L, kali 3,9 mmol/L, bạch cầu tăng 14,2 G/L, CRP 85 mg/L, Hb 108 g/L.",
+          "danh_gia": "Nhiễm khuẩn tiết niệu do E. coli sinh ESBL không đáp ứng với Ceftriaxone do vi khuẩn đã đề kháng trên kháng sinh đồ. Chức năng thận ổn định với creatinin 96 umol/L, Hb giảm nhẹ hậu phẫu 108 g/L.",
+          "huong_xu_tri": "Cần hội chẩn điều chỉnh kháng sinh theo kháng sinh đồ sang tác nhân nhạy cảm (Meropenem hoặc Amikacin). Tiếp tục duy trì dự phòng huyết khối Lovenox 40 mg lúc 20:00 và tập phục hồi chức năng tại giường.",
+          "y_lenh_trong_ngay": [
+            "YL-PILOT-06-1-01",
+            "YL-PILOT-06-1-02",
+            "YL-PILOT-06-1-03"
+          ],
+          "che_do_cham_soc": "cấp 2",
+          "che_do_an": "Cơm mềm, bổ sung sắt tự nhiên và đủ nước",
+          "theo_doi": [
+            "Sốt và tình trạng tiểu buốt",
+            "Hội chẩn đổi kháng sinh theo kháng sinh đồ",
+            "Dấu hiệu thiếu máu và chảy máu"
+          ],
+          "dan_do": "Báo nhân viên y tế ngay nếu sốt cao rét run hoặc tiểu ra máu."
+        },
+        {
+          "phieu_dieu_tri_id": "PDT-PILOT-06-1-05",
+          "ngay_dieu_tri": 5,
+          "thoi_diem_lap": "2026-11-28T09:30:00+07:00",
+          "vai_tro_nguoi_lap": "bac_si_truc",
+          "dien_bien": "Hậu phẫu ngày 4: BN còn sốt nhẹ nhiệt độ 37,9 °C, mạch 90 lần/phút, cân nặng 52 kg. Vết mổ khô sạch. BN tập đứng cạnh giường chịu lực một phần với khung tập đi có kỹ thuật viên hỗ trợ. Tiểu buốt còn nhẹ.",
+          "danh_gia": "Hậu phẫu gãy cổ xương đùi tiến triển ổn định về cơ học. Nhiễm khuẩn tiết niệu do E. coli sinh ESBL chưa hết sốt, cần rà soát y lệnh kháng sinh và thuốc chống đông Enoxaparin do có đề xuất bổ sung y lệnh mới trong ngày.",
+          "huong_xu_tri": "Đề xuất bác sĩ điều trị và dược sĩ lâm sàng thẩm định lại y lệnh Rocephin 2 g IV đối chiếu kháng sinh đồ ngày 4 và kiểm tra tính trùng lặp của dòng Lovenox 40 mg tiêm dưới da lúc 20:00 trước khi thực hiện.",
+          "y_lenh_trong_ngay": [
+            "YL-PILOT-06-1-01",
+            "YL-PILOT-06-1-02",
+            "YL-PILOT-06-1-04"
+          ],
+          "che_do_cham_soc": "cấp 2",
+          "che_do_an": "Cơm thường, giàu đạm, uống 1,5–2 lít nước/ngày",
+          "theo_doi": [
+            "Nhiệt độ và đáp ứng điều trị nhiễm khuẩn tiết niệu",
+            "Kiểm tra trùng thuốc chống đông trước giờ tiêm 20:00",
+            "Tập đi với khung có người hỗ trợ"
+          ],
+          "dan_do": "Không tự ý chống chân hết lực; báo điều dưỡng nếu có bầm tím hoặc chảy máu bất thường."
+        }
+      ],
+      "quan_ly": {
+        "noi_gioi_thieu": "tu_den",
+        "tuyen_chuyen_den": null,
+        "vao_khoa_luc": "2026-11-24T08:00:00+07:00",
+        "so_giuong": "G-106-01",
+        "so_luu_tru": "LT-2026-10601",
+        "ma_yt": "YT-2026-106-01",
+        "ra_vien": null,
+        "bac_si_dieu_tri": "Bác sĩ điều trị"
+      }
+    }
+  ],
+  "y_lenh_trong_tam": "YL-PILOT-06-1-04",
+  "hanh_chinh": {
+    "ho_ten": "Nguyễn Thị 106",
+    "ngay_sinh": "1948-11-24",
+    "dan_toc": "Kinh",
+    "ngoai_kieu": null,
+    "nghe_nghiep": "Hưu trí",
+    "dia_chi": {
+      "so_nha": "9106",
+      "thon_pho": "Thôn Đoài",
+      "xa_phuong": "Việt Hùng",
+      "huyen": "Đông Anh",
+      "tinh_thanh": "Hà Nội"
+    },
+    "doi_tuong": "bhyt",
+    "bhyt": {
+      "so_the": "GD4010000000106",
+      "gia_tri_den": "2030-12-31"
+    },
+    "nguoi_bao_tin": {
+      "ho_ten": "Người nhà NB 106",
+      "quan_he": "Người thân",
+      "dien_thoai": "0900 000 066"
+    },
+    "bo_me": null,
+    "chieu_cao_cm": 155.0,
+    "can_nang_kg": 52.0,
+    "nhom_mau": null
+  }
+}

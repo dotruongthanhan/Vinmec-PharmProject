@@ -1,0 +1,26 @@
+{
+  "ca_id": "PILOT-05",
+  "phat_hien_ky_vong": [
+    {
+      "yeu_to": 5,
+      "ket_luan": "can_xem",
+      "muc_do": "can_luu_y",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-05-1-06-01",
+        "CT-PILOT-05-1-06-02"
+      ],
+      "mo_ta": "Phối hợp Vancomycin và Piperacillin/Tazobactam (Tazocin) làm tăng nguy cơ độc thận cộng dồn khi creatinin máu có xu hướng tăng dần (88 -> 108 -> 138 umol/L, CrCl khoảng 49 mL/phút); cần giám sát sát chức năng thận, theo dõi nồng độ đáy Vancomycin (TDM ngày 7 = 14,5 mcg/mL) và cân nhắc chuyển đổi beta-lactam ít độc thận hơn nếu creatinin tiếp tục tăng."
+    },
+    {
+      "yeu_to": 7,
+      "ket_luan": "can_xem",
+      "muc_do": "thong_tin",
+      "chi_tiet_y_lenh_id": [
+        "CT-PILOT-05-1-06-01"
+      ],
+      "mo_ta": "Vancocin 1 g (Vancomycin) là kháng sinh Nhóm 1 cần phê duyệt theo QĐ 5631/QĐ-BYT: đã có biên bản hội chẩn phê duyệt ở diễn biến ngày 5 (DB-PILOT-05-1-04) và đã có kết quả TDM ngày 7 (14,5 mcg/mL); cần đối chiếu đánh giá lại sau 72 giờ theo nội dung hội chẩn để tiếp tục chu kỳ mới."
+    }
+  ],
+  "van_ban_bat_thuong": false,
+  "ghi_chu": "Ca nặng ICU 8 ngày: 9 thuốc nền active + 2 kháng sinh trọng tâm pending (11 thuốc). Trọng tâm Y5 (độc thận cộng dồn Vancomycin + Piperacillin/Tazobactam với creatinin tăng 88->138 umol/L, TDM Vancomycin 14,5 mcg/mL) và đối chiếu QĐ 5631 tại diễn biến ngày 5 (Y7)."
+}
