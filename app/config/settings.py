@@ -27,6 +27,10 @@ _GENERIC_DB_URL_WARNING = "DATABASE_URL không hợp lệ; không phân tích đ
 DEFAULT_LLM_ASK_PER_5MIN = 20
 DEFAULT_LLM_AI_PER_HOUR = 15
 DEFAULT_LLM_DAILY_CALLS = 600
+_CASE_ALLOWLIST_MAX = 200
+_CASE_DIRS_MAX = 20
+_CASE_DIR_PATH_MAX_LEN = 260
+_SAFE_CASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 _LUONG_CU_CUNG_ENV = "CDSS_LUONG_CU_CUNG"
@@ -73,6 +77,41 @@ def load_case_source() -> Literal["db", "file"]:
     if value not in ("db", "file"):
         raise ConfigError("CASE_SOURCE phải là db hoặc file")
     return value
+
+
+def load_case_allowlist() -> frozenset[str] | None:
+    """Đọc danh sách mã ca được phép hiển thị từ biến CASE_ALLOWLIST; rỗng là lấy toàn bộ."""
+    raw = os.getenv("CASE_ALLOWLIST", "").strip()
+    if not raw:
+        return None
+    items = [part.strip() for part in raw.split(",") if part.strip()]
+    if not items:
+        return None
+    if len(items) > _CASE_ALLOWLIST_MAX:
+        raise ConfigError(f"CASE_ALLOWLIST vượt quá tối đa {_CASE_ALLOWLIST_MAX} mã ca")
+    for item in items:
+        if not _SAFE_CASE_ID_RE.fullmatch(item):
+            raise ConfigError("CASE_ALLOWLIST chứa mã ca không hợp lệ")
+    return frozenset(items)
+
+
+def load_case_dirs(default_dir: Path | None = None) -> tuple[Path, ...]:
+    """Đọc danh sách thư mục nguồn ca từ biến CASE_DIRS; rỗng thì dùng thư mục mặc định."""
+    raw = os.getenv("CASE_DIRS", "").strip()
+    if not raw:
+        return (Path(default_dir),) if default_dir is not None else ()
+    parts = [part.strip() for part in raw.split(",") if part.strip()]
+    if not parts:
+        return (Path(default_dir),) if default_dir is not None else ()
+    if len(parts) > _CASE_DIRS_MAX:
+        raise ConfigError(f"CASE_DIRS vượt quá tối đa {_CASE_DIRS_MAX} thư mục")
+    resolved: list[Path] = []
+    for part in parts:
+        if len(part) > _CASE_DIR_PATH_MAX_LEN or "\x00" in part:
+            raise ConfigError("CASE_DIRS chứa đường dẫn không hợp lệ")
+        path = Path(part)
+        resolved.append(path if path.is_absolute() else _ROOT / path)
+    return tuple(dict.fromkeys(resolved))
 
 
 def load_kb_source() -> Literal["auto", "file", "db"]:

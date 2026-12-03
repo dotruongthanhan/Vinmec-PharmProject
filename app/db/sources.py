@@ -3,6 +3,7 @@
 import csv
 import json
 from collections import Counter
+from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -137,7 +138,10 @@ def read_json(path: Path) -> Any:
 
 
 def source_name(path: Path, root: Path) -> str:
-    return path.relative_to(root).as_posix()
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.name
 
 
 def read_cases(root: Path) -> list[tuple[Path, dict[str, Any]]]:
@@ -154,16 +158,14 @@ def read_cases(root: Path) -> list[tuple[Path, dict[str, Any]]]:
     return [(path, read_json(path)) for path in paths]
 
 
-def add_catalog(batch: Batch, root: Path) -> list[dict[str, Any]]:
-    path = root / "data/kb/hoat_chat.json"
-    catalog = read_json(path)["hoat_chat"]
-    valid_catalog = []
-    known = set()
-    for row in catalog:
-        if batch.add("tri_thuc.hoat_chat", row, source_name(path, root)):
-            valid_catalog.append(row)
-            known.add(row["hoat_chat_id"])
-    for path, case in read_cases(root):
+def _add_case_ingredients(
+    batch: Batch,
+    case_items: Sequence[tuple[Path, dict[str, Any]]],
+    root: Path,
+    known: set[str],
+) -> None:
+    """Nạp hoạt chất khai báo thêm trong từng ca bệnh vào tri_thuc.hoat_chat (in-memory)."""
+    for path, case in case_items:
         for row in case.get("danh_muc_hoat_chat", []):
             code = normalize_ingredient(row["hoat_chat_id"])
             if code in known:
@@ -176,7 +178,29 @@ def add_catalog(batch: Batch, root: Path) -> list[dict[str, Any]]:
                     {**row, "hoat_chat_id": code, "can_duyet": True},
                     source_name(path, root),
                 )
+
+
+def _add_catalog_from_path(
+    batch: Batch,
+    catalog_path: Path,
+    root: Path,
+    case_items: Sequence[tuple[Path, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    catalog = read_json(catalog_path)["hoat_chat"]
+    valid_catalog = []
+    known = set()
+    catalog_src = source_name(catalog_path, root)
+    for row in catalog:
+        if batch.add("tri_thuc.hoat_chat", row, catalog_src):
+            valid_catalog.append(row)
+            known.add(row["hoat_chat_id"])
+    _add_case_ingredients(batch, case_items, root, known)
     return valid_catalog
+
+
+def add_catalog(batch: Batch, root: Path) -> list[dict[str, Any]]:
+    path = root / "data/kb/hoat_chat.json"
+    return _add_catalog_from_path(batch, path, root, read_cases(root))
 
 
 def add_drug(batch: Batch, drug: dict[str, Any], source: str) -> None:
@@ -302,78 +326,114 @@ def add_gold(batch: Batch, path: Path, root: Path, order_id: str) -> None:
             )
 
 
+def _add_case_to_batch(
+    batch: Batch,
+    path: Path,
+    case: dict[str, Any],
+    root: Path,
+    *,
+    include_gold: bool,
+) -> None:
+    """Chuyển một tệp ca bệnh (đơn đợt hoặc đa đợt) thành các dòng bảng nghiep_vu.*."""
+    source = source_name(path, root)
+    patient = case.get("nguoi_benh", {})
+    patient_id = patient.get("nguoi_benh_id")
+    batch.add(
+        "nghiep_vu.nguoi_benh",
+        {
+            **patient,
+            **case.get("hanh_chinh", {}),
+            "tinh_trang_di_ung": case.get("tinh_trang_di_ung"),
+        },
+        source,
+    )
+    for row in case.get("di_ung", []):
+        batch.add("nghiep_vu.di_ung", {**row, "nguoi_benh_id": patient_id}, source)
+    for drug in case.get("danh_muc_thuoc", []):
+        add_drug(batch, drug, source)
+    new_format = "ho_so_id" in case
+    if new_format:
+        encounters = case.get("dot_dieu_tri", [])
+        order_id = case.get("y_lenh_trong_tam")
+        summary = (encounters[-1].get("tom_tat") or "")[:200] if encounters else None
+        encounters = [
+            {
+                **encounter,
+                "y_lenh": [
+                    {
+                        **order,
+                        "ca_id": case["ho_so_id"] if order.get("y_lenh_id") == order_id else None,
+                        "mo_ta_ngan": summary if order.get("y_lenh_id") == order_id else None,
+                    }
+                    for order in encounter.get("y_lenh", [])
+                ],
+            }
+            for encounter in encounters
+        ]
+    else:
+        order = {
+            **case.get("y_lenh_cho_duyet", {}),
+            "ca_id": case.get("ca_id"),
+            "mo_ta_ngan": case.get("mo_ta_ngan"),
+            "trang_thai": "cho_duyet",
+            "loai": "thuong_quy",
+            "vai_tro_nguoi_ke": "bac_si_dieu_tri",
+        }
+        order_id = order.get("y_lenh_id")
+        orders = [order]
+        active = case.get("thuoc_dang_dung", [])
+        if active:
+            from datetime import datetime
+
+            orders.append(
+                {
+                    "y_lenh_id": f"YL-{case['ca_id']}-NEN",
+                    "khoa_ke_don": case.get("dot_dieu_tri", {}).get("khoa_dieu_tri"),
+                    "luong_duyet": order.get("luong_duyet"),
+                    "thoi_diem_ke": min(
+                        (row["bat_dau"] for row in active), key=datetime.fromisoformat
+                    ),
+                    "trang_thai": "dang_thuc_hien",
+                    "chi_tiet": active,
+                }
+            )
+        encounters = [{**case, **case.get("dot_dieu_tri", {}), "y_lenh": orders}]
+    for encounter in encounters:
+        add_encounter(batch, encounter, patient_id, source, new_format=new_format)
+    if include_gold:
+        add_gold(batch, path, root, order_id)
+
+
+def prepare_case_files(
+    case_items: Sequence[tuple[Path, dict[str, Any]]],
+    *,
+    root: Path | None = None,
+    include_gold: bool = False,
+) -> Batch:
+    """Dựng Batch trong bộ nhớ từ tập tệp ca đã chọn mà không cần DB hay đáp án gold."""
+    resolved_root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
+    batch = Batch(tuple(name for name in TABLES if name.startswith("nghiep_vu.")))
+    catalog_path = resolved_root / "data/kb/hoat_chat.json"
+    if not catalog_path.is_file():
+        default_catalog = Path(__file__).resolve().parents[2] / "data/kb/hoat_chat.json"
+        if default_catalog.is_file():
+            catalog_path = default_catalog
+    if catalog_path.is_file():
+        _add_catalog_from_path(batch, catalog_path, resolved_root, case_items)
+    else:
+        _add_case_ingredients(batch, case_items, resolved_root, set())
+    for path, case in case_items:
+        _add_case_to_batch(batch, path, case, resolved_root, include_gold=include_gold)
+    batch.reject_orphans()
+    return batch
+
+
 def prepare_cases(root: Path) -> Batch:
     batch = Batch(tuple(name for name in TABLES if name.startswith("nghiep_vu.")))
-    add_catalog(batch, root)
-    for path, case in read_cases(root):
-        source = source_name(path, root)
-        patient = case.get("nguoi_benh", {})
-        patient_id = patient.get("nguoi_benh_id")
-        batch.add(
-            "nghiep_vu.nguoi_benh",
-            {
-                **patient,
-                **case.get("hanh_chinh", {}),
-                "tinh_trang_di_ung": case.get("tinh_trang_di_ung"),
-            },
-            source,
-        )
-        for row in case.get("di_ung", []):
-            batch.add("nghiep_vu.di_ung", {**row, "nguoi_benh_id": patient_id}, source)
-        for drug in case.get("danh_muc_thuoc", []):
-            add_drug(batch, drug, source)
-        new_format = "ho_so_id" in case
-        if new_format:
-            encounters = case.get("dot_dieu_tri", [])
-            order_id = case.get("y_lenh_trong_tam")
-            summary = (encounters[-1].get("tom_tat") or "")[:200] if encounters else None
-            encounters = [
-                {
-                    **encounter,
-                    "y_lenh": [
-                        {
-                            **order,
-                            "ca_id": case["ho_so_id"]
-                            if order.get("y_lenh_id") == order_id
-                            else None,
-                            "mo_ta_ngan": summary if order.get("y_lenh_id") == order_id else None,
-                        }
-                        for order in encounter.get("y_lenh", [])
-                    ],
-                }
-                for encounter in encounters
-            ]
-        else:
-            order = {
-                **case.get("y_lenh_cho_duyet", {}),
-                "ca_id": case.get("ca_id"),
-                "mo_ta_ngan": case.get("mo_ta_ngan"),
-                "trang_thai": "cho_duyet",
-                "loai": "thuong_quy",
-                "vai_tro_nguoi_ke": "bac_si_dieu_tri",
-            }
-            order_id = order.get("y_lenh_id")
-            orders = [order]
-            active = case.get("thuoc_dang_dung", [])
-            if active:
-                from datetime import datetime
-
-                orders.append(
-                    {
-                        "y_lenh_id": f"YL-{case['ca_id']}-NEN",
-                        "khoa_ke_don": case.get("dot_dieu_tri", {}).get("khoa_dieu_tri"),
-                        "luong_duyet": order.get("luong_duyet"),
-                        "thoi_diem_ke": min(
-                            (row["bat_dau"] for row in active), key=datetime.fromisoformat
-                        ),
-                        "trang_thai": "dang_thuc_hien",
-                        "chi_tiet": active,
-                    }
-                )
-            encounters = [{**case, **case.get("dot_dieu_tri", {}), "y_lenh": orders}]
-        for encounter in encounters:
-            add_encounter(batch, encounter, patient_id, source, new_format=new_format)
-        add_gold(batch, path, root, order_id)
+    case_items = read_cases(root)
+    _add_catalog_from_path(batch, root / "data/kb/hoat_chat.json", root, case_items)
+    for path, case in case_items:
+        _add_case_to_batch(batch, path, case, root, include_gold=True)
     batch.reject_orphans()
     return batch
 

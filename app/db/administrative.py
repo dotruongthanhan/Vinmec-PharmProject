@@ -14,6 +14,32 @@ from app.db.reader import DatabaseReadError, Rows
 from app.db.timezone import to_vn_time
 
 
+def build_display_drugs(rows: Rows) -> list[dict[str, Any]]:
+    """Dựng danh sách mô tả ngắn các dòng thuốc theo y_lenh_id từ dữ liệu trong bộ nhớ."""
+    drugs = {row["thuoc_id"]: row.get("ten_thuoc") for row in rows.get("nghiep_vu.thuoc", [])}
+    ordered = sorted(
+        rows.get("nghiep_vu.chi_tiet_y_lenh", []),
+        key=lambda row: (str(row.get("bat_dau") or ""), str(row.get("chi_tiet_y_lenh_id") or "")),
+    )
+    items: list[dict[str, Any]] = []
+    for row in ordered:
+        name = drugs.get(row.get("thuoc_id")) or row.get("ten_tu_do")
+        dose = str(row["lieu_moi_lan"]) if row.get("lieu_moi_lan") is not None else None
+        parts = [
+            str(part)
+            for part in (
+                name,
+                dose,
+                row.get("don_vi_lieu"),
+                row.get("duong_dung"),
+                row.get("tan_suat"),
+            )
+            if part is not None and str(part).strip() != ""
+        ]
+        items.append({"y_lenh_id": row["y_lenh_id"], "thuoc_text": " ".join(parts)})
+    return items
+
+
 def build_administrative(
     rows: Rows, patient_ids: Sequence[str]
 ) -> dict[str, s.AdministrativeRecord]:

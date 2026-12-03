@@ -19,7 +19,7 @@ LoaiDinhDanh = Literal["TEN", "NGAY", "SDT", "DIACHI", "BHYT", "MA"]
 _LOGGER = logging.getLogger(__name__)
 _ROOT = Path(__file__).resolve().parents[2]
 _SAFE_CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
-_FALLBACK_CASE_DIRS = ("data/mock/demo", "data/mock/hoso_gia_lap")
+_FALLBACK_CASE_DIRS = ("data/mock/demo", "data/mock/hoso_gia_lap", "data/mock/pilot_10_ca_nang")
 _ENCOUNTER_CODE_KEYS = ("so_luu_tru", "ma_yt", "so_giuong")
 _MIN_TEXT_LENGTH = 4
 
@@ -123,9 +123,10 @@ def _default_case_dirs() -> list[Path]:
     """Thư mục ca cấu hình rồi các thư mục dữ liệu giả lập cố định của kho."""
     dirs: list[Path] = []
     try:
-        from app.config.settings import load_settings
+        from app.config.settings import load_case_dirs, load_settings
 
-        dirs.append(_ROOT / load_settings().app.case_dir)
+        default_dir = _ROOT / load_settings().app.case_dir
+        dirs.extend(load_case_dirs(default_dir))
     except Exception as exc:
         _LOGGER.debug("Không đọc được thư mục ca mặc định (%s)", type(exc).__name__)
     dirs.extend(_ROOT / item for item in _FALLBACK_CASE_DIRS)

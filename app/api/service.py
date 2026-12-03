@@ -34,7 +34,9 @@ from app.api.rate_limit import LlmRateLimits, SlidingWindowLimiter
 from app.auth.principal import Principal
 from app.config.settings import (
     get_secret,
+    load_case_allowlist,
     load_case_cache_ttl,
+    load_case_dirs,
     load_case_source,
     load_kb_source,
     load_settings,
@@ -228,10 +230,12 @@ class CaseService:
             if renal_rules_path is not None
             else renal_dose_mod.DEFAULT_RENAL_RULES_PATH
         )
+        allowlist = load_case_allowlist()
+        case_dirs = load_case_dirs(case_dir)
         self._loader: ReviewService = (
-            DbReviewService(resolved_renal_path)
+            DbReviewService(resolved_renal_path, allowlist=allowlist)
             if load_case_source() == "db"
-            else PipelineReviewService(case_dir, resolved_renal_path)
+            else PipelineReviewService(case_dirs, resolved_renal_path, allowlist=allowlist)
         )
         self._renal_rules_path = resolved_renal_path
         self._feedback_path = Path(feedback_path)
@@ -629,35 +633,46 @@ class CaseService:
             detail.danh_sach_y_lenh = medical.danh_sach_y_lenh
             detail.phieu_dieu_tri = medical.phieu_dieu_tri
         else:
-            order = case.y_lenh_cho_duyet
-            detail.danh_sach_y_lenh = [
-                s.MedicalOrder(
-                    y_lenh_id=order.y_lenh_id,
-                    dot_dieu_tri_id=case.dot_dieu_tri.dot_dieu_tri_id,
-                    thu_tu_dot=1,
-                    thoi_diem_ke=order.thoi_diem_ke,
-                    trang_thai="cho_duyet",
-                    khoa_ke_don=order.khoa_ke_don,
-                    luong_duyet=order.luong_duyet,
-                    la_trong_tam=True,
-                    **detail.chi_tiet.y_lenh.cho_duyet.model_dump(),
-                )
-            ]
-            if case.thuoc_dang_dung and detail.chi_tiet.y_lenh.dang_dung:
-                detail.danh_sach_y_lenh.append(
+            file_medical = (
+                self._loader.read_medical_record(case.ca_id)
+                if isinstance(self._loader, PipelineReviewService)
+                else None
+            )
+            if file_medical is not None:
+                detail.danh_sach_y_lenh = file_medical.danh_sach_y_lenh
+                detail.phieu_dieu_tri = file_medical.phieu_dieu_tri
+            else:
+                order = case.y_lenh_cho_duyet
+                detail.danh_sach_y_lenh = [
                     s.MedicalOrder(
-                        y_lenh_id=f"YL-{case.ca_id}-NEN",
+                        y_lenh_id=order.y_lenh_id,
                         dot_dieu_tri_id=case.dot_dieu_tri.dot_dieu_tri_id,
                         thu_tu_dot=1,
-                        thoi_diem_ke=min(line.bat_dau for line in case.thuoc_dang_dung),
-                        trang_thai="dang_thuc_hien",
-                        khoa_ke_don=case.dot_dieu_tri.khoa_dieu_tri,
+                        thoi_diem_ke=order.thoi_diem_ke,
+                        trang_thai="cho_duyet",
+                        khoa_ke_don=order.khoa_ke_don,
                         luong_duyet=order.luong_duyet,
-                        la_trong_tam=False,
-                        **detail.chi_tiet.y_lenh.dang_dung.model_dump(),
+                        la_trong_tam=True,
+                        **detail.chi_tiet.y_lenh.cho_duyet.model_dump(),
                     )
+                ]
+                if case.thuoc_dang_dung and detail.chi_tiet.y_lenh.dang_dung:
+                    detail.danh_sach_y_lenh.append(
+                        s.MedicalOrder(
+                            y_lenh_id=f"YL-{case.ca_id}-NEN",
+                            dot_dieu_tri_id=case.dot_dieu_tri.dot_dieu_tri_id,
+                            thu_tu_dot=1,
+                            thoi_diem_ke=min(line.bat_dau for line in case.thuoc_dang_dung),
+                            trang_thai="dang_thuc_hien",
+                            khoa_ke_don=case.dot_dieu_tri.khoa_dieu_tri,
+                            luong_duyet=order.luong_duyet,
+                            la_trong_tam=False,
+                            **detail.chi_tiet.y_lenh.dang_dung.model_dump(),
+                        )
+                    )
+                detail.danh_sach_y_lenh.sort(
+                    key=lambda item: (str(item.thoi_diem_ke), item.y_lenh_id)
                 )
-            detail.danh_sach_y_lenh.sort(key=lambda item: (str(item.thoi_diem_ke), item.y_lenh_id))
         self._persist_review_if_needed(case.ca_id, rule_result, detail)
         return detail
 
@@ -720,10 +735,12 @@ class CaseService:
 
     def _administrative(self, cases: list[CaBenh]) -> dict[str, s.AdministrativeRecord]:
         """Đọc riêng từng yêu cầu, không gắn vào bộ đệm ca hay kết quả AI."""
-        if not isinstance(self._loader, DbReviewService):
-            return {}
         patient_ids = sorted({case.nguoi_benh.nguoi_benh_id for case in cases})
-        return administrative.read_administrative(patient_ids)
+        if isinstance(self._loader, DbReviewService):
+            return administrative.read_administrative(patient_ids)
+        if isinstance(self._loader, PipelineReviewService):
+            return self._loader.read_administrative(patient_ids)
+        return {}
 
     def _read_medical_record(self, case: CaBenh) -> s.MedicalRecord:
         """Giữ y lệnh và phiếu tối đa 60 giây cho đúng phiên bản ca."""

@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import RLock
@@ -181,12 +181,19 @@ def build_case(order: Row, index: Index) -> m.CaBenh:
     return m.CaBenh.model_validate(view)
 
 
-def build_cases(rows: Rows) -> tuple[list[m.CaBenh], list[tuple[str, str]]]:
+def build_cases(
+    rows: Rows, allowlist: Collection[str] | None = None
+) -> tuple[list[m.CaBenh], list[tuple[str, str]]]:
     """Gom hàng một lần, cô lập lỗi từng ca và không phản chiếu giá trị lỗi."""
     index = _index_rows(rows)
     cases: list[m.CaBenh] = []
     errors: list[tuple[str, str]] = []
-    orders = [row for row in rows.get("nghiep_vu.y_lenh", []) if row.get("ca_id")]
+    allowed = set(allowlist) if allowlist is not None else None
+    orders = [
+        row
+        for row in rows.get("nghiep_vu.y_lenh", [])
+        if row.get("ca_id") and (allowed is None or row["ca_id"] in allowed)
+    ]
     for order in sorted(orders, key=lambda row: row["ca_id"]):
         try:
             cases.append(build_case(order, index))
@@ -200,7 +207,7 @@ def build_cases(rows: Rows) -> tuple[list[m.CaBenh], list[tuple[str, str]]]:
     return cases, errors
 
 
-def read_case_rows() -> dict[str, list[Row]]:
+def read_case_rows(allowlist: Collection[str] | None = None) -> dict[str, list[Row]]:
     """Mỗi bảng một SELECT theo tập khoá; toàn bộ lượt đọc cùng một ảnh chụp."""
     try:
         url = get_secret("DATABASE_URL").strip()
@@ -212,15 +219,27 @@ def read_case_rows() -> dict[str, list[Row]]:
         ) from None
     try:
         with read_pool.connection(url) as connection:
-            rows: dict[str, list[Row]] = {
-                "nghiep_vu.y_lenh": to_vn_time(
+            if allowlist is None:
+                order_rows = to_vn_time(
                     connection.execute(
                         "SELECT * FROM nghiep_vu.y_lenh WHERE dot_dieu_tri_id IN "
                         "(SELECT dot_dieu_tri_id FROM nghiep_vu.y_lenh "
                         "WHERE ca_id IS NOT NULL AND ca_id <> '')"
                     ).fetchall()
                 )
-            }
+            else:
+                order_rows = (
+                    to_vn_time(
+                        connection.execute(
+                            "SELECT * FROM nghiep_vu.y_lenh WHERE dot_dieu_tri_id IN "
+                            "(SELECT dot_dieu_tri_id FROM nghiep_vu.y_lenh WHERE ca_id = ANY(%s))",
+                            (sorted(set(allowlist)),),
+                        ).fetchall()
+                    )
+                    if allowlist
+                    else []
+                )
+            rows: dict[str, list[Row]] = {"nghiep_vu.y_lenh": order_rows}
 
             def select(table: str, column: str, keys: Sequence[str]) -> list[Row]:
                 query = sql.SQL("SELECT * FROM {} WHERE {} = ANY(%s) ORDER BY {}").format(
@@ -279,9 +298,12 @@ def read_case_rows() -> dict[str, list[Row]]:
 class DbReviewService:
     """Nạp lười, giữ bộ đệm có thể làm mới và dùng pipeline thẩm định hiện có."""
 
-    def __init__(self, renal_rules_path: Path) -> None:
+    def __init__(
+        self, renal_rules_path: Path, allowlist: Collection[str] | None = None
+    ) -> None:
         self._renal_rules_path = Path(renal_rules_path)
         self._renal_rules: RenalRuleBook | None = None
+        self._allowlist = frozenset(allowlist) if allowlist is not None else None
         self._cache: tuple[list[m.CaBenh], list[tuple[str, str]]] | None = None
         self._lock = RLock()
 
@@ -293,7 +315,12 @@ class DbReviewService:
     def list_cases(self) -> tuple[list[m.CaBenh], list[tuple[str, str]]]:
         with self._lock:
             if self._cache is None:
-                self._cache = build_cases(read_case_rows())
+                rows = (
+                    read_case_rows()
+                    if self._allowlist is None
+                    else read_case_rows(self._allowlist)
+                )
+                self._cache = build_cases(rows, allowlist=self._allowlist)
             return self._cache
 
     def review(self, ca: m.CaBenh) -> KetQuaThamDinh:
