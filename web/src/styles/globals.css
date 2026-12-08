@@ -325,6 +325,10 @@
   .ui3-detail-medium { display: table-cell; }
   .ui3-lines-table th, .ui3-lines-table td { white-space: normal; overflow-wrap: break-word; padding: 8px 5px; }
   .ui3-lines-table .ui3-drug-column { width: 38%; }
+  .ui3-lines-table:has(.ui3-lines-decision-col) .ui3-drug-column { width: 32%; }
+  .ui3-lines-table .ui3-lines-decision-col { width: 96px; text-align: left; }
+  .ui3-lines-decision-actions, .ui3-lines-decision-group { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
+  .ui3-lines-decision-actions button { width: 100%; max-width: 100%; min-width: 0; justify-content: center; padding-inline: 6px; }
   .ui3-code { overflow-wrap: anywhere; }
   .ui3-schedule-content { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }

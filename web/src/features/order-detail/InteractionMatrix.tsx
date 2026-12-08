@@ -1,11 +1,19 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, ExternalLink } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import type { BangYLenh, CapChiTiet, MaTranTuongTac, NhanDinh } from '@/api/types'
+import {
+  Collapsible,
+  CollapsibleChevron,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { sourceLabel } from '@/features/lookup/sourceLabels'
 import { cn } from '@/lib/cn'
 import { INTERACTION_LEVEL_META, buildInteractionMatrix, summarizeInteraction } from '@/lib/detailTables'
 import type { InteractionLevel, InteractionPair } from '@/lib/detailTables'
+import { parseDocumentEvidence, splitDocumentReferences } from '@/lib/documentEvidence'
+import { safeHttpsUrl } from '@/lib/sourceLink'
 
 const LEVEL_ORDER: readonly InteractionLevel[] = [
   'nghiem_trong',
@@ -40,21 +48,82 @@ function LevelChip({ level, className }: { level: InteractionLevel; className?: 
   )
 }
 
-/** Biến chuỗi có URL thành liên kết an toàn; phần còn lại giữ nguyên văn. */
+/** Biến chuỗi có URL HTTPS thành liên kết an toàn; phần còn lại giữ nguyên văn. */
 function LinkifiedText({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(https?:\/\/[^\s)]+)/g).map((part, index) =>
-        /^https?:\/\//.test(part) ? (
-          <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline">
+      {text.split(/(https?:\/\/[^\s)]+)/g).map((part, index) => {
+        const safe = /^https?:\/\//i.test(part) ? safeHttpsUrl(part) : null
+        return safe ? (
+          <a key={index} href={safe} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline">
             {part}
           </a>
         ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
+          <span key={index} className="break-words">{part}</span>
+        )
+      })}
     </>
   )
+}
+
+/** Danh sách tài liệu tham khảo thu gọn mặc định trong chi tiết cặp tương tác. */
+function CollapsedReferences({ references }: { references: readonly string[] }) {
+  return (
+    <Collapsible defaultOpen={false} className="min-w-0">
+      <CollapsibleTrigger className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-fg-muted transition-colors duration-120 hover:text-primary">
+        <CollapsibleChevron size={14} />
+        <span className="tabular-nums">Tài liệu tham khảo ({references.length})</span>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="mt-1">
+        <ol className="flex list-decimal flex-col gap-1 pl-4 text-2xs leading-relaxed text-fg-subtle">
+          {references.map((ref, idx) => (
+            <li key={idx} className="break-words">{ref}</li>
+          ))}
+        </ol>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+/** Một dòng căn cứ trong chi tiết cặp: nếu chứa khối DDInter hoặc danh sách Tài liệu thì gấp tài liệu lại. */
+function PairEvidenceLine({ line }: { line: string }) {
+  const refLineMatch = /^\s*Tài liệu\s*:\s*([\s\S]+)$/i.exec(line)
+  if (refLineMatch) {
+    const refs = splitDocumentReferences(refLineMatch[1])
+    if (refs.length > 0) {
+      return <CollapsedReferences references={refs} />
+    }
+  }
+
+  const parsed = parseDocumentEvidence(line)
+  if (parsed.references.length > 0) {
+    return (
+      <div className="flex min-w-0 flex-col gap-1.5">
+        {parsed.sections.map((section, idx) => (
+          <div key={`${section.label}-${idx}`} className="min-w-0 leading-relaxed">
+            <span className="font-semibold text-fg">{section.label}: </span>
+            <span className="whitespace-pre-wrap break-words text-fg-muted">{section.text}</span>
+          </div>
+        ))}
+        {parsed.url && parsed.linkLabel ? (
+          <div>
+            <a
+              href={parsed.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
+            >
+              <span>{parsed.linkLabel}</span>
+              <ExternalLink className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </div>
+        ) : null}
+        <CollapsedReferences references={parsed.references} />
+      </div>
+    )
+  }
+
+  return <LinkifiedText text={line} />
 }
 
 /** Thẻ chi tiết một cặp: mô tả, căn cứ DDInter nguyên văn và thông tin còn thiếu. */
@@ -63,13 +132,13 @@ function PairDetailCard({ detail, defaultOpen }: { detail: CapChiTiet; defaultOp
     <details open={defaultOpen} className="mt-1.5 rounded-sm border border-line bg-surface-muted/50 px-3 py-2 text-sm">
       <summary className="cursor-pointer text-xs font-semibold text-fg-muted">Chi tiết cặp và căn cứ</summary>
       <div className="mt-2 flex flex-col gap-2">
-        {detail.mo_ta ? <p className="text-fg">{detail.mo_ta}</p> : null}
+        {detail.mo_ta ? <p className="break-words text-fg">{detail.mo_ta}</p> : null}
         {detail.can_cu.length > 0 ? (
           <div>
             <p className="text-2xs font-semibold tracking-wide text-fg-subtle">CĂN CỨ</p>
-            <ul className="mt-1 flex list-disc flex-col gap-1 pl-4 text-fg-muted">
+            <ul className="mt-1 flex list-disc flex-col gap-1.5 pl-4 text-fg-muted">
               {detail.can_cu.map((line, index) => (
-                <li key={index}><LinkifiedText text={line} /></li>
+                <li key={index} className="min-w-0"><PairEvidenceLine line={line} /></li>
               ))}
             </ul>
           </div>
