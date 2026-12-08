@@ -7,10 +7,13 @@ import { FindingCard } from '@/features/findings/FindingCard'
 import { PassedList } from '@/features/findings/PassedList'
 import { factorIndexOf } from '@/lib/orderDetail'
 import type { FactorIndex } from '@/lib/orderDetail'
+import { formatIsoTimestamp } from '@/lib/displayFormat'
 import type { FeedbackDraft } from '@/lib/uiTypes'
 import { EMPTY_FEEDBACK_DRAFT } from '@/lib/uiTypes'
 import type { EvidenceTarget } from '@/lib/uiTypes'
 import type { UnifiedLineStatusCode, UnifiedOrderLine } from '@/lib/unifiedOrderLines'
+import { LINE_DECISION_STATUS_LABELS } from '@/state/useLineDecisions'
+import type { LineDecision } from '@/state/useLineDecisions'
 import { InfoRows } from './DetailSections'
 import type { InfoItem } from './DetailSections'
 
@@ -45,6 +48,7 @@ export interface OrderLineExpandedPanelProps {
   onOpenEvidence: (target: EvidenceTarget, trigger: HTMLButtonElement) => void
   onAskAboutFinding: (finding: NhanDinh) => void
   onOpenFactorInReviewTab?: (factor: FactorIndex) => void
+  lineDecision?: LineDecision
 }
 
 /** Ngăn mở rộng của 1 dòng thuốc: hiển thị metadata y lệnh và toàn bộ nhận định của thuốc đó. */
@@ -66,6 +70,7 @@ export function OrderLineExpandedPanel({
   onOpenEvidence,
   onAskAboutFinding,
   onOpenFactorInReviewTab,
+  lineDecision,
 }: OrderLineExpandedPanelProps) {
   const [passedOpen, setPassedOpen] = useState(false)
 
@@ -91,6 +96,35 @@ export function OrderLineExpandedPanel({
   ]
 
   metadataItems.push({ label: 'Lịch dùng', value: line.lichDungRaw || MISSING, wide: true })
+
+  const trimmedDecisionComment = lineDecision?.comment.trim() ?? ''
+  if (lineDecision && (lineDecision.action || trimmedDecisionComment)) {
+    const updatedTime = lineDecision.updatedAt ? formatIsoTimestamp(lineDecision.updatedAt) : ''
+    metadataItems.push({
+      label: 'Quyết định của dược sĩ',
+      value: (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {lineDecision.action ? (
+            <Badge
+              tone={lineDecision.action === 'duyet' ? 'success' : 'danger'}
+              variant="soft"
+            >
+              {LINE_DECISION_STATUS_LABELS[lineDecision.action]}
+            </Badge>
+          ) : null}
+          {trimmedDecisionComment ? (
+            <span className="whitespace-pre-wrap break-words">{trimmedDecisionComment}</span>
+          ) : null}
+          {updatedTime ? (
+            <span className="text-xs font-normal text-fg-subtle tabular-nums">
+              {updatedTime}
+            </span>
+          ) : null}
+        </div>
+      ),
+      wide: true,
+    })
+  }
 
   if (line.cachDung) {
     metadataItems.push({ label: 'Cách dùng', value: line.cachDung, wide: true })

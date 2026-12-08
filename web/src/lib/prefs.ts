@@ -21,6 +21,7 @@ const KEY_QUEUE_COLLAPSED = `${PREFIX}queue_collapsed`
 const KEY_CHAT_COLLAPSED = `${PREFIX}chat_collapsed`
 const KEY_ASSISTANT_WIDTH = `${PREFIX}assistant_width`
 const KEY_THEME = `${PREFIX}theme`
+const KEY_LINE_DECISIONS = `${PREFIX}line_decisions_v1`
 
 function safeGetStorage(): Storage | null {
   try {
@@ -28,6 +29,17 @@ function safeGetStorage(): Storage | null {
       return null
     }
     return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+function safeGetSessionStorage(): Storage | null {
+  try {
+    if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') {
+      return null
+    }
+    return window.sessionStorage
   } catch {
     return null
   }
@@ -157,5 +169,32 @@ export function saveAssistantWidth(width: number): void {
     storage.setItem(KEY_ASSISTANT_WIDTH, String(clampAssistantWidth(width)))
   } catch {
     // Bỏ qua khi trình duyệt chặn ghi tuỳ chọn giao diện.
+  }
+}
+
+/** Đọc dữ liệu quyết định/ghi chú từng dòng thuốc từ sessionStorage của tab hiện tại. */
+export function loadLineDecisionsJson(): unknown {
+  const storage = safeGetSessionStorage()
+  if (!storage) {
+    return null
+  }
+  try {
+    const raw = storage.getItem(KEY_LINE_DECISIONS)
+    return raw ? (JSON.parse(raw) as unknown) : null
+  } catch {
+    return null
+  }
+}
+
+/** Lưu dữ liệu quyết định/ghi chú từng dòng thuốc vào sessionStorage của tab hiện tại. */
+export function saveLineDecisionsJson(value: unknown): void {
+  const storage = safeGetSessionStorage()
+  if (!storage) {
+    return
+  }
+  try {
+    storage.setItem(KEY_LINE_DECISIONS, JSON.stringify(value))
+  } catch {
+    // Bỏ qua khi trình duyệt chặn ghi hoặc hết dung lượng sessionStorage.
   }
 }

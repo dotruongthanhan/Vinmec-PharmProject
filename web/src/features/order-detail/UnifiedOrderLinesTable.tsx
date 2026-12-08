@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment } from 'react'
+import { ChevronDown, ChevronRight, PencilLine } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import type { ChiSo, GuiPhanHoi, NhanDinh } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { BhytLineBadge } from '@/features/bhyt/CaseBhytView'
 import { findLineBhyt } from '@/features/bhyt/caseBhyt'
 import type { CaseBhytState } from '@/features/bhyt/caseBhyt'
@@ -13,6 +14,7 @@ import {
   DataTableHeader,
   DataTableRow,
 } from '@/components/ui/data-table'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/cn'
 import { groupScheduleByDay, parseSchedule } from '@/lib/detailTables'
 import { formatClinicalText } from '@/lib/displayFormat'
@@ -25,6 +27,16 @@ import type {
   UnifiedLineStatusCode,
   UnifiedOrderLine,
 } from '@/lib/unifiedOrderLines'
+import {
+  LINE_DECISION_LABELS,
+  LINE_DECISION_STATUS_LABELS,
+  MAX_LINE_COMMENT_LEN,
+} from '@/state/useLineDecisions'
+import type {
+  CaseLineDecisions,
+  LineDecision,
+  LineDecisionAction,
+} from '@/state/useLineDecisions'
 import { OrderLineExpandedPanel } from './OrderLineExpandedPanel'
 
 const STATUS_BADGE_TONE: Record<
@@ -46,6 +58,165 @@ const ROW_SEVERITY_SURFACE: Record<UnifiedLineSeverity, string> = {
   none: 'bg-surface hover:bg-surface-hover text-fg',
 }
 
+const ACTION_ORDER: readonly LineDecisionAction[] = ['duyet', 'tu_choi']
+
+const ACTION_ACTIVE_STYLE: Record<LineDecisionAction, string> = {
+  duyet: 'border-success-line bg-success-bg text-success-fg font-semibold',
+  tu_choi: 'border-danger-line bg-danger-bg text-danger-fg font-semibold',
+}
+
+function LineDecisionControls({
+  line,
+  decision,
+  onToggleLineDecision,
+  onSaveLineComment,
+}: {
+  line: UnifiedOrderLine
+  decision?: LineDecision
+  onToggleLineDecision: (lineKey: string, action: LineDecisionAction) => void
+  onSaveLineComment?: (lineKey: string, comment: string) => void
+}) {
+  const savedComment = decision?.comment ?? ''
+  const hasComment = savedComment.trim() !== ''
+  const [open, setOpen] = useState(false)
+  const [promptMode, setPromptMode] = useState<'note' | 'reject'>('note')
+  const [draft, setDraft] = useState(savedComment)
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setDraft(savedComment)
+      setPromptMode('note')
+    } else {
+      setPromptMode('note')
+    }
+    setOpen(nextOpen)
+  }
+
+  const handleActionClick = (action: LineDecisionAction) => {
+    const wasSelected = decision?.action === action
+    onToggleLineDecision(line.key, action)
+    if (action === 'tu_choi' && !wasSelected && !hasComment) {
+      setDraft(savedComment)
+      setPromptMode('reject')
+      setOpen(true)
+    }
+  }
+
+  const handleSave = () => {
+    onSaveLineComment?.(line.key, draft)
+    setOpen(false)
+    setPromptMode('note')
+  }
+
+  const handleClose = () => {
+    setOpen(false)
+    setPromptMode('note')
+  }
+
+  return (
+    <div className="ui3-lines-decision-actions inline-flex flex-wrap items-center justify-end gap-1">
+      <div
+        role="group"
+        aria-label={`Quyết định cho ${line.tenThuoc}`}
+        className="ui3-lines-decision-group inline-flex items-center gap-1"
+      >
+        {ACTION_ORDER.map((action) => {
+          const selected = decision?.action === action
+          return (
+            <button
+              key={action}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => handleActionClick(action)}
+              className={cn(
+                'inline-flex cursor-pointer items-center justify-center rounded-sm border px-2 py-1 text-xs transition-colors',
+                selected
+                  ? ACTION_ACTIVE_STYLE[action]
+                  : 'border-line bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg',
+              )}
+            >
+              {LINE_DECISION_LABELS[action]}
+            </button>
+          )
+        })}
+      </div>
+
+      <Popover open={open} onOpenChange={handleOpenChange}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            title={hasComment ? `Ghi chú: ${savedComment}` : `Ghi chú cho ${line.tenThuoc}`}
+            aria-label={`Ghi chú cho ${line.tenThuoc}`}
+            className={cn(
+              'inline-flex cursor-pointer items-center justify-center gap-1 rounded-sm border px-2 py-1 text-xs transition-colors',
+              hasComment
+                ? 'border-primary-line bg-primary-soft font-medium text-primary'
+                : 'border-line bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg',
+            )}
+          >
+            <PencilLine className="size-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Ghi chú</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="w-80 p-3"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <div className="flex flex-col gap-2">
+            <div>
+              <p className="text-xs font-semibold text-fg">
+                {promptMode === 'reject' ? 'Lý do từ chối' : 'Ghi chú dòng thuốc'}
+              </p>
+              <p className="truncate text-2xs text-fg-subtle">{line.tenThuoc}</p>
+            </div>
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={MAX_LINE_COMMENT_LEN}
+              rows={3}
+              placeholder={
+                promptMode === 'reject'
+                  ? 'Nhập lý do từ chối (không bắt buộc)...'
+                  : 'Nhập chỉ dẫn hoặc nhận xét cho dòng thuốc này...'
+              }
+              className="w-full rounded-sm border border-line bg-surface px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs text-fg-subtle tabular-nums">
+                {draft.length}/{MAX_LINE_COMMENT_LEN}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {hasComment ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      onSaveLineComment?.(line.key, '')
+                      setDraft('')
+                      handleClose()
+                    }}
+                  >
+                    Xoá ghi chú
+                  </Button>
+                ) : null}
+                <Button type="button" variant="ghost" size="sm" onClick={handleClose}>
+                  Huỷ
+                </Button>
+                <Button type="button" size="sm" onClick={handleSave}>
+                  Lưu
+                </Button>
+              </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
+
 export interface UnifiedOrderLinesTableProps {
   caId: string
   bhyt?: CaseBhytState
@@ -64,9 +235,12 @@ export interface UnifiedOrderLinesTableProps {
   onOpenEvidence: (target: EvidenceTarget, trigger: HTMLButtonElement) => void
   onAskAboutFinding: (finding: NhanDinh) => void
   onOpenFactorInReviewTab?: (factor: FactorIndex) => void
+  lineDecisions?: CaseLineDecisions
+  onToggleLineDecision?: (lineKey: string, action: LineDecisionAction) => void
+  onSaveLineComment?: (lineKey: string, comment: string) => void
 }
 
-/** Bảng Chi tiết y lệnh gộp 9 cột: không STT, không Kết quả thẩm định, bôi màu cả dòng & mở rộng 1 thuốc/lúc. */
+/** Bảng Chi tiết y lệnh gộp 9 cột (thêm cột Quyết định khi bật): không STT, không Kết quả thẩm định, bôi màu cả dòng & mở rộng 1 thuốc/lúc. */
 export function UnifiedOrderLinesTable({
   caId,
   bhyt,
@@ -85,10 +259,20 @@ export function UnifiedOrderLinesTable({
   onOpenEvidence,
   onAskAboutFinding,
   onOpenFactorInReviewTab,
+  lineDecisions,
+  onToggleLineDecision,
+  onSaveLineComment,
 }: UnifiedOrderLinesTableProps) {
   if (lines.length === 0) {
     return <p className="text-sm text-fg-subtle">Không có dòng thuốc.</p>
   }
+
+  const showDecisions = Boolean(onToggleLineDecision)
+  const expandedColSpans = [
+    ['wide', showDecisions ? 10 : 9],
+    ['medium', showDecisions ? 5 : 4],
+    ['narrow', showDecisions ? 4 : 3],
+  ] as const
 
   return (
     <DataTable className="ui3-lines-table" wrapperClassName="ui3-lines-wrapper">
@@ -103,6 +287,9 @@ export function UnifiedOrderLinesTable({
           <DataTableHead>Trạng thái</DataTableHead>
           <DataTableHead>Bắt đầu, kết thúc</DataTableHead>
           <DataTableHead className="ui3-schedule">Lịch dùng</DataTableHead>
+          {showDecisions ? (
+            <DataTableHead className="ui3-lines-decision-col text-right">Quyết định</DataTableHead>
+          ) : null}
         </tr>
       </DataTableHeader>
       <DataTableBody>
@@ -113,6 +300,8 @@ export function UnifiedOrderLinesTable({
           const doses = parseSchedule(line.lichDungRaw)
           const days = groupScheduleByDay(doses)
           const bhytResult = findLineBhyt(line, bhyt?.data ?? null)
+          const isPending = line.trangThaiCode === 'cho_duyet'
+          const decision: LineDecision | undefined = isPending ? lineDecisions?.[line.key] : undefined
 
           return (
             <Fragment key={line.key}>
@@ -156,9 +345,19 @@ export function UnifiedOrderLinesTable({
                   {line.ngayKe}
                 </DataTableCell>
                 <DataTableCell className="whitespace-nowrap">
-                  <Badge tone={STATUS_BADGE_TONE[line.trangThaiCode]} variant="soft">
-                    {line.trangThaiLabel}
-                  </Badge>
+                  <div className="flex flex-col items-start gap-1">
+                    <Badge tone={STATUS_BADGE_TONE[line.trangThaiCode]} variant="soft">
+                      {line.trangThaiLabel}
+                    </Badge>
+                    {showDecisions && isPending && decision?.action ? (
+                      <Badge
+                        tone={decision.action === 'duyet' ? 'success' : 'danger'}
+                        variant="soft"
+                      >
+                        {LINE_DECISION_STATUS_LABELS[decision.action]}
+                      </Badge>
+                    ) : null}
+                  </div>
                   <div className="ui3-lines-compact text-xs text-fg-muted">{line.ngayKe}</div>
                 </DataTableCell>
                 <DataTableCell className="break-words tabular-nums">
@@ -203,11 +402,29 @@ export function UnifiedOrderLinesTable({
                     </span>
                   )}
                 </DataTableCell>
+                {showDecisions && onToggleLineDecision ? (
+                  <DataTableCell
+                    className="ui3-lines-decision-col whitespace-nowrap text-right"
+                    onClick={isPending ? (e) => e.stopPropagation() : undefined}
+                    onKeyDown={isPending ? (e) => e.stopPropagation() : undefined}
+                  >
+                    {isPending ? (
+                      <LineDecisionControls
+                        line={line}
+                        decision={decision}
+                        onToggleLineDecision={onToggleLineDecision}
+                        onSaveLineComment={onSaveLineComment}
+                      />
+                    ) : (
+                      <span className="text-xs text-fg-subtle">—</span>
+                    )}
+                  </DataTableCell>
+                ) : null}
               </DataTableRow>
 
               {isExpanded ? (
                 <tr className="border-b border-line bg-surface-muted/40">
-                  {([['wide', 9], ['medium', 4], ['narrow', 3]] as const).map(([mode, span]) => <td key={mode} colSpan={span} className={`ui3-detail-${mode} p-0`}>
+                  {expandedColSpans.map(([mode, span]) => <td key={mode} colSpan={span} className={`ui3-detail-${mode} p-0`}>
                     <div className="ui3-expanded p-4">
                     <OrderLineExpandedPanel
                       caId={caId}
@@ -227,6 +444,7 @@ export function UnifiedOrderLinesTable({
                       onOpenEvidence={onOpenEvidence}
                       onAskAboutFinding={onAskAboutFinding}
                       onOpenFactorInReviewTab={onOpenFactorInReviewTab}
+                      lineDecision={showDecisions ? decision : undefined}
                     />
                     </div>
                   </td>)}

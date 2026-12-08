@@ -37,10 +37,10 @@ describe('kiểm tra tĩnh an toàn hiển thị và lưu trữ', () => {
     expect(filesUsingLocalStorage[0]).toMatch(/lib[/\\]prefs\.ts$/)
   })
 
-  it('chỉ lib/demoSession.ts được dùng bộ nhớ phiên cho cờ demo', () => {
+  it('chỉ demoSession.ts (cờ demo) và prefs.ts (quyết định tạm của dược sĩ) được dùng bộ nhớ phiên', () => {
     const token = ['session', 'Storage'].join('')
     const files = Object.entries(sourceFiles).filter(([, source]) => source.includes(token))
-    expect(files.map(([path]) => path)).toEqual(['../lib/demoSession.ts'])
+    expect(files.map(([path]) => path)).toEqual(['../lib/demoSession.ts', '../lib/prefs.ts'])
   })
 
   it('không tệp nào chứa liên kết mạng ngoài http/https', () => {

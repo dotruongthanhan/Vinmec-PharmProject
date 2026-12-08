@@ -48,6 +48,8 @@ import type { SemanticTone } from '@/lib/severity'
 import { EMPTY_FEEDBACK_DRAFT } from '@/lib/uiTypes'
 import type { DetailTabId, EvidenceTarget, FeedbackDraft } from '@/lib/uiTypes'
 import { flattenOrderLines, partitionFindingsByLine } from '@/lib/unifiedOrderLines'
+import { useLineDecisions } from '@/state/useLineDecisions'
+import type { LineDecisionAction } from '@/state/useLineDecisions'
 import { AdministrativeSections } from './AdministrativeSections'
 import { InfoRows, MetricsTable, NotesTable, SectionHeading } from './DetailSections'
 import { InteractionSection } from './InteractionSection'
@@ -272,6 +274,8 @@ export function OrderDetailView({
   onAskAboutFinding,
 }: OrderDetailViewProps) {
   const bhyt = useCaseBhyt(detail.ca_id)
+  const { getDecisionsForCase, toggleAction, setComment } = useLineDecisions()
+  const caseLineDecisions = getDecisionsForCase(detail.ca_id)
   const [searchParams, setSearchParams] = useSearchParams()
   const { state: locationState } = useLocation()
   const [selectedDrug, setSelectedDrug] = useState<string | null>(null)
@@ -406,6 +410,20 @@ export function OrderDetailView({
       })
     },
     [detail.ca_id, expandedLineKey, requestedOrderId],
+  )
+
+  const handleToggleLineDecision = useCallback(
+    (lineKey: string, action: LineDecisionAction) => {
+      toggleAction(detail.ca_id, lineKey, action)
+    },
+    [detail.ca_id, toggleAction],
+  )
+
+  const handleSaveLineComment = useCallback(
+    (lineKey: string, comment: string) => {
+      setComment(detail.ca_id, lineKey, comment)
+    },
+    [detail.ca_id, setComment],
   )
 
   const handleOpenFactorInReviewTab = useCallback(
@@ -779,10 +797,18 @@ export function OrderDetailView({
               onOpenEvidence={onOpenEvidence}
               onAskAboutFinding={onAskAboutFinding}
               onOpenFactorInReviewTab={handleOpenFactorInReviewTab}
+              lineDecisions={caseLineDecisions}
+              onToggleLineDecision={handleToggleLineDecision}
+              onSaveLineComment={handleSaveLineComment}
             />
-            <p className="text-xs text-fg-subtle">
-              Bấm một dòng thuốc để mở thông tin chi tiết và toàn bộ nhận định của thuốc đó.
-            </p>
+            <div className="flex flex-col gap-1 text-xs text-fg-subtle">
+              <p>
+                Bấm một dòng thuốc để mở thông tin chi tiết và toàn bộ nhận định của thuốc đó.
+              </p>
+              <p>
+                Quyết định chỉ lưu tạm trong tab trình duyệt này, chưa gửi sang OH/EMR.
+              </p>
+            </div>
           </section>
         </TabsContent>
 
