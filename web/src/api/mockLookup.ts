@@ -11,6 +11,11 @@ export const MOCK_DRUGS: KetQuaThuoc[] = [
   { hoat_chat_id: 'metformin', ten_inn: 'metformin', ten_viet: 'Metformin', ma_atc: ['A10BA02'], so_che_pham: 281, co_nhan_fda: true, so_quy_tac: 13 },
   { hoat_chat_id: 'meropenem', ten_inn: 'meropenem', ten_viet: 'Meropenem', ma_atc: ['J01DH02'], so_che_pham: 131, co_nhan_fda: true, so_quy_tac: 11 },
   { hoat_chat_id: 'amiodarone', ten_inn: 'amiodarone', ten_viet: 'Amiodaron', ma_atc: ['C01BD01'], so_che_pham: 40, co_nhan_fda: true, so_quy_tac: 6 },
+  { hoat_chat_id: 'albumin', ten_inn: 'albumin', ten_viet: 'Albumin', ma_atc: ['B05AA01'], so_che_pham: 24, co_nhan_fda: false, so_quy_tac: 0 },
+  { hoat_chat_id: 'isosorbide', ten_inn: 'isosorbide', ten_viet: 'Isosorbid', ma_atc: ['C01DA08', 'C01DA14'], so_che_pham: 36, co_nhan_fda: false, so_quy_tac: 0 },
+  { hoat_chat_id: 'trastuzumab', ten_inn: 'trastuzumab', ten_viet: 'Trastuzumab', ma_atc: ['L01FD01'], so_che_pham: 12, co_nhan_fda: false, so_quy_tac: 0 },
+  { hoat_chat_id: 'levetiracetam', ten_inn: 'levetiracetam', ten_viet: 'Levetiracetam', ma_atc: ['N03AX14'], so_che_pham: 58, co_nhan_fda: true, so_quy_tac: 4 },
+  { hoat_chat_id: 'ubidecarenone', ten_inn: 'ubidecarenone', ten_viet: 'Coenzym Q10 (Ubidecarenon)', ma_atc: ['C01EB09'], so_che_pham: 15, co_nhan_fda: false, so_quy_tac: 0 },
 ]
 
 const FDA_MUC = [

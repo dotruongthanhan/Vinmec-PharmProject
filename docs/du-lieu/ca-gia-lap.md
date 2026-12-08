@@ -1,6 +1,6 @@
 # Ca giả lập – ca demo, hồ sơ nhiều đợt và đáp án
 
-Cập nhật: 19/11/2026. Người ghi: Codex, đọc trực tiếp khóa JSON và mã ứng dụng; không chép nội dung ca.
+Cập nhật: 02/12/2026 (BHYT-B4b-fix-1). Người ghi: Codex; không chép nội dung ca.
 
 | Mục | Giá trị |
 |:--|:--|
@@ -647,3 +647,46 @@ Bộ dữ liệu thử nghiệm nâng cao gồm **10 hồ sơ nặng chuẩn lâ
 - **Quy mô cấu trúc:** `19` đợt điều trị, `55` y lệnh, `57` phiếu điều trị (ngoại trú `PILOT-03` có `phieu_dieu_tri: []`), `22` phát hiện kỳ vọng (`PILOT-10` là ca đối chứng sạch với `phat_hien_ky_vong: []`). Mỗi ca có từ `7–11` thuốc/sản phẩm hiệu lực ở đợt trọng tâm kèm tên biệt dược tham khảo tại bệnh viện Việt Nam, dữ liệu `hanh_chinh` giả lập đánh số `101..110` (`nguoi_bao_tin.ho_ten = "Người nhà NB 101..110"`).
 - **Lệnh kiểm định:** `uv run python tools/kiem_pilot_10_ca.py` (kiểm schema `CaBenh`/`DapAn`, `tools/kiem_y_lenh_gia_lap.py`, phiếu điều trị nội/ngoại trú, nạp `Batch` toàn cục và chạy thử `app.pipeline.run_case` — kết quả 01/12/2026: **10/10 ĐẠT, 0 lỗi**).
 - **Lệnh nạp DB có snapshot & rollback nguyên tử (người dùng tự chạy qua biến môi trường `DATABASE_URL`):** `uv run python tools/nap_pilot_10_ca.py dry-run|status|backup|apply|rollback-pilot|restore` (snapshot lưu cục bộ tại `data/runtime/db_snapshots/`, tự kiểm SHA-256 trước khi khôi phục).
+
+## Điều chỉnh nguồn ca 02/12/2026 – BHYT-B4b-fix-1
+
+`read_cases(root)` và các lượt nạp/đối chiếu mặc định chỉ đọc 6 ca demo và 60 hồ sơ giả lập (66 ca). Tham số `thu_muc` chọn riêng các thư mục; `data/mock/bhyt/*.json` gồm 17 ca (BHYT-01…BHYT-16 và BHYT-16b), chỉ nạp khi được chọn. Không nối bộ BHYT vào chế độ tệp của app.
+
+Bộ BHYT dùng cấu trúc ca demo; các trường bổ sung gồm `phieu_hoi_chan[]` (`phieu_hoi_chan_id`, `thoi_diem`, `ly_do`, `thanh_phan_vai_tro`, `ket_luan`, `hoat_chat_ids`) và `y_lenh_cho_duyet.chi_tiet[].doi_tuong_thanh_toan`. Có 1 phiếu hội chẩn trong 17 ca. Đợt sửa này không đổi tệp ca, trường hay số bản ghi nguồn.
+
+### Nạp riêng cho đánh giá hỏi đáp 03/12/2026 – BHYT-B7
+
+`app.eval.hoi_dap.load_evaluation_cases` giữ 66 ca mặc định và chỉ gộp các tệp
+`data/mock/bhyt/BHYT-*.json` được câu hỏi chế độ `ca` tham chiếu; thêm thư mục BHYT vào
+đường tra định danh khi chấm. Không đổi `read_cases()` hoặc nguồn ca mặc định của app.
+Không đổi trường, tệp hay số ca nguồn (17 ca BHYT); bộ câu hỏi BHYT dùng 6 ca, nên lượt
+nạp đánh giá bộ này có 72 ca trong bộ nhớ, trong đó 6 ca được tham chiếu.
+
+Lệnh kiểm: `uv run python -m app.eval.hoi_dap --cau-hoi data/gold/hoi_dap/cau_hoi_bhyt_v1.jsonl --dry-run`.
+Lệnh chỉ đọc tệp, xác nhận 10 câu và 6 ca, không dựng container hoặc gọi LLM.
+
+Kiểm tra ngoại tuyến: `uv run --offline --no-sync --no-env-file python -m app.db load cases --dry-run` (66 người bệnh, 93 đợt, 228 y lệnh); thêm `--chi-thu-muc bhyt` cho 17 người bệnh, 17 đợt, 17 y lệnh và 1 phiếu. Che định danh ở chế độ DB đọc hành chính trực tiếp từ DB; kiểm thử dùng hàng ánh xạ trong bộ nhớ, kiểm cả 66 ca cũ và 17 ca BHYT, không kết nối DB thật.
+
+### Che định danh hỏi chung 03/12/2026 – BHYT-B7b
+
+Hai bộ hỏi chung dùng chung hàm dựng tóm tắt và phiên che định danh nhiều ca. Nguồn tệp tra thêm các thư mục `app.case_dirs_bo_sung`; bộ đánh giá truyền danh sách định danh đã lấy từ đúng thư mục ca vào tác tử. Tóm tắt tác tử che cả định danh đã biết và định danh theo mẫu, chỉ hiện mã `HS-`, `DEMO-`, `BHYT-` ở nhãn mã ca; có thông báo nếu rút gọn theo `case_context.max_chars`.
+
+Không đổi trường hoặc số bản ghi nguồn: 66 ca mặc định và 17 ca BHYT. Không tải hay ghi lại tệp ca. Lệnh kiểm bằng LLM giả: `uv run pytest -q tests/agent/test_ask_global.py`; nghiệm thu toàn bộ: `uv run ruff check app tests`, `uv run pytest -q`.
+
+### Bằng chứng BHYT trong văn bản tự do 03/12/2026 – BHYT-B6a
+
+Thêm một diễn biến giả lập `DB-BHYT-06-02` trong `data/mock/bhyt/BHYT-06.json`
+và bản sao trong `tests/bhyt/fixtures/ca/BHYT-06.json`. Không tải dữ liệu; vẫn 17 ca BHYT,
+riêng ca 06 có 2 diễn biến nguồn, 1 diễn biến trong fixture. Giữ các trường
+`dien_bien_id`, `loai_ho_so`, `noi_dung`, `thoi_diem_ghi`; bản ghi mới lúc 08:30 ngày
+10/11/2026, trước giờ bắt đầu thuốc 09:00. Nội dung mức độ bệnh chỉ phục vụ tìm
+trích dẫn; kết luận bộ luật không thay đổi.
+
+`BhytEvidenceFinder` đọc `dien_bien.noi_dung`, `phieu_hoi_chan.ly_do/ket_luan` và
+`chan_doan.noi_dung` trong bộ nhớ. Mỗi bản ghi gửi mô hình có `ban_ghi_id` tạm,
+`loai_ban_ghi`, `van_ban` đã che định danh, lọc chèn lệnh và bọc khung dữ liệu.
+Nguồn tệp tra định danh cả trong `app.case_dirs_bo_sung`; thiếu định danh thì dừng
+AI, không gửi văn bản. Bước chuẩn bị và kiểm trích dẫn cùng chịu hạn chót tổng;
+bỏ bản ghi vượt `case_context.max_chars` trước khi che.
+Không lưu prompt hoặc trích đoạn xuống tệp/DB; số dòng tạm phụ thuộc ca và trần ngữ cảnh.
+Lệnh kiểm ngoại tuyến, LLM giả: `uv run --no-env-file pytest -q tests/bhyt/test_ai_evidence.py tests/bhyt/test_ai_evidence_api.py`.

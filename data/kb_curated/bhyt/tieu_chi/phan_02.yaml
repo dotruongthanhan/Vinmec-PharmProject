@@ -1,0 +1,816 @@
+- dong_id: "TT-20-2022:PL1:79:1"
+  ten_hoat_chat_van_ban: "Diacerein"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:79:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:79:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:79:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị thoái hóa khớp hông"
+      doan_nguyen_van: "thoái hóa khớp hông"
+      tham_so:
+        icd_tien_to: ["M16"]
+        mo_ta_benh: "Thoái hóa khớp hông"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:79:1:TC2"
+      loai: chan_doan
+      mo_ta: "Điều trị thoái hóa khớp gối"
+      doan_nguyen_van: "gối"
+      tham_so:
+        icd_tien_to: ["M17"]
+        mo_ta_benh: "Thoái hóa khớp gối"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "'thoái hóa khớp hông hoặc gối' tách thành mot_trong gồm thoái hóa khớp hông (M16) và thoái hóa khớp gối (M17)."
+
+- dong_id: "TT-20-2022:PL1:80:1"
+  ten_hoat_chat_van_ban: "Glucosamin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:80:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:80:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:80:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị thoái hóa khớp gối"
+      doan_nguyen_van: "thoái hóa khớp gối"
+      tham_so:
+        icd_tien_to: ["M17"]
+        mo_ta_benh: "Thoái hóa khớp gối"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:80:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Mức độ nhẹ và trung bình"
+      doan_nguyen_van: "mức độ nhẹ và trung bình"
+      tham_so:
+        mo_ta: "Mức độ nhẹ và trung bình"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mức độ nhẹ và trung bình là phạm vi mức độ bệnh được thanh toán, để một tiêu chí muc_do_benh."
+
+- dong_id: "TT-20-2022:PL1:81:1"
+  ten_hoat_chat_van_ban: "Adalimumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:82:1"
+  ten_hoat_chat_van_ban: "Alendronat"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:82:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:82:1:TC2"
+    noi_dung:
+      hang: ["DB_I"]
+      loai_benh_vien: ["lao_khoa"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:82:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị loãng xương"
+      doan_nguyen_van: "điều trị loãng xương"
+      tham_so:
+        icd_tien_to: ["M80", "M81", "M82"]
+        mo_ta_benh: "Loãng xương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:82:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Sử dụng tại BV Lão khoa Trung ương và khoa cơ xương khớp của BV hạng ĐB, hạng I"
+      doan_nguyen_van: "sử dụng tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nút noi_dung gắn hang DB_I và loai_benh_vien lao_khoa; giữ thêm TC2 khong_may_kiem_duoc vì văn bản giới hạn cụ thể tuyến Trung ương (BV Lão khoa TW) và khoa cơ xương khớp ở BV hạng ĐB, I."
+
+- dong_id: "TT-20-2022:PL1:83:1"
+  ten_hoat_chat_van_ban: "Alendronat natri + cholecalciferol (Vitamin D3)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:83:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:83:1:TC2"
+    noi_dung:
+      hang: ["DB_I"]
+      loai_benh_vien: ["lao_khoa"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:83:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị loãng xương"
+      doan_nguyen_van: "điều trị loãng xương"
+      tham_so:
+        icd_tien_to: ["M80", "M81", "M82"]
+        mo_ta_benh: "Loãng xương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:83:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Sử dụng tại BV Lão khoa Trung ương và khoa cơ xương khớp của BV hạng ĐB, hạng I"
+      doan_nguyen_van: "sử dụng tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nút noi_dung gắn hang DB_I và loai_benh_vien lao_khoa; giữ thêm TC2 khong_may_kiem_duoc vì văn bản giới hạn cụ thể tuyến Trung ương (BV Lão khoa TW) và khoa cơ xương khớp ở BV hạng ĐB, I."
+
+- dong_id: "TT-20-2022:PL1:92:1"
+  ten_hoat_chat_van_ban: "Tocilizumab"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:92:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:92:1:TC2"
+        ty_le: 60
+        noi_dung:
+          hang: ["DB_I", "II"]
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:92:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:92:1:TC4"
+        ty_le: 100
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:92:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo tờ hướng dẫn sử dụng thuốc"
+      doan_nguyen_van: "Tờ hướng dẫn sử dụng"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:92:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Tại BV hạng ĐB, hạng I và khoa cơ xương khớp của BV hạng II"
+      doan_nguyen_van: "tại bệnh viện hạng đặc biệt, hạng I và khoa cơ xương khớp của Bệnh viện hạng II"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:92:1:TC3"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "Điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:92:1:TC4"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Đầu vào ghi ty_le_thanh_toan: 60 và co_ty_le_theo_nhanh: false, nhưng theo nguyên văn 60% và noi_dung (hạng ĐB, I và khoa CXK hạng II) chỉ gắn nhánh 1; nhánh 2 (COVID-19) không ghi tỷ lệ giảm nên để ty_le: 100. Giữ TC2 cho ràng buộc khoa CXK tại hạng II."
+
+- dong_id: "TT-20-2022:PL1:182:1"
+  ten_hoat_chat_van_ban: "Cefepim"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa lao và bệnh phổi."
+
+- dong_id: "TT-20-2022:PL1:392:1"
+  ten_hoat_chat_van_ban: "Bevacizumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I"]
+      loai_benh_vien: ["ung_buou"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng và tỷ lệ 50%. Lưu ý: nguyên văn giới hạn BV chuyên khoa ung bướu hạng II (noi_dung hiện ghi chung loai_benh_vien: ung_buou)."
+
+- dong_id: "TT-20-2022:PL1:395:1"
+  ten_hoat_chat_van_ban: "Gefitinib"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:395:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:395:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:395:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư phổi thể không phải tế bào nhỏ"
+      doan_nguyen_van: "ung thư phổi thể không phải tế bào nhỏ (non-small cell lung cancer)"
+      tham_so:
+        icd_tien_to: ["C34"]
+        mo_ta_benh: "Ung thư phổi thể không phải tế bào nhỏ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:395:1:TC2"
+      loai: dau_an_sinh_hoc
+      mo_ta: "EGFR dương tính"
+      doan_nguyen_van: "EGFR dương tính (epidermall growth factor receptor)"
+      tham_so:
+        ma_xet_nghiem: egfr_dot_bien
+        ket_qua: "duong_tinh"
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: egfr_dot_bien (tránh trùng mã egfr của mức lọc cầu thận). Khớp C34 theo vị trí ung thư phổi; thể không phải tế bào nhỏ cần dược sĩ đối chiếu mô bệnh học."
+
+- dong_id: "TT-20-2022:PL1:396:1"
+  ten_hoat_chat_van_ban: "Imatinib"
+  ty_le_mac_dinh: 80
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:396:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:396:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:396:1:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh bạch cầu tủy mạn (CML)"
+      doan_nguyen_van: "bệnh bạch cầu tủy mạn (CML)"
+      tham_so:
+        icd_tien_to: ["C92.1"]
+        mo_ta_benh: "Bệnh bạch cầu tủy mạn (CML)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:396:1:TC2"
+      loai: chan_doan
+      mo_ta: "U mô đệm dạ dày ruột (GIST)"
+      doan_nguyen_van: "u mô đệm dạ dày ruột (GIST)"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "U mô đệm dạ dày ruột (GIST)"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Dấu ';' liệt kê 2 chỉ định nên ghép mot_trong. ICD-10 WHO không có mã riêng cho GIST (khác ICD-10-CM C49.A) nên để TC2 may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:397:1"
+  ten_hoat_chat_van_ban: "Nilotinib"
+  ty_le_mac_dinh: 80
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:397:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:397:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:397:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:397:1:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh bạch cầu tủy mạn (CML)"
+      doan_nguyen_van: "bệnh bạch cầu tủy mạn (CML)"
+      tham_so:
+        icd_tien_to: ["C92.1"]
+        mo_ta_benh: "Bệnh bạch cầu tủy mạn (CML)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:397:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp với Imatinib"
+      doan_nguyen_van: "không dung nạp"
+      tham_so:
+        hoat_chat_truoc: ["imatinib"]
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:397:1:TC3"
+      loai: bac_dieu_tri
+      mo_ta: "Kháng lại với thuốc Imatinib"
+      doan_nguyen_van: "kháng lại với thuốc Imatinib"
+      tham_so:
+        hoat_chat_truoc: ["imatinib"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:402:1"
+  ten_hoat_chat_van_ban: "Trastuzumab"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:402:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:402:1:TC2"
+        ty_le: 60
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:402:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:402:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:402:1:TC2"
+        ty_le: 50
+    noi_dung:
+      hang: ["DB_I"]
+      loai_benh_vien: ["ung_buou"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:402:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư vú"
+      doan_nguyen_van: "ung thư vú"
+      tham_so:
+        icd_tien_to: ["C50"]
+        mo_ta_benh: "Ung thư vú"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:402:1:TC2"
+      loai: dau_an_sinh_hoc
+      mo_ta: "HER2 dương tính"
+      doan_nguyen_van: "HER2 dương tính"
+      tham_so:
+        ma_xet_nghiem: her2
+        ket_qua: "duong_tinh"
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:402:1:TC3"
+      loai: chan_doan
+      mo_ta: "Ung thư dạ dày"
+      doan_nguyen_van: "ung thư dạ dày"
+      tham_so:
+        icd_tien_to: ["C16"]
+        mo_ta_benh: "Ung thư dạ dày"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:402:1:TC4"
+      loai: muc_do_benh
+      mo_ta: "Tiến xa hoặc di căn"
+      doan_nguyen_van: "tiến xa hoặc di căn"
+      tham_so:
+        mo_ta: "Tiến xa hoặc di căn"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: her2. Tỷ lệ gắn theo từng nhánh (60% ung thư vú, 50% ung thư dạ dày tiến xa/di căn); ty_le_mac_dinh để null theo đầu vào. Nơi dùng trên nút gốc: BV chuyên khoa ung bướu theo văn bản chỉ áp cho hạng II."
+
+- dong_id: "TT-20-2022:PL1:463:1"
+  ten_hoat_chat_van_ban: "Albumin"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:463:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:463:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:463:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:463:1:TC1"
+      loai: xet_nghiem_nguong
+      mo_ta: "Albumin máu ≤ 2,5 g/dl"
+      doan_nguyen_van: "albumin máu ≤ 2,5 g/dl"
+      tham_so:
+        ma_xet_nghiem: albumin
+        toan_tu: "<="
+        gia_tri: 2.5
+        don_vi: "g/dl"
+        cua_so_ngay: 7
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:463:1:TC2"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Sốc"
+      doan_nguyen_van: "sốc"
+      tham_so:
+        icd_tien_to: ["R57", "T78.0", "T78.2", "T79.4", "T80.5", "T81.1", "T88.2", "T88.6", "O75.1"]
+        mo_ta: "Sốc"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:463:1:TC3"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Hội chứng suy hô hấp tiến triển"
+      doan_nguyen_van: "hội chứng suy hô hấp tiến triển"
+      tham_so:
+        icd_tien_to: ["J80", "P22.0"]
+        mo_ta: "Hội chứng suy hô hấp tiến triển"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: albumin (toán tử <= 2.5 g/dl, cửa sổ 7 ngày). Ba nhánh ghép mot_trong; tỷ lệ 70%."
+
+- dong_id: "TT-20-2022:PL1:464:1"
+  ten_hoat_chat_van_ban: "Albumin + immuno globulin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:464:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:464:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:464:1:TC3"
+          - tieu_chi: "TT-20-2022:PL1:464:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:464:1:TC5"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:464:1:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Sốc"
+      doan_nguyen_van: "sốc"
+      tham_so:
+        icd_tien_to: ["R57", "T78.0", "T78.2", "T79.4", "T80.5", "T81.1", "T88.2", "T88.6", "O75.1"]
+        mo_ta: "Sốc"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:464:1:TC2"
+      loai: chan_doan
+      mo_ta: "Bỏng"
+      doan_nguyen_van: "bỏng"
+      tham_so:
+        icd_tien_to: ["T20", "T21", "T22", "T23", "T24", "T25", "T26", "T27", "T28", "T29", "T30", "T31", "T32"]
+        mo_ta_benh: "Bỏng"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:464:1:TC3"
+      loai: chan_doan
+      mo_ta: "Chấn thương"
+      doan_nguyen_van: "chấn thương"
+      tham_so:
+        icd_tien_to: ["S", "T00", "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T13", "T14", "T79.4"]
+        mo_ta_benh: "Chấn thương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:464:1:TC4"
+      loai: chan_doan
+      mo_ta: "Mất nước"
+      doan_nguyen_van: "mất nước"
+      tham_so:
+        icd_tien_to: ["E86"]
+        mo_ta_benh: "Mất nước"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:464:1:TC5"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Nhiễm trùng nặng"
+      doan_nguyen_van: "nhiễm trùng nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Nhiễm trùng nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Phải có sốc VÀ một trong 4 nguyên nhân (bỏng, chấn thương, mất nước, nhiễm trùng nặng); quan hệ nhân quả 'do nguyên nhân' và mức độ 'nhiễm trùng nặng' cần dược sĩ đối chiếu."
+
+- dong_id: "TT-20-2022:PL1:483:1"
+  ten_hoat_chat_van_ban: "Eltrombopag"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:483:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:483:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:483:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:483:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:483:1:TC1"
+      loai: chan_doan
+      mo_ta: "Xuất huyết giảm tiểu cầu miễn dịch"
+      doan_nguyen_van: "xuất huyết giảm tiểu cầu miễn dịch"
+      tham_so:
+        icd_tien_to: ["D69.3"]
+        mo_ta_benh: "Xuất huyết giảm tiểu cầu miễn dịch"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:483:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Mạn tính"
+      doan_nguyen_van: "mạn tính"
+      tham_so:
+        mo_ta: "Mạn tính"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:483:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Người bệnh là người lớn"
+      doan_nguyen_van: "người lớn"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:483:1:TC4"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Kháng trị với cắt lách"
+      doan_nguyen_van: "kháng trị với cắt lách"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "'người lớn' không nêu ngưỡng tuổi (16 hay 18) trong nguyên văn nên để khong_may_kiem_duoc; 'cắt lách' là phẫu thuật/thủ thuật (không phải hoạt chất thuốc) nên để khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:492:1"
+  ten_hoat_chat_van_ban: "Trimetazidin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:492:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:492:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:492:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:492:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị triệu chứng đau thắt ngực ổn định"
+      doan_nguyen_van: "đau thắt ngực ổn định"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Đau thắt ngực ổn định"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:492:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Không được kiểm soát đầy đủ với các liệu pháp điều trị khác"
+      doan_nguyen_van: "không được kiểm soát đầy đủ"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:492:1:TC3"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp với các liệu pháp điều trị khác"
+      doan_nguyen_van: "không dung nạp với các liệu pháp điều trị khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "ICD-10 WHO không có mã tách riêng cho đau thắt ngực ổn định (I20.8/I20.9 dùng chung nhiều thể, I20.0 là không ổn định) nên để TC1 may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:677:1"
+  ten_hoat_chat_van_ban: "Lansoprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:677:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:677:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:677:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:677:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:677:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:677:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:794:1"
+  ten_hoat_chat_van_ban: "Liraglutide"
+  ty_le_mac_dinh: 30
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC3"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:794:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:794:1:TC5"
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC6"
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC7"
+      - tieu_chi: "TT-20-2022:PL1:794:1:TC8"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC1"
+      loai: chi_so_nguoi_benh
+      mo_ta: "Tuổi trên 40"
+      doan_nguyen_van: "Trên 40 tuổi"
+      tham_so:
+        chi_so: "tuoi"
+        toan_tu: ">"
+        gia_tri: 40
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC2"
+      loai: chi_so_nguoi_benh
+      mo_ta: "BMI > 23"
+      doan_nguyen_van: "BMI > 23"
+      tham_so:
+        chi_so: "bmi"
+        toan_tu: ">"
+        gia_tri: 23
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC3"
+      loai: chan_doan
+      mo_ta: "Đái tháo đường típ 2"
+      doan_nguyen_van: "mắc đái tháo đường típ 2"
+      tham_so:
+        icd_tien_to: ["E11"]
+        mo_ta_benh: "Đái tháo đường típ 2"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC4"
+      loai: chan_doan
+      mo_ta: "Có bệnh lý tim mạch"
+      doan_nguyen_van: "bệnh lý tim mạch"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Bệnh lý tim mạch"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC5"
+      loai: chan_doan
+      mo_ta: "Có tăng huyết áp"
+      doan_nguyen_van: "tăng huyết áp"
+      tham_so:
+        icd_tien_to: ["I10", "I11", "I12", "I13", "I15"]
+        mo_ta_benh: "Tăng huyết áp"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC6"
+      loai: xet_nghiem_nguong
+      mo_ta: "HbA1c > 9%"
+      doan_nguyen_van: "HbA1C>9"
+      tham_so:
+        ma_xet_nghiem: hba1c
+        toan_tu: ">"
+        gia_tri: 9
+        don_vi: "%"
+        cua_so_ngay: 7
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC7"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Không kiểm soát đường huyết sau thời gian 3 tháng"
+      doan_nguyen_van: "sau thời gian 3 tháng"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:794:1:TC8"
+      loai: xet_nghiem_nguong
+      mo_ta: "Suy thận có CrCl < 59 ml/phút"
+      doan_nguyen_van: "Suy thận nồng độ CrCl <59 ml/phút"
+      tham_so:
+        ma_xet_nghiem: crcl
+        toan_tu: "<"
+        gia_tri: 59
+        don_vi: "ml/phút"
+        cua_so_ngay: 7
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: crcl (phân biệt với egfr). Toán tử giữ đúng văn bản: tuổi >, BMI >, HbA1c > 9%, CrCl < 59 ml/phút. 'Bệnh lý tim mạch' quá rộng so với mã chương I nên để TC4 may_kiem_duoc: false (tăng huyết áp khớp I10–I13, I15); 'sau thời gian 3 tháng' để TC7 khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:945:1"
+  ten_hoat_chat_van_ban: "Galantamin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:945:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:945:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:945:1:TC1"
+      loai: chan_doan
+      mo_ta: "Sa sút trí tuệ trong bệnh Alzheimer"
+      doan_nguyen_van: "bệnh Alzheimer"
+      tham_so:
+        icd_tien_to: ["G30", "F00"]
+        mo_ta_benh: "Bệnh Alzheimer"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Mức độ từ nhẹ đến trung bình"
+      doan_nguyen_van: "từ nhẹ đến trung bình"
+      tham_so:
+        mo_ta: "Từ nhẹ đến trung bình"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:945:2"
+  ten_hoat_chat_van_ban: "Galantamin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:945:2:TC1"
+          - tieu_chi: "TT-20-2022:PL1:945:2:TC2"
+      - tieu_chi: "TT-20-2022:PL1:945:2:TC3"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:945:2:TC4"
+          - tieu_chi: "TT-20-2022:PL1:945:2:TC5"
+      - tieu_chi: "TT-20-2022:PL1:945:2:TC6"
+      - tieu_chi: "TT-20-2022:PL1:945:2:TC7"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh lý thần kinh ngoại vi liên quan đến rối loạn vận động"
+      doan_nguyen_van: "Bệnh lý thần kinh ngoại vi liên quan đến rối loạn vận động"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Bệnh lý thần kinh ngoại vi liên quan đến rối loạn vận động"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC2"
+      loai: doi_tuong_nguoi_benh
+      mo_ta: "Người bệnh nội trú"
+      doan_nguyen_van: "người bệnh nội trú"
+      tham_so:
+        loai_dieu_tri: "noi_tru"
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC3"
+      loai: chan_doan
+      mo_ta: "Liệt vận động sau khi mắc bệnh tủy sống"
+      doan_nguyen_van: "Liệt vận động sau khi mắc bệnh tủy sống"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Liệt vận động sau khi mắc bệnh tủy sống"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC4"
+      loai: chan_doan
+      mo_ta: "Mất khả năng vận động sau đột quỵ"
+      doan_nguyen_van: "Mất khả năng vận động sau đột quỵ"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Mất khả năng vận động sau đột quỵ"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC5"
+      loai: chan_doan
+      mo_ta: "Liệt não ở trẻ em"
+      doan_nguyen_van: "liệt não ở trẻ em"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Liệt não ở trẻ em"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC6"
+      loai: chan_doan
+      mo_ta: "Liệt ruột và bàng quang sau phẫu thuật"
+      doan_nguyen_van: "Liệt ruột và bàng quang sau phẫu thuật"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Liệt ruột và bàng quang sau phẫu thuật"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:945:2:TC7"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Giải độc Atropin và chất tương tự Atropin"
+      doan_nguyen_van: "Giải độc Atropin và chất tương tự Atropin"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Giải độc Atropin và chất tương tự Atropin"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "5 gạch đầu dòng ghép mot_trong; gạch 1 ràng buộc đồng thời nội trú (TC2); gạch 3 tách hai chỉ định thành phần (sau đột quỵ I69, liệt não trẻ em G80); gạch 4 giữ nguyên cụm 'Liệt ruột và bàng quang sau phẫu thuật' để dược sĩ đối chiếu (lâm sàng có thể dùng riêng cho liệt ruột hoặc liệt bàng quang sau mổ)."

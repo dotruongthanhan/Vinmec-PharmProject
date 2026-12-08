@@ -1,4 +1,5 @@
 import { ApiError } from './client.ts'
+import { addMockBhytLines, buildMockBhytThuoc, buildMockCaseBhyt, buildMockCaseBhytAi, MOCK_VAN_BAN_BHYT } from './mockBhyt.ts'
 import { MOCK_DRUGS, MOCK_FORMULAS, buildMockDrugDetail } from './mockLookup.ts'
 import { foldName } from '../lib/lookup.ts'
 import type { ReviewApiClient } from './client.ts'
@@ -18,12 +19,15 @@ import type {
   DanhMucCongThuc,
   DanhSachThuoc,
   DanhSachCa,
+  DanhSachVanBanBHYT,
   DoanNguon,
   GoiYThuoc,
   GuiCauHoi,
   GuiPhanHoi,
   HealthResponse,
   KetQuaAI,
+  KetQuaBHYTAI,
+  KetQuaBHYTCa,
   KetQuaCongThuc,
   KetQuaGoiYThuoc,
   KetQuaTraTuongTac,
@@ -34,6 +38,7 @@ import type {
   PhanHoiMa,
   TienTrinhHoiDap,
   TinhCongThucYeuCau,
+  TraCuuBHYT,
   TraTuongTacYeuCau,
   TraLoi,
 } from './types.ts'
@@ -112,6 +117,7 @@ export class MockClient implements ReviewApiClient {
   private readonly recordsData: Record<string, Record<string, BanGhi>>
   private readonly sourcesData: Record<string, Record<string, DoanNguon>>
   private readonly aiRuns: Record<string, MockAiRunState> = {}
+  private readonly bhytAiRuns = new Map<string, number>()
   private readonly askRuns: Record<string, MockAskRunState> = {}
   private readonly aiFeedbackByCase: Record<string, Record<string, PhanHoiDaGhi>> = {}
 
@@ -175,13 +181,15 @@ export class MockClient implements ReviewApiClient {
     return cloneData(this.casesData)
   }
 
-  async getCase(caId: string): Promise<ChiTietCa> {
+  async getCase(caId: string, options?: { signal?: AbortSignal }): Promise<ChiTietCa> {
+    options?.signal?.throwIfAborted()
     await this.waitDelay()
+    options?.signal?.throwIfAborted()
     const detail = this.detailsData[caId]
     if (!detail) {
       throw new ApiError('khong_tim_thay', `Không tìm thấy chi tiết ca ${caId}.`, 404)
     }
-    return cloneData(detail)
+    return addMockBhytLines(cloneData(detail))
   }
 
   async getRecord(caId: string, banGhiId: string): Promise<BanGhi> {
@@ -1156,6 +1164,53 @@ export class MockClient implements ReviewApiClient {
       throw new ApiError('khong_tim_thay', `Không tìm thấy hoạt chất ${hoatChatId}.`, 404)
     }
     return detail
+  }
+
+  async getBhytThuoc(
+    hoatChatId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<TraCuuBHYT> {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Đã huỷ yêu cầu.', 'AbortError')
+    }
+    await this.waitDelay()
+    if (options?.signal?.aborted) {
+      throw new DOMException('Đã huỷ yêu cầu.', 'AbortError')
+    }
+    const result = buildMockBhytThuoc(hoatChatId)
+    if (!result) {
+      throw new ApiError('khong_tim_thay', `Không tìm thấy hoạt chất ${hoatChatId}.`, 404)
+    }
+    return cloneData(result)
+  }
+
+  async getBhytVanBan(options?: { signal?: AbortSignal }): Promise<DanhSachVanBanBHYT> {
+    options?.signal?.throwIfAborted()
+    await this.waitDelay()
+    options?.signal?.throwIfAborted()
+    return cloneData({ dang_dung: MOCK_VAN_BAN_BHYT, khac: [] })
+  }
+
+  async getCaseBhyt(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTCa> {
+    options?.signal?.throwIfAborted()
+    await this.waitDelay()
+    options?.signal?.throwIfAborted()
+    const detail = this.detailsData[caId]
+    if (!detail) throw new ApiError('khong_tim_thay', 'Không tìm thấy ca.', 404)
+    return cloneData(buildMockCaseBhyt(addMockBhytLines(cloneData(detail))))
+  }
+
+  async startCaseBhytAi(caId: string, options?: { chayLai?: boolean; signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    const current = await this.getCaseBhytAi(caId, options)
+    if (current.trang_thai === 'tat' || current.trang_thai === 'dang_chay' ||
+      (current.trang_thai === 'xong' && !options?.chayLai)) return current
+    this.bhytAiRuns.set(caId, Date.now())
+    return this.getCaseBhytAi(caId, options)
+  }
+
+  async getCaseBhytAi(caId: string, options?: { signal?: AbortSignal }): Promise<KetQuaBHYTAI> {
+    const result = await this.getCaseBhyt(caId, options)
+    return cloneData(buildMockCaseBhytAi(result, this.bhytAiRuns.get(caId), this.aiDelayMs))
   }
 
   async checkInteractions(payload: TraTuongTacYeuCau): Promise<KetQuaTraTuongTac> {

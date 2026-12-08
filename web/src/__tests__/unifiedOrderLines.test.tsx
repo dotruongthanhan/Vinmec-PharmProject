@@ -14,6 +14,28 @@ import {
 } from '../lib/unifiedOrderLines'
 
 describe('normalizeLineStatus & flattenOrderLines', () => {
+  it.each(['cho_duyet', 'cho duyet'])(
+    'dòng active, đang dùng hoặc thiếu trạng thái vẫn chờ duyệt khi y lệnh là %s',
+    (orderStatus) => {
+      for (const lineStatus of ['active', 'dang dung', '', '   ', null, undefined]) {
+        expect(normalizeLineStatus(lineStatus, orderStatus)).toEqual({
+          code: 'cho_duyet', label: 'Chờ duyệt',
+        })
+      }
+    },
+  )
+
+  it.each([
+    ['active', 'dang_thuc_hien', 'dang_dung'],
+    ['dang dung', 'dang_thuc_hien', 'dang_dung'],
+    ['discontinued', 'cho_duyet', 'da_huy'],
+    ['completed', 'cho_duyet', 'dung_xong'],
+    ['pending', 'cho_duyet', 'cho_duyet'],
+    ['waiting', 'cho_duyet', 'dang_cho'],
+  ] as const)('giữ trạng thái dòng %s của y lệnh %s là %s', (lineStatus, orderStatus, code) => {
+    expect(normalizeLineStatus(lineStatus, orderStatus).code).toBe(code)
+  })
+
   it('chuẩn hoá đúng 5 nhãn trạng thái dòng thuốc', () => {
     expect(normalizeLineStatus('pending', 'cho_duyet').label).toBe('Chờ duyệt')
     expect(normalizeLineStatus('active', 'dang_thuc_hien').label).toBe('Đang dùng')

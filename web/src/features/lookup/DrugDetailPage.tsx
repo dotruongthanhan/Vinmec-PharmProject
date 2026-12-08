@@ -8,6 +8,7 @@ import { LookupWorkspace } from '@/app/LookupWorkspace'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { BhytSection } from '@/features/lookup/BhytSection'
 import { drugTypeLabel, sourceLabel } from '@/features/lookup/sourceLabels'
 import { ErrorState } from '@/features/states/StateViews'
 import { cn } from '@/lib/cn'
@@ -248,6 +249,8 @@ export function DrugDetailView({ detail }: DrugDetailViewProps) {
         )}
         <p className="mt-2 text-xs text-fg-subtle">{sourceLabel(tuongTac.nguon)}. {sourceLabel(tuongTac.ghi_chu)}</p>
       </FoldSection>
+
+      <BhytSection hoatChatId={id.hoat_chat_id} />
     </div>
   )
 }

@@ -1,0 +1,11 @@
+# Tên gọi thường dùng trên y lệnh nhưng không phải tên hoạt chất trong TT 20/2022.
+# Khoá đã bỏ dấu, chữ thường. Chỉ dùng khi bộ phân giải không ra hoạt chất nào.
+# Chờ dược sĩ duyệt (plan 1.12, brief BHYT-B4b mục 3.3).
+- ten_goi: "ringer lactat"
+  dong_ids: ["TT-20-2022:PL1:1001:1"]
+  ghi_chu: "Ringer lactat (natri clorid + natri lactat + kali clorid + calci clorid)"
+  trang_thai: cho_duoc_si_duyet
+- ten_goi: "oresol"
+  dong_ids: ["TT-20-2022:PL1:985:1"]
+  ghi_chu: "Oresol = natri clorid + kali clorid + natri citrat + glucose khan"
+  trang_thai: cho_duoc_si_duyet

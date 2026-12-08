@@ -2,6 +2,7 @@ app:
   tra_cuu: "data/kb_curated/tra_cuu/tra_cuu.sqlite"
   tuong_tac: "data/kb_curated/tuong_tac/ddinter.sqlite"
   case_dir: "data/mock/demo"
+  case_dirs_bo_sung: ["data/mock/bhyt"]
   profile: "dev"                    # dev | test | demo
 
 chunking:
@@ -37,6 +38,7 @@ generation:
   stream: false                     # đầu ra là JSON theo lược đồ, phải kiểm chứng xong mới hiển thị
 
 agent:
+  che_do_chung: tac_tu              # co_dinh để dùng bộ hỏi chung cũ
   max_turns: 5                      # số lượt gọi công cụ ở ô hỏi thêm
   max_attempts: 3                   # thử lại khi nhà cung cấp lỗi
   max_synthesis_attempts: 2         # số lần tổng hợp lại khi kiểm chứng trượt
@@ -101,3 +103,16 @@ tracer:
     gemini-3.5-flash-lite:
       vao_moi_trieu: 0.0
       ra_moi_trieu: 0.0
+
+bhyt:
+  ai:
+    bat: true
+    toi_da_lan_goi: 10
+    thoi_gian_toi_da_giay: 90
+  ten_goi_khac_tep: "data/kb_curated/bhyt/ten_goi_khac.yaml"
+  nguon: "auto"                     # auto | file | db
+  danh_muc_tep: "data/kb_curated/bhyt/danh_muc.jsonl"
+  quy_dinh_chung_tep: "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+  thu_muc_tieu_chi: "data/kb_curated/bhyt/tieu_chi"
+  co_so: "config/bhyt/co_so.yaml"
+  bo_dem_giay: 600                  # thời gian giữ bộ đệm tra cứu BHYT ở chế độ DB (giây)

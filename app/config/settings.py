@@ -8,7 +8,7 @@ from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 from threading import Lock
-from typing import Literal, Self, cast
+from typing import Annotated, Literal, Self, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
@@ -80,6 +80,14 @@ def load_kb_source() -> Literal["auto", "file", "db"]:
     value = os.getenv("KB_SOURCE", "auto").strip().lower()
     if value not in ("auto", "file", "db"):
         raise ConfigError("KB_SOURCE phải là auto, file hoặc db")
+    return cast(Literal["auto", "file", "db"], value)
+
+
+def load_bhyt_source() -> Literal["auto", "file", "db"]:
+    """Chọn nguồn danh mục BHYT từ biến môi trường BHYT_SOURCE; mặc định auto."""
+    value = os.getenv("BHYT_SOURCE", "auto").strip().lower()
+    if value not in ("auto", "file", "db"):
+        raise ConfigError("BHYT_SOURCE phải là auto, file hoặc db")
     return cast(Literal["auto", "file", "db"], value)
 
 
@@ -231,6 +239,7 @@ class AgentSettings(BaseModel):
     max_turns: int = Field(gt=0)
     max_attempts: int = Field(gt=0)
     max_synthesis_attempts: int = Field(gt=0)
+    che_do_chung: Literal["tac_tu", "co_dinh"] = "tac_tu"
 
 
 class LLMSettings(BaseModel):
@@ -379,12 +388,40 @@ def assert_tracer_settings_allowed(tracer: TracerSettings) -> None:
         )
 
 
+class BhytAiSettings(BaseModel):
+    """Trần tìm bằng chứng tự do; mỗi dòng thuốc chỉ gọi mô hình một lần."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    bat: bool = True
+    toi_da_lan_goi: int = Field(default=10, ge=1, le=10)
+    thoi_gian_toi_da_giay: float = Field(default=90, gt=0, allow_inf_nan=False)
+
+
+class BhytSettings(BaseModel):
+    """Cấu hình nguồn dữ liệu và đường dẫn danh mục điều kiện chi trả BHYT."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    nguon: Literal["auto", "file", "db"] = "auto"
+    danh_muc_tep: str = "data/kb_curated/bhyt/danh_muc.jsonl"
+    quy_dinh_chung_tep: str = "data/kb_curated/bhyt/quy_dinh_chung.yaml"
+    thu_muc_tieu_chi: str = "data/kb_curated/bhyt/tieu_chi"
+    ten_goi_khac_tep: str = Field(default="data/kb_curated/bhyt/ten_goi_khac.yaml", max_length=1000)
+    co_so: str = "config/bhyt/co_so.yaml"
+    bo_dem_giay: int = Field(default=600, ge=0, le=86400)
+    ai: BhytAiSettings = Field(default_factory=BhytAiSettings)
+
+
 class AppSettings(BaseModel):
     """Thư mục ca và tên hồ sơ chạy."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     case_dir: str
+    case_dirs_bo_sung: list[Annotated[str, Field(max_length=1000)]] = Field(
+        default_factory=list, max_length=20
+    )
     profile: str
     tra_cuu: str = "data/kb_curated/tra_cuu/tra_cuu.sqlite"
     tuong_tac: str = "data/kb_curated/tuong_tac/ddinter.sqlite"
@@ -413,6 +450,7 @@ class Settings(BaseModel):
     orchestration: OrchestrationSettings = OrchestrationSettings(engine="tuan_tu")
     ask: AskSettings = AskSettings()
     tracer: TracerSettings = Field(default_factory=TracerSettings)
+    bhyt: BhytSettings = Field(default_factory=BhytSettings)
 
 
 def _read_yaml(path: Path) -> dict:
@@ -449,6 +487,12 @@ def load_settings(profile: str | None = None, config_dir: Path | None = None) ->
         app_raw = raw.get("app")
         if isinstance(app_raw, dict):
             app_raw["kb_source"] = load_kb_source()
+    if "BHYT_SOURCE" in os.environ:
+        bhyt_raw = raw.get("bhyt")
+        if not isinstance(bhyt_raw, dict):
+            bhyt_raw = {}
+            raw["bhyt"] = bhyt_raw
+        bhyt_raw["nguon"] = load_bhyt_source()
     try:
         settings = Settings.model_validate(raw)
     except ValidationError as exc:

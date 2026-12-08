@@ -6,6 +6,22 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.agent.minh_hoa.models import KhoiMinhHoa
+from app.bhyt.models import BangChungBHYT as BangChungBHYT
+from app.bhyt.models import CoSoTomTat as CoSoTomTat
+from app.bhyt.models import DanhSachVanBanBHYT as DanhSachVanBanBHYT
+from app.bhyt.models import DongDanhMuc as DongDanhMuc
+from app.bhyt.models import KetQuaBHYTAI as KetQuaBHYTAI
+from app.bhyt.models import KetQuaBHYTCa as KetQuaBHYTCa
+from app.bhyt.models import KetQuaDongBHYT as KetQuaDongBHYT
+from app.bhyt.models import NoiDungChoPhep as NoiDungChoPhep
+from app.bhyt.models import NoiDungNhanhBHYT as NoiDungNhanhBHYT
+from app.bhyt.models import NutKetQua as NutKetQua
+from app.bhyt.models import QuyDinhChung as QuyDinhChung
+from app.bhyt.models import ThanhPhanBHYT as ThanhPhanBHYT
+from app.bhyt.models import TieuChi as TieuChi
+from app.bhyt.models import TieuChiTomTat as TieuChiTomTat
+from app.bhyt.models import TraCuuBHYT as TraCuuBHYT
+from app.bhyt.models import VanBanBHYT as VanBanBHYT
 from app.kb.interactions.models import MaTranTuongTac as MaTranTuongTac
 
 MucDoMa = Literal["nghiem_trong", "can_luu_y"] | None
@@ -184,9 +200,26 @@ class NhanDinh(ApiModel):
     loi_kiem_chung: list[str] = Field(default_factory=list)
 
 
+class OrderLineMeta(ApiModel):
+    """Thông tin nguồn của từng dòng, cùng thứ tự với bảng y lệnh."""
+
+    chi_tiet_y_lenh_id: str
+    trang_thai_dong: str | None = None
+    bat_dau: datetime | None = None
+    ket_thuc: datetime | None = None
+    cach_dung: str | None = Field(default=None, max_length=500)
+
+    @field_validator("cach_dung", mode="before")
+    @classmethod
+    def truncate_instructions(cls, value: Any) -> Any:
+        """Cắt cách dùng khi xuất, không đổi dữ liệu nguồn."""
+        return value[:500] if isinstance(value, str) else value
+
+
 class BangYLenh(ApiModel):
     cot: list[str]
     dong: list[dict[str, str]]
+    dong_meta: list[OrderLineMeta] = Field(default_factory=list)
 
 
 class Findings(ApiModel):
@@ -354,6 +387,7 @@ class MedicalOrder(ApiModel):
     la_trong_tam: bool
     cot: list[str] = Field(default_factory=list)
     dong: list[dict[str, str]]
+    dong_meta: list[OrderLineMeta] = Field(default_factory=list)
 
 
 class TreatmentSheet(ApiModel):

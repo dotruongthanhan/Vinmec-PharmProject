@@ -276,8 +276,23 @@ CREATE TABLE IF NOT EXISTS nghiep_vu.chi_tiet_y_lenh (
     dot_dieu_tri_id text NOT NULL REFERENCES nghiep_vu.dot_dieu_tri,
     nap_luc timestamptz DEFAULT now(),
     nguon_tep text,
+    doi_tuong_thanh_toan text CONSTRAINT chi_tiet_y_lenh_doi_tuong_thanh_toan_check
+        CHECK (doi_tuong_thanh_toan IS NULL OR doi_tuong_thanh_toan IN ('bhyt', 'dich_vu', 'tu_tuc')),
     CHECK (COALESCE(length(trim(thuoc_id)), 0) > 0 OR COALESCE(length(trim(ten_tu_do)), 0) > 0)
 );
+
+CREATE TABLE IF NOT EXISTS nghiep_vu.phieu_hoi_chan (
+    phieu_hoi_chan_id text PRIMARY KEY,
+    dot_dieu_tri_id text NOT NULL REFERENCES nghiep_vu.dot_dieu_tri,
+    thoi_diem timestamptz NOT NULL,
+    ly_do text CHECK (length(ly_do) <= 500),
+    thanh_phan_vai_tro text[] NOT NULL DEFAULT '{}',
+    ket_luan text CHECK (length(ket_luan) <= 1000),
+    hoat_chat_ids text[] NOT NULL DEFAULT '{}',
+    nap_luc timestamptz DEFAULT now(),
+    nguon_tep text
+);
+CREATE INDEX IF NOT EXISTS phieu_hoi_chan_dot_idx ON nghiep_vu.phieu_hoi_chan(dot_dieu_tri_id);
 
 -- Chạy với quyền của bên gọi để giữ hiệu lực RLS của bảng nguồn.
 CREATE OR REPLACE VIEW nghiep_vu.v_thuoc_dang_dung WITH (security_invoker = true) AS
@@ -1070,6 +1085,7 @@ ALTER TABLE nghiep_vu.ket_qua_xet_nghiem ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.vi_sinh ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.khang_sinh_do ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.dien_bien ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nghiep_vu.phieu_hoi_chan ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.y_lenh ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.phieu_dieu_tri ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nghiep_vu.phieu_y_lenh ENABLE ROW LEVEL SECURITY;

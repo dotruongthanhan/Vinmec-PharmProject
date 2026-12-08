@@ -30,6 +30,7 @@ INLINE_FIELDS: dict[str, set[str]] = {
     "MetricInput": {"nhan", "gia_tri_text", "don_vi", "ban_ghi_id", "thoi_diem_text"},
     "Findings": {"can_chu_y", "dat", "yeu_to_chua_kiem", "so_luat_da_chay"},
     "Orders": {"thong_tin_text", "cho_duyet", "dang_dung"},
+    "OrderLineMeta": {"chi_tiet_y_lenh_id", "trang_thai_dong", "bat_dau", "ket_thuc", "cach_dung"},
     "LabResult": {
         "thoi_diem_text",
         "ten",
@@ -125,6 +126,9 @@ def test_interface_field_sets_match_contract() -> None:
         ROOT / "plan/api-hop-dong-v1.4-ho-so-y-lenh-phieu.md"
     ).items():
         contract_fields.setdefault(name, set()).update(fields)
+    # Bổ sung BHYT-B5 được mô tả bằng đoạn văn trong hợp đồng v1.4.
+    contract_fields["BangYLenh"].add("dong_meta")
+    contract_fields["MedicalOrder"].add("dong_meta")
 
     v16_doc = (ROOT / "plan/api-hop-dong-v1.6-ma-tran-tuong-tac.md").read_text(encoding="utf-8")
     assert "ma_tran_tuong_tac: MaTranTuongTac | null" in v16_doc

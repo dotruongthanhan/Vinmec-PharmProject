@@ -10,6 +10,7 @@
   PanelLeftOpen,
   Pill,
   Settings,
+  ShieldCheck,
 } from 'lucide-react'
 import { useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
@@ -24,7 +25,7 @@ import type { EvidenceTarget } from '@/lib/uiTypes'
 import { PatientCollapsedButton, PatientSidebarCard } from './PatientSidebarCard'
 import { ReviewFactorNav } from './ReviewFactorNav'
 import type { ReviewFactorNavProps } from './ReviewFactorNav'
-export type SidebarSection = 'orders' | 'thuoc' | 'tuong_tac' | 'cong_thuc'
+export type SidebarSection = 'orders' | 'thuoc' | 'tuong_tac' | 'cong_thuc' | 'bhyt'
 export type SidebarReviewNav = Omit<ReviewFactorNavProps, 'collapsed'>
 
 export interface SidebarNavProps {
@@ -145,13 +146,14 @@ export function SidebarNav({
         ) : null}
       </div>
 
-      {/* 2. Mục điều hướng chính: hồ sơ cần duyệt, rồi 3 mục tra cứu (thuốc, tương tác, công thức). */}
+      {/* 2. Mục điều hướng chính và các trang tra cứu. */}
       <div className="flex shrink-0 flex-col gap-1 p-2">
         {([
           { section: 'orders', to: '/app', label: 'Hồ sơ cần duyệt', icon: FileCheck },
           { section: 'thuoc', to: '/app/thuoc', label: 'Tra cứu thuốc', icon: Pill },
           { section: 'tuong_tac', to: '/app/tuong-tac', label: 'Tra tương tác', icon: ArrowLeftRight },
           { section: 'cong_thuc', to: '/app/cong-thuc', label: 'Tính toán', icon: Calculator },
+          { section: 'bhyt', to: '/app/bhyt', label: 'Tra cứu BHYT', icon: ShieldCheck },
         ] as const).map(({ section, to, label, icon: Icon }) => {
           const link = (
             <Link

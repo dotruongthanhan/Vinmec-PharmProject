@@ -42,7 +42,7 @@ function jsonFetch(
   }
 }
 
-describe('sidebar có 3 mục tra cứu', () => {
+describe('sidebar có 4 mục tra cứu', () => {
   it.each([{ collapsed: false }, { collapsed: true }])('hiện Tra cứu thuốc, Tra tương tác, Tính toán (%o)', (options) => {
     const html = renderToStaticMarkup(
       <TooltipProvider>
@@ -67,6 +67,8 @@ describe('sidebar có 3 mục tra cứu', () => {
     expect(html).toContain('aria-label="Tra tương tác"')
     expect(html).toContain('href="/app/cong-thuc"')
     expect(html).toContain('aria-label="Tính toán"')
+    expect(html).toContain('aria-label="Tra cứu BHYT"')
+    expect(html.indexOf('href="/app/bhyt"')).toBeGreaterThan(html.indexOf('href="/app/cong-thuc"'))
     expect(html).toContain('aria-current="page"')
     expect(html).not.toContain('Hồ sơ bệnh án')
   })

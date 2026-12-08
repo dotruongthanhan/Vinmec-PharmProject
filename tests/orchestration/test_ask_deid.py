@@ -190,6 +190,7 @@ def test_global_restores_cases_from_summary_without_question_ids() -> None:
     asker = container.agentic_asker
     asker._llm = llm
     asker._global_asker = _make_asker(llm)
+    asker._che_do_chung = "co_dinh"
     result = asker.ask_global(cases, results, "Những ca nào? Giả Lập Sao, 0900000000, NB-TEST")
     assert "DEMO-01" in result.noi_dung
     assert "DEMO-02" in result.noi_dung

@@ -2,6 +2,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Fragment } from 'react'
 import type { ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
+import { BhytLineBadge } from '@/features/bhyt/CaseBhytView'
+import { findLineBhyt } from '@/features/bhyt/caseBhyt'
+import type { CaseBhytState } from '@/features/bhyt/caseBhyt'
 import {
   DataTable,
   DataTableBody,
@@ -45,6 +48,7 @@ const ROW_SEVERITY_SURFACE: Record<UnifiedLineSeverity, string> = {
 
 export interface UnifiedOrderLinesTableProps {
   caId: string
+  bhyt?: CaseBhytState
   lines: readonly UnifiedOrderLine[]
   partitioned: PartitionedFindings
   expandedLineKey: string | null
@@ -66,6 +70,7 @@ export interface UnifiedOrderLinesTableProps {
 /** Bảng Chi tiết y lệnh gộp 9 cột: không STT, không Kết quả thẩm định, bôi màu cả dòng & mở rộng 1 thuốc/lúc. */
 export function UnifiedOrderLinesTable({
   caId,
+  bhyt,
   lines,
   partitioned,
   expandedLineKey,
@@ -109,6 +114,7 @@ export function UnifiedOrderLinesTable({
           const isExpanded = expandedLineKey === line.key
           const doses = parseSchedule(line.lichDungRaw)
           const days = groupScheduleByDay(doses)
+          const bhytResult = findLineBhyt(line, bhyt?.data ?? null)
 
           return (
             <Fragment key={line.key}>
@@ -143,6 +149,7 @@ export function UnifiedOrderLinesTable({
                     <span className="break-words">{line.tenThuoc}</span>
                   </span>
                   <div className="ui3-lines-compact text-xs font-normal text-fg-muted">{[line.lieu, line.tanSuat, line.duongDung].join(' · ')}<br /><span className="ui3-code font-mono">{line.yLenhId}</span></div>
+                  <div className="mt-1 min-w-0 text-xs font-normal"><BhytLineBadge result={bhytResult} reason={bhyt?.reason ?? undefined} /></div>
                 </DataTableCell>
                 <DataTableCell className="ui3-lines-wide break-words">{line.lieu}</DataTableCell>
                 <DataTableCell className="ui3-lines-wide break-words">{line.tanSuat}</DataTableCell>
@@ -207,6 +214,8 @@ export function UnifiedOrderLinesTable({
                     <OrderLineExpandedPanel
                       caId={caId}
                       line={line}
+                      bhytResult={bhytResult}
+                      bhytCase={bhyt?.data}
                       attention={bucket.attention}
                       passed={bucket.passed}
                       aiItems={bucket.ai}

@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.bhyt.models import KetQuaBHYTCa
 from app.calc import CONG_THUC_HIEN_THI
 from app.calc.types import CalcResult
 from app.config.settings import CaseContextSettings
@@ -137,6 +138,82 @@ def _wrap_free_text(
 def _format_dt(dt: datetime) -> str:
     """Định dạng thời điểm theo ngày/tháng/năm giờ:phút."""
     return dt.strftime("%d/%m/%Y %H:%M")
+
+
+def build_bhyt_context(
+    ca: CaBenh,
+    result: KetQuaBHYTCa,
+    ids: RecordIdMap,
+    warnings: list[str],
+    session: DeidSession,
+) -> str:
+    """Dựng riêng khối BHYT cho hỏi đáp, che mã và giữ nguyên khung dữ liệu khi cắt."""
+    if not result.dong:
+        return ""
+    heading = (
+        "Điều kiện chi trả BHYT (bộ chấm theo TT 20/2022, dữ liệu chưa được dược sĩ duyệt; "
+        "tham khảo, không thay giám định BHXH)"
+    )
+    orders = [*ca.y_lenh_cho_duyet.chi_tiet, *ca.thuoc_dang_dung]
+    if orders and all(line.doi_tuong_thanh_toan in {"tu_tuc", "dich_vu"} for line in orders):
+        return heading + "\nKhông áp dụng BHYT: toàn bộ dòng thuốc của ca tự túc hoặc dịch vụ."
+
+    # Đăng ký cả mã trong tóm tắt hội chẩn; không đưa cấu trúc cây hay mã danh mục ra prompt.
+    ids.tam(result.ca_id)
+    for line in result.dong:
+        ids.tam(line.chi_tiet_y_lenh_id)
+        for code in line.dong_ung_vien:
+            ids.tam(code)
+        if line.dong_danh_muc is not None:
+            ids.tam(line.dong_danh_muc.dong_id)
+        nodes = [line.cay_ket_qua] if line.cay_ket_qua is not None else []
+        while nodes:
+            node = nodes.pop()
+            for evidence in node.bang_chung:
+                if evidence.ban_ghi_id:
+                    ids.tam(evidence.ban_ghi_id)
+            nodes.extend(node.con)
+
+    parts = [heading]
+    tail = "\n… Khối BHYT đã rút gọn."
+    truncated = result.bi_cat or len(result.dong) > 30
+    for line in result.dong[:30]:
+        group = "chờ duyệt" if line.nhom == "cho_duyet" else "đang dùng"
+        description = (
+            f"[{ids.tam(line.chi_tiet_y_lenh_id)}] {line.ten_hien_thi} | {group} | "
+            f"{line.nhan_hien_thi}"
+        )
+        if line.ket_luan == "dat" and line.ty_le_thanh_toan is not None:
+            description += f" | {line.ty_le_thanh_toan}% (chưa tính mức hưởng của thẻ)"
+        description += f"\nTóm tắt: {line.tom_tat}"
+        wrapped = _wrap_free_text(
+            ids.doi_van_ban_sang_tam(description), line.chi_tiet_y_lenh_id, warnings, session
+        )
+        note = (
+            line.dong_danh_muc.ghi_chu_nguyen_van
+            if line.dong_danh_muc is not None
+            else None
+        )
+        if note:
+            wrapped.append("Nguyên văn danh mục:")
+            quote = _wrap_free_text(
+                ids.doi_van_ban_sang_tam(note), line.chi_tiet_y_lenh_id, warnings, session
+            )
+            if len(quote[1]) > 600:
+                quote[1] = quote[1][:599] + "…"
+            wrapped.extend(quote)
+        else:
+            wrapped.append(
+                "Danh mục không có ghi chú riêng."
+                if line.dong_danh_muc is not None
+                else "Chưa có dòng danh mục áp dụng."
+            )
+        block = "\n".join(wrapped)
+        if len("\n".join([*parts, block])) + len(tail) > 6000:
+            truncated = True
+            break
+        parts.append(block)
+    return "\n".join(parts) + (tail if truncated else "")
 
 
 def format_num(value: float | int) -> str:

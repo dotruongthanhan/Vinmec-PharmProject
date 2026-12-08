@@ -33,15 +33,20 @@ from app.orchestration.ask import (
     OUT_OF_SCOPE_MESSAGE,
     AskResult,
     AskVerificationError,
+    NguCanhCa,
     _ask_error_reason,
     _has_injection_directive,
     _output_attempts_override,
     _safe_step_error_message,
+    _sanitize_markers,
     _scrub_history_and_question,
+    build_global_summary,
     chuan_bi_ngu_canh_ca,
     kiem_chung_tra_loi,
+    open_global_deid_session,
     tra_loi_trung_thuc,
 )
+from app.pipeline import KetQuaThamDinh, run_case
 from app.rules import RenalRuleBook
 from app.tracing import (
     che_chu_so_ma_ly_do,
@@ -51,7 +56,7 @@ from app.tracing import (
     span,
     vet_hien_tai,
 )
-from app.verify.number import unverified_numbers
+from app.verify.number import numbers_in_text, unverified_numbers
 
 __all__ = [
     "ChanDauVao",
@@ -308,7 +313,11 @@ class ChePii:
         cau_hoi_sach = state["cau_hoi_sach"]
         with span("che_pii", "che_dinh_danh") as pii_span:
             try:
-                session = open_deid_session(ctx.ca, []) if ctx.ca is not None else DeidSession()
+                if ctx.che_do == "chung":
+                    session = open_global_deid_session(ctx.cac_ca, ctx.dinh_danh_chung)
+                else:
+                    assert ctx.ca is not None
+                    session = open_deid_session(ctx.ca, [])
                 vet = vet_hien_tai.get()
                 if vet is not None:
                     vet.dat_phien_che(session)
@@ -395,6 +404,51 @@ class ChuanBiNguCanh:
     @an_toan
     def __call__(self, state: HoiDapState) -> dict[str, Any]:
         ctx = state["ctx"]
+        if ctx.che_do == "chung":
+            results = dict(ctx.cac_ket_qua)
+            for ca in ctx.cac_ca:
+                if ca.ca_id not in results:
+                    results[ca.ca_id] = run_case(ca, self._renal_rules_getter())
+            text = build_global_summary(ctx.cac_ca, results, self._renal_rules_getter)
+            session = state["session"]
+            text = session.scrub(text)
+            public_case_codes = {
+                ca.ca_id for ca in ctx.cac_ca if ca.ca_id.startswith(("HS-", "DEMO-", "BHYT-"))
+            }
+            public_tokens = {
+                token: code for token, code in session.anh_xa.items() if code in public_case_codes
+            }
+            # Chỉ khôi phục nhãn ca; giữ mã che nằm trong tên hoặc văn bản tự do.
+            text = re.sub(
+                r"(?m)^(- Mã ca: )(\[MA_\d+\])(?= \(Mã y lệnh )",
+                lambda match: match.group(1) + public_tokens.get(match.group(2), match.group(2)),
+                text,
+            )
+            text = _sanitize_agent_markers(_sanitize_markers(text))
+            if len(text) > self._case_settings.max_chars:
+                notice = "\n[Đã rút gọn danh sách; chưa hiển thị đầy đủ mọi ca.]"
+                limit = self._case_settings.max_chars
+                if limit > len(notice):
+                    text = text[: limit - len(notice)].rsplit("\n", 1)[0] + notice
+                else:
+                    text = notice.strip()[:limit]
+            ngu_canh = NguCanhCa(
+                active_result=KetQuaThamDinh(
+                    ca_id="__global__",
+                    chi_so=[cs for ca in ctx.cac_ca for cs in results[ca.ca_id].chi_so],
+                    phat_hien=[ph for ca in ctx.cac_ca for ph in results[ca.ca_id].phat_hien],
+                    thoi_gian_ms=0.0,
+                ),
+                van_ban_ca=text,
+                ids=RecordIdMap(),
+                anh_xa=state["session"].anh_xa,
+                allowed_record_ids={ca.ca_id for ca in ctx.cac_ca if ca.ca_id in text},
+                allowed_calc_ids=set(),
+                allowed_numbers=numbers_in_text(re.sub(TOKEN_PATTERN, "", text)),
+                priority_chunk_ids=set(),
+            )
+            ghi_buoc("xong", "agent_ngu_canh", chi_tiet=f"{len(ctx.cac_ca)} ca trong danh sách")
+            return {"ngu_canh": ngu_canh}
         assert ctx.ca is not None
         reused_rules = ctx.ket_qua_luat is not None
         step_title = (
@@ -660,7 +714,7 @@ class TacTu:
                     "can_du_phong": True,
                     "ly_do_du_phong": "het_gio",
                 }
-            chi_ve = bool(ke_hoach.goi) and all(
+            chi_ve = ctx.che_do == "ca" and bool(ke_hoach.goi) and all(
                 call.cong_cu == "ve_bieu_do" for call in ke_hoach.goi
             )
             if chi_ve and state.get("so_vong_ve", 0) >= 3:
@@ -735,6 +789,7 @@ class TacTu:
         if (
             ke_hoach.hanh_dong in ("tra_loi", "khong_du_can_cu")
             and nguoi_dung_yeu_cau_ve(state["cau_hoi_sach"])
+            and ctx.che_do == "ca"
             and _NHAC_VE not in ket_qua_cong_cu
             and not (state.get("gateway") and state["gateway"].minh_hoa)
             and so_vong < self._max_turns
@@ -769,7 +824,12 @@ class TacTu:
 
         if ke_hoach.hanh_dong == "hoi_lai":
             cau_hoi_lai = (ke_hoach.cau_hoi_lai or "").strip()
-            bad_nums = unverified_numbers([cau_hoi_lai], ngu_canh.allowed_numbers)
+            followup_numbers = list(ngu_canh.allowed_numbers)
+            if ctx.che_do == "chung":
+                for cc in state.get("can_cu", []):
+                    source_text = cc.noi_dung or (cc.doan.noi_dung_goc if cc.doan else "")
+                    followup_numbers.extend(numbers_in_text(source_text, include_en_thousands=True))
+            bad_nums = unverified_numbers([cau_hoi_lai], followup_numbers)
             is_override = _output_attempts_override(cau_hoi_lai, ngu_canh.active_result)
             if not cau_hoi_lai or bad_nums or is_override:
                 reasons = [che_chu_so_ma_ly_do(item) for item in bad_nums]
@@ -868,7 +928,9 @@ class GoiCongCu:
         can_cu = list(state.get("can_cu", []))
         ket_qua_cong_cu = list(state.get("ket_qua_cong_cu", []))
         cong_cu_da_goi = list(state.get("cong_cu_da_goi", []))
-        chi_ve = bool(ke_hoach.goi) and all(call.cong_cu == "ve_bieu_do" for call in ke_hoach.goi)
+        chi_ve = ctx.che_do == "ca" and bool(ke_hoach.goi) and all(
+            call.cong_cu == "ve_bieu_do" for call in ke_hoach.goi
+        )
         vong = state.get("so_vong", 0) + (not chi_ve)
         vong_ve = state.get("so_vong_ve", 0) + chi_ve
 
@@ -989,7 +1051,7 @@ class KiemChung:
         assert ke_hoach is not None and ke_hoach.tra_loi is not None
         ngu_canh = state["ngu_canh"]
         ctx = state["ctx"]
-        assert ctx.ca is not None
+        assert ctx.che_do == "chung" or ctx.ca is not None
 
         chunk_by_id = {
             cc.doan.doan_trich_id: cc.doan
@@ -1125,7 +1187,7 @@ class DuPhong:
         )
         ctx = state["ctx"]
         ngu_canh = state["ngu_canh"]
-        assert ctx.ca is not None
+        assert ctx.che_do == "chung" or ctx.ca is not None
         chunk_by_id = {
             cc.doan.doan_trich_id: cc.doan
             for cc in state.get("can_cu", [])

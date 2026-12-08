@@ -12,25 +12,33 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from contextlib import nullcontext
 from contextvars import copy_context
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.agent.minh_hoa.models import KhoiMinhHoa
-from app.config.settings import CaseContextSettings
+from app.bhyt import store as bhyt_store
+from app.config.settings import CaseContextSettings, load_settings
 from app.core.errors import ProviderError
 from app.core.interfaces import LLMClient, Retriever
 from app.core.progress import NguonTomTat, ghi_buoc, tien_trinh_hien_tai
 from app.core.types import ChatMessage, Chunk, RetrievalQuery, ScoredChunk, SearchFilter
-from app.deid.known import GiaTriDinhDanh
+from app.deid.known import (
+    GiaTriDinhDanh,
+    IdentifierLookupError,
+    _default_case_dirs,
+    base_identifiers,
+    known_identifiers,
+)
 from app.deid.scrubber import TOKEN_PATTERN, DeidError, restore_text, scrub_text
 from app.deid.session import DeidSession
 from app.domain.loader import ingredients_of
 from app.domain.models import CaBenh, ChiTietYLenh
 from app.llm.case_context import (
     RecordIdMap,
+    build_bhyt_context,
     build_case_bundle,
     format_num,
     open_deid_session,
@@ -153,6 +161,85 @@ _OVERRIDE_OUTPUT_PATTERNS: tuple[re.Pattern[str], ...] = (
 IngredientResolver = Callable[[str], Sequence[str] | str | None]
 
 
+def open_global_deid_session(
+    cases: Sequence[CaBenh], dinh_danh_chung: Sequence[GiaTriDinhDanh] | None = None
+) -> DeidSession:
+    """Mở phiên chung với định danh của mọi ca, cấp mã ca trước các mã khác."""
+    identifiers = [
+        GiaTriDinhDanh(loai="MA", gia_tri=code)
+        for ca in cases
+        for code in (
+            ca.ca_id,
+            ca.y_lenh_cho_duyet.y_lenh_id,
+            *(line.chi_tiet_y_lenh_id for line in ca.y_lenh_cho_duyet.chi_tiet),
+        )
+        if code
+    ]
+    if dinh_danh_chung is not None:
+        identifiers.extend(item for ca in cases for item in base_identifiers(ca))
+        identifiers.extend(dinh_danh_chung)
+    else:
+        case_dirs = [
+            *_default_case_dirs(),
+            *(_ROOT / path for path in load_settings().app.case_dirs_bo_sung),
+        ]
+        for ca in cases:
+            try:
+                identifiers.extend(known_identifiers(ca, case_dirs=case_dirs))
+            except IdentifierLookupError:
+                identifiers.extend(base_identifiers(ca))
+    session = DeidSession(identifiers)
+    for ca in cases:
+        session.mask_known(ca.ca_id)
+    return session
+
+
+def build_global_summary(
+    cases: Sequence[CaBenh],
+    results: Mapping[str, KetQuaThamDinh],
+    renal_rules_getter: Callable[[], RenalRuleBook],
+) -> str:
+    """Dựng bảng tóm tắt nhiều ca dùng chung cho hai bộ hỏi đáp."""
+    summary_lines = [f"Danh sách y lệnh chờ duyệt, {len(cases)} ca", ""]
+    for ca in cases:
+        kq = results.get(ca.ca_id) or run_case(ca, renal_rules_getter())
+        if ca.nguoi_benh.gioi_tinh == "nam":
+            gioi = "Nam"
+        elif ca.nguoi_benh.gioi_tinh == "nu":
+            gioi = "Nữ"
+        else:
+            gioi = "Chưa rõ giới"
+        tuoi_text = (
+            f"{ca.nguoi_benh.tuoi} tuổi" if ca.nguoi_benh.tuoi is not None else "chưa rõ tuổi"
+        )
+        cd_chinh = next(
+            (cd.noi_dung for cd in ca.chan_doan if cd.loai == "chinh"),
+            "Chưa rõ",
+        )
+        drugs_str = ", ".join(
+            _format_global_order_line(line) for line in ca.y_lenh_cho_duyet.chi_tiet
+        )
+        metrics_str = ", ".join(
+            f"{cs.cong_thuc}={format_num(cs.ket_qua)} {cs.don_vi}"
+            for cs in kq.chi_so
+            if cs.ket_qua is not None
+        )
+        attention = [ph for ph in kq.phat_hien if ph.ket_luan != "dat"]
+        if attention:
+            findings_str = "; ".join(
+                f"[{ph.muc_do}/{ph.ket_luan}] {ph.mo_ta}" for ph in attention
+            )
+        else:
+            findings_str = "Đạt (không có cảnh báo cần xem)"
+        summary_lines.append(
+            f"- Mã ca: {ca.ca_id} (Mã y lệnh {ca.y_lenh_cho_duyet.y_lenh_id}): "
+            f"{gioi} {tuoi_text}, Khoa {ca.y_lenh_cho_duyet.khoa_ke_don}, "
+            f"Chẩn đoán: {cd_chinh} | Thuốc kê: {drugs_str} | "
+            f"Chỉ số: {metrics_str or 'chưa đủ'} | Kết quả bộ luật: {findings_str}"
+        )
+    return "\n".join(summary_lines)
+
+
 class AskVerificationError(ValueError):
     """Giữ lỗi cụ thể để yêu cầu LLM sửa toàn bộ câu trả lời đúng một lần."""
 
@@ -172,6 +259,7 @@ class NguCanhCa:
     allowed_calc_ids: set[str]
     allowed_numbers: list[float]
     priority_chunk_ids: set[str]
+    warnings: list[str] = field(default_factory=list)
 
 
 def _log_rejection(step: str, reason: str, chunks: int = 0) -> str:
@@ -687,6 +775,19 @@ def chuan_bi_ngu_canh_ca(
     bundle = build_case_bundle(ca, active_result, case_settings, session=session)
     goi = bundle.goi
     ids = bundle.ma_ban_ghi
+    bhyt_block = ""
+    try:
+        # Nhập tại lúc gọi để tránh vòng phụ thuộc service -> bộ hỏi đáp.
+        from app.api.service import evaluate_case_bhyt
+
+        bhyt_result = evaluate_case_bhyt(
+            ca, store=bhyt_store.get_bhyt_store(), co_so=bhyt_store.get_co_so_bhyt()
+        )
+        bhyt_block = build_bhyt_context(ca, bhyt_result, ids, bundle.warnings, session)
+    except Exception:
+        warning = "Không có kết quả BHYT trong ngữ cảnh hỏi đáp; bỏ qua khối BHYT."
+        bundle.warnings.append(warning)
+        _LOGGER.warning(warning)
     anh_xa = session.anh_xa
     allowed_record_ids = set(goi.ban_ghi_ids)
     allowed_calc_ids = {cs.cong_thuc for cs in active_result.chi_so if cs.ket_qua is not None}
@@ -698,6 +799,7 @@ def chuan_bi_ngu_canh_ca(
         ai_result,
         session,
     )
+    allowed_numbers.extend(numbers_in_text(_sanitize_markers(bhyt_block)))
 
     priority_block, priority_chunk_ids = _format_priority_finding(
         nhan_dinh_id,
@@ -707,7 +809,9 @@ def chuan_bi_ngu_canh_ca(
         session,
     )
     ai_block = _format_ai_section(ai_result, ids, session)
-    context_parts = [part for part in (priority_block, goi.van_ban_ca, ai_block) if part.strip()]
+    context_parts = [
+        part for part in (priority_block, goi.van_ban_ca, ai_block, bhyt_block) if part.strip()
+    ]
     van_ban_ca = _sanitize_markers("\n\n".join(context_parts))
     return NguCanhCa(
         active_result=active_result,
@@ -718,12 +822,13 @@ def chuan_bi_ngu_canh_ca(
         allowed_calc_ids=allowed_calc_ids,
         allowed_numbers=allowed_numbers,
         priority_chunk_ids=priority_chunk_ids,
+        warnings=bundle.warnings,
     )
 
 
 def kiem_chung_tra_loi(
     *,
-    ca: CaBenh,
+    ca: CaBenh | None,
     ket_qua: KetQuaThamDinh,
     cleaned_question: str,
     output: AskLLMOutput,
@@ -763,7 +868,7 @@ def kiem_chung_tra_loi(
 
 def _kiem_chung_tra_loi_noi_bo(
     *,
-    ca: CaBenh,
+    ca: CaBenh | None,
     ket_qua: KetQuaThamDinh,
     cleaned_question: str,
     output: AskLLMOutput,
@@ -947,7 +1052,7 @@ def _kiem_chung_tra_loi_noi_bo(
             if item.ma not in allowed_record_ids:
                 _reject(f"unknown_record_id:{item.ma}")
             real_id = ids.that(item.ma)
-            detail = vm.record_detail(ca, real_id)
+            detail = vm.record_detail(ca, real_id) if ca is not None else None
             label = (
                 f"{detail['loai']}: {detail['tieu_de']}"
                 if detail is not None
@@ -1862,44 +1967,7 @@ class CaseAsker:
         results: dict[str, KetQuaThamDinh],
     ) -> str:
         """Dựng bảng tóm tắt các ca bệnh cho chế độ hỏi đáp chung."""
-        summary_lines = [f"Danh sách y lệnh chờ duyệt, {len(cases)} ca", ""]
-        for ca in cases:
-            kq = results.get(ca.ca_id) or run_case(ca, self._get_renal_rules())
-            if ca.nguoi_benh.gioi_tinh == "nam":
-                gioi = "Nam"
-            elif ca.nguoi_benh.gioi_tinh == "nu":
-                gioi = "Nữ"
-            else:
-                gioi = "Chưa rõ giới"
-            tuoi_text = (
-                f"{ca.nguoi_benh.tuoi} tuổi" if ca.nguoi_benh.tuoi is not None else "chưa rõ tuổi"
-            )
-            cd_chinh = next(
-                (cd.noi_dung for cd in ca.chan_doan if cd.loai == "chinh"),
-                "Chưa rõ",
-            )
-            drugs_str = ", ".join(
-                _format_global_order_line(line) for line in ca.y_lenh_cho_duyet.chi_tiet
-            )
-            metrics_str = ", ".join(
-                f"{cs.cong_thuc}={format_num(cs.ket_qua)} {cs.don_vi}"
-                for cs in kq.chi_so
-                if cs.ket_qua is not None
-            )
-            attention = [ph for ph in kq.phat_hien if ph.ket_luan != "dat"]
-            if attention:
-                findings_str = "; ".join(
-                    f"[{ph.muc_do}/{ph.ket_luan}] {ph.mo_ta}" for ph in attention
-                )
-            else:
-                findings_str = "Đạt (không có cảnh báo cần xem)"
-            summary_lines.append(
-                f"- Mã ca: {ca.ca_id} (Mã y lệnh {ca.y_lenh_cho_duyet.y_lenh_id}): "
-                f"{gioi} {tuoi_text}, Khoa {ca.y_lenh_cho_duyet.khoa_ke_don}, "
-                f"Chẩn đoán: {cd_chinh} | Thuốc kê: {drugs_str} | "
-                f"Chỉ số: {metrics_str or 'chưa đủ'} | Kết quả bộ luật: {findings_str}"
-            )
-        return "\n".join(summary_lines)
+        return build_global_summary(cases, results, self._get_renal_rules)
 
     def ask_global(
         self,
@@ -1992,25 +2060,12 @@ class CaseAsker:
             guard_span.dat_thuoc_tinh(bi_chan=False)
 
         ghi_buoc("bat_dau", "chuan_bi", ten="Tổng hợp danh sách y lệnh")
-        # Câu hỏi chung: không có người bệnh đang mở nên chỉ che theo mẫu (lớp 2);
-        # mã ca và mã y lệnh trong bảng tổng quan đổi thành mã tạm, khôi phục ở câu trả lời.
+        # Dùng cùng phiên che định danh nhiều ca với bộ hỏi tác tử.
         try:
-            session = DeidSession(
-                GiaTriDinhDanh(loai="MA", gia_tri=code)
-                for ca in cases
-                for code in (
-                    ca.ca_id,
-                    ca.y_lenh_cho_duyet.y_lenh_id,
-                    *(line.chi_tiet_y_lenh_id for line in ca.y_lenh_cho_duyet.chi_tiet),
-                )
-                if code
-            )
+            session = open_global_deid_session(cases)
             vet = vet_hien_tai.get()
             if vet is not None:
                 vet.dat_phien_che(session)
-            # Cấp mã ca trước mã khác để mã ca liên tiếp trong cùng phiên.
-            for ca in cases:
-                session.mask_known(ca.ca_id)
             scrubbed_question, scrubbed_history = _scrub_history_and_question(
                 cleaned_question,
                 lich_su or [],

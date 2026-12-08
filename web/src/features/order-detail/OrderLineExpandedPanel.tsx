@@ -1,4 +1,5 @@
-import type { ChiSo, GuiPhanHoi, NhanDinh, TrangThaiAI } from '@/api/types'
+import type { ChiSo, GuiPhanHoi, KetQuaBHYTCa, KetQuaDongBHYT, NhanDinh, TrangThaiAI } from '@/api/types'
+import { BhytLineDetails } from '@/features/bhyt/CaseBhytView'
 import { Badge } from '@/components/ui/badge'
 import { AiFindingsSection } from '@/features/findings/AiFindingsSection'
 import { FactorsFindingsTable } from '@/features/findings/FactorsFindingsTable'
@@ -24,6 +25,8 @@ const MISSING = 'Chưa ghi nhận'
 export interface OrderLineExpandedPanelProps {
   caId: string
   line: UnifiedOrderLine
+  bhytResult?: KetQuaDongBHYT | null
+  bhytCase?: KetQuaBHYTCa | null
   attention: readonly NhanDinh[]
   passed: readonly NhanDinh[]
   aiItems?: readonly NhanDinh[]
@@ -45,6 +48,8 @@ export interface OrderLineExpandedPanelProps {
 export function OrderLineExpandedPanel({
   caId,
   line,
+  bhytResult,
+  bhytCase,
   attention,
   passed,
   aiItems,
@@ -162,6 +167,7 @@ export function OrderLineExpandedPanel({
           </>
         )}
       </div>
+      {bhytResult && bhytCase ? <BhytLineDetails key={`${line.key}-${bhytResult.nhom}`} result={bhytResult} caseResult={bhytCase} /> : null}
     </div>
   )
 }

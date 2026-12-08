@@ -218,6 +218,7 @@ class ChiTietYLenh(BaseModel):
     ket_thuc: AwareDatetime | None = None
     nguon_thuoc: str | None = None
     trang_thai_dong: Literal["active", "pending", "discontinued", "completed"]
+    doi_tuong_thanh_toan: Literal["bhyt", "dich_vu", "tu_tuc"] | None = None
     lich_dung: list[LichDung] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -228,6 +229,19 @@ class ChiTietYLenh(BaseModel):
         if not has_thuoc_id and not has_ten_tu_do:
             raise ValueError("ChiTietYLenh phải có ít nhất thuoc_id hoặc ten_tu_do")
         return self
+
+
+class PhieuHoiChan(BaseModel):
+    """Biên bản hội chẩn có cấu trúc làm bằng chứng cho thuốc có dấu (*)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    phieu_hoi_chan_id: str = Field(min_length=1, max_length=120)
+    thoi_diem: AwareDatetime
+    ly_do: str = Field(max_length=500)
+    thanh_phan_vai_tro: list[str] = Field(default_factory=list, max_length=50)
+    ket_luan: str = Field(max_length=1000)
+    hoat_chat_ids: list[str] = Field(default_factory=list, max_length=50)
 
 
 class YLenh(BaseModel):
@@ -260,6 +274,7 @@ class CaBenh(BaseModel):
     xet_nghiem: list[KetQuaXetNghiem] = Field(default_factory=list)
     vi_sinh: list[ViSinh] = Field(default_factory=list)
     dien_bien: list[DienBien] = Field(default_factory=list)
+    phieu_hoi_chan: list[PhieuHoiChan] = Field(default_factory=list)
     thuoc_dang_dung: list[ChiTietYLenh] = Field(default_factory=list)
     y_lenh_cho_duyet: YLenh
     danh_muc_thuoc: list[Thuoc] = Field(default_factory=list)
@@ -282,6 +297,10 @@ class CaBenh(BaseModel):
         _ensure_unique_ids(
             [vital.sinh_hieu_id for vital in self.sinh_hieu],
             "sinh_hieu_id",
+        )
+        _ensure_unique_ids(
+            [consult.phieu_hoi_chan_id for consult in self.phieu_hoi_chan],
+            "phieu_hoi_chan_id",
         )
         self._check_allergy_consistency()
         return self

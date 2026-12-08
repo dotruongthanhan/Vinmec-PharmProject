@@ -330,7 +330,20 @@ def _present_order_table(
         include_status=include_status,
         finding_line_ids=attention_ids,
     )
-    return s.BangYLenh(cot=list(rows[0]) if rows else [], dong=rows)
+    return s.BangYLenh(
+        cot=list(rows[0]) if rows else [],
+        dong=rows,
+        dong_meta=[
+            s.OrderLineMeta(
+                chi_tiet_y_lenh_id=line.chi_tiet_y_lenh_id,
+                trang_thai_dong=line.trang_thai_dong,
+                bat_dau=line.bat_dau,
+                ket_thuc=line.ket_thuc,
+                cach_dung=line.cach_dung,
+            )
+            for line in lines
+        ],
+    )
 
 
 def _present_labs(case: CaBenh) -> list[s.LabResult]:
