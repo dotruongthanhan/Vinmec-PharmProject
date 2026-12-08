@@ -256,3 +256,32 @@ def test_synthesizer_truncates_evidence_at_chunk_boundary() -> None:
     user_prompt = fake_llm.calls[0]["messages"][1].content
     assert "[DT-MERO-01] (tầng 3, Dosage and Administration > Renal Impairment)" in user_prompt
     assert "DT-MERO-02" not in user_prompt
+
+
+def test_synthesizer_reports_specific_schema_errors_on_retry_without_leaking_input() -> None:
+    container = build_container("test")
+    ca = container.case_repo.get("DEMO-02")
+    ket_qua = run_case(ca, container.renal_rules)
+
+    invalid_first = {
+        "nhan_dinh": [
+            {
+                "chi_tiet_y_lenh_id": ["CT-DEMO02-01"],
+                "ket_luan": "can_xem",
+                "nhan_xet": "BI_MAT_INPUT_KHONG_DUOC_RO_RI",
+                "ban_ghi_ids": ["XN-DEMO02-01"],
+                "trich_dan": ["chuoi_sai_kieu"],
+                "truong_la": 123,
+            }
+        ]
+    }
+    fake_llm = FakeLLM([invalid_first, {"nhan_dinh": []}])
+    synth = _make_synthesizer(fake_llm)
+    result = synth.run(ca, ket_qua, [])
+
+    assert result.trang_thai == "ok"
+    assert len(fake_llm.calls) == 2
+    retry_user_prompt = fake_llm.calls[1]["messages"][1].content
+    assert "nhan_dinh.0.yeu_to" in retry_user_prompt
+    assert "nhan_dinh.0.truong_la" in retry_user_prompt
+    assert "BI_MAT_INPUT_KHONG_DUOC_RO_RI" not in retry_user_prompt

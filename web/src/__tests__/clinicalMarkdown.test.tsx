@@ -136,4 +136,21 @@ $$\\frac{A}{B}$$`
     expect(html).toContain('Bảng đã rút gọn: hiện 200/1000 dòng')
     expect(html).toContain(`${'x'.repeat(1000)}…`)
   })
+
+  it('tự tách dòng các dấu • và mục đánh số 1. 2. 3. bị LLM viết liền một dòng nhưng không tách số thập phân', () => {
+    const bulletParagraph =
+      'Dựa trên hồ sơ bệnh án, có ghi nhận với nội dung: • Phê duyệt sử dụng **Vancomycin** [DB-1]. • Chiến lược xuống thang [DB-1]. • Đánh giá lại sau 72 giờ.'
+    const bulletHtml = renderToStaticMarkup(createElement(ClinicalMarkdown, { text: bulletParagraph }))
+    expect((bulletHtml.match(/<li\b/g) ?? []).length).toBe(3)
+    expect(bulletHtml).toContain('<ul')
+
+    const mixedParagraph =
+      'Có các điểm cần lưu ý sau: 1. Mức độ tương tác: • Phối hợp mức nặng [tuong_tac]. 2. Nguy cơ độc thận: • Creatinin tăng từ 88 lên 138 umol/L, TDM 14.5 mcg/mL, CrCl 49.3 mL/min và 7.3 Vancomycin.'
+    const mixedHtml = renderToStaticMarkup(createElement(ClinicalMarkdown, { text: mixedParagraph }))
+    expect((mixedHtml.match(/<ol\b/g) ?? []).length).toBe(2)
+    expect((mixedHtml.match(/<ul\b/g) ?? []).length).toBe(2)
+    expect(mixedHtml).toContain('14,5')
+    expect(mixedHtml).toContain('49,3')
+    expect(mixedHtml).toContain('7,3 Vancomycin')
+  })
 })

@@ -37,6 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 _ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_GET_SECRET = get_secret
 _RETRIEVAL_ERROR_WARNING = "Không lấy được đoạn nguồn, AI chỉ dùng dữ liệu ca"
+_PARTIAL_RETRIEVAL_WARNING = "Chỉ lấy được một phần đoạn nguồn"
 
 IngredientResolver = Callable[[str], Sequence[str] | str | None]
 
@@ -380,7 +381,8 @@ class EvidenceCollector:
         for query in finding_queries:
             try:
                 finding_scored.extend(active_retriever.retrieve(query))
-            except Exception:
+            except Exception as exc:
+                _LOGGER.warning("Truy vấn đoạn nguồn lỗi: %s", type(exc).__name__)
                 retrieval_failed = True
                 break
 
@@ -388,12 +390,14 @@ class EvidenceCollector:
             for query in baseline_queries:
                 try:
                     baseline_scored.extend(active_retriever.retrieve(query))
-                except Exception:
+                except Exception as exc:
+                    _LOGGER.warning("Truy vấn đoạn nguồn lỗi: %s", type(exc).__name__)
                     retrieval_failed = True
                     break
 
         if retrieval_failed:
-            warnings.append(_RETRIEVAL_ERROR_WARNING)
+            co_doan = bool(finding_scored or baseline_scored)
+            warnings.append(_PARTIAL_RETRIEVAL_WARNING if co_doan else _RETRIEVAL_ERROR_WARNING)
 
         finding_sorted = sorted(finding_scored, key=lambda item: item.diem, reverse=True)
         baseline_sorted = sorted(baseline_scored, key=lambda item: item.diem, reverse=True)

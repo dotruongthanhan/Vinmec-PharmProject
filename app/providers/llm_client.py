@@ -1,8 +1,10 @@
 """Máy khách gọi API chat trả về đối tượng JSON theo lược đồ."""
 
 import json
+import re
 import time
 from collections.abc import Callable
+from threading import Lock
 
 import httpx
 
@@ -18,6 +20,41 @@ from app.tracing import (
     trich_usage,
     vet_hien_tai,
 )
+
+_SCHEMA_NAME_RE = re.compile(r"[^a-zA-Z0-9_-]+")
+
+
+def _safe_schema_name(schema: dict) -> str:
+    """Chuẩn hoá tên lược đồ hợp lệ với OpenAI/Gemini response_format."""
+    raw = str(schema.get("title") or "ket_qua").strip()
+    cleaned = _SCHEMA_NAME_RE.sub("_", raw).strip("_")
+    return (cleaned or "ket_qua")[:64]
+
+
+def _is_strict_json_schema(schema: object) -> bool:
+    """Chỉ bật response_format json_schema cho lược đồ object đóng hoàn toàn."""
+    if not isinstance(schema, dict) or schema.get("type") != "object":
+        return False
+
+    def _walk(node: object) -> bool:
+        if isinstance(node, list):
+            return all(_walk(item) for item in node)
+        if not isinstance(node, dict):
+            return True
+        if node.get("type") == "object":
+            props = node.get("properties")
+            if node.get("additionalProperties") is not False:
+                return False
+            if not isinstance(props, dict) or not props:
+                return False
+        for key, value in node.items():
+            if key == "enum":
+                continue
+            if not _walk(value):
+                return False
+        return True
+
+    return _walk(schema)
 
 
 class ChatLLMClient:
@@ -58,6 +95,8 @@ class ChatLLMClient:
         self.last_usage: dict | None = None
         self.last_finish_reason: str | None = None
         self.last_retries: int = 0
+        self._schema_lock = Lock()
+        self._json_schema_unsupported = False
 
     def complete_json(self, messages: list[ChatMessage], schema: dict) -> dict:
         """Nối lược đồ vào tin nhắn hệ thống, gọi API và đọc JSON đối tượng."""
@@ -82,12 +121,28 @@ class ChatLLMClient:
         if not appended:
             payload_messages.insert(0, {"role": "system", "content": schema_block})
 
+        with self._schema_lock:
+            can_use_json_schema = not self._json_schema_unsupported
+        use_json_schema = can_use_json_schema and _is_strict_json_schema(schema)
+        response_format: dict[str, object] = (
+            {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": _safe_schema_name(schema),
+                    "strict": True,
+                    "schema": schema,
+                },
+            }
+            if use_json_schema
+            else {"type": "json_object"}
+        )
+
         payload = {
             "model": self.model,
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
             "top_p": self.top_p,
-            "response_format": {"type": "json_object"},
+            "response_format": response_format,
             "messages": payload_messages,
         }
         if self.reasoning is not None:
@@ -160,13 +215,30 @@ class ChatLLMClient:
         usages: list[dict[str, int]],
         key_attempts: list[int],
     ) -> dict:
-        """Gọi API và thử lại đúng một lần với max_tokens_retry khi phản hồi bị cắt."""
+        """Gọi API, hạ về json_object nếu từ chối json_schema và thử lại khi cắt độ dài."""
         try:
             return self._request_json(
                 payload, retry_counter=retry_counter, usages=usages, key_attempts=key_attempts
             )
         except ProviderError as exc:
-            if str(exc) != "het_han_muc_token":
+            err_code = str(exc)
+            resp_fmt = payload.get("response_format")
+            using_json_schema = isinstance(resp_fmt, dict) and resp_fmt.get("type") == "json_schema"
+            if using_json_schema and err_code in ("HTTP 400", "HTTP 422"):
+                payload["response_format"] = {"type": "json_object"}
+                try:
+                    result = self._execute_with_retry(payload, retry_counter, usages, key_attempts)
+                except ProviderError as retry_exc:
+                    retry_code = str(retry_exc)
+                    if retry_code in ("HTTP 400", "HTTP 422"):
+                        # Lỗi do khoá hoặc nội dung yêu cầu, không phải do json_schema.
+                        raise exc from None
+                    if retry_code in ("het_han_muc_token", "dau_ra_khong_hop_le"):
+                        self._danh_dau_khong_ho_tro_json_schema()
+                    raise
+                self._danh_dau_khong_ho_tro_json_schema()
+                return result
+            if err_code != "het_han_muc_token":
                 self.last_retries = retry_counter[0]
                 raise
         payload["max_tokens"] = self.max_tokens_retry
@@ -176,6 +248,11 @@ class ChatLLMClient:
             )
         finally:
             self.last_retries = retry_counter[0]
+
+    def _danh_dau_khong_ho_tro_json_schema(self) -> None:
+        """Nhớ rằng nhà cung cấp nhận json_object nhưng từ chối json_schema."""
+        with self._schema_lock:
+            self._json_schema_unsupported = True
 
     def _request_json(
         self,

@@ -47,9 +47,9 @@ llm:
   provider: "chat_api"
   url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
   model: "gemini-3.5-flash-lite"
-  # CHỈ DÙNG CHO DEV: xoay nhiều khoá miễn phí. Triển khai thật dùng một khoá trả phí.
+  # Một khoá chính thức; vẫn khai được tối đa 8 tên biến để xoay khoá khi phát triển.
   cho_khoa_toi_da_giay: 70
-  khoa_env: [GEMINI_API_KEY_1, GEMINI_API_KEY_2, GEMINI_API_KEY_3, GEMINI_API_KEY_4, GEMINI_API_KEY_5, GEMINI_API_KEY_6, GEMINI_API_KEY_7, GEMINI_API_KEY_8]
+  khoa_env: [GEMINI_API_KEY]
   # Cấu hình cũ: url: "https://api.deepseek.com/chat/completions"
   # model: "deepseek-flash"
   # khoa_env: [DEEPSEEK_API_KEY]
