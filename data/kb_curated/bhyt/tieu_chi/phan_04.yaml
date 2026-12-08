@@ -1,0 +1,1519 @@
+- dong_id: "TT-20-2022:PL1:283:1"
+  ten_hoat_chat_van_ban: "Oseltamivir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:283:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:283:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị nhiễm vi rút cúm"
+      doan_nguyen_van: "điều trị nhiễm vi rút cúm"
+      tham_so:
+        icd_tien_to: ["J09", "J10", "J11"]
+        mo_ta_benh: "Nhiễm vi rút cúm"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:285:1"
+  ten_hoat_chat_van_ban: "Valganciclovir"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:285:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:285:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:285:1:TC3"
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:285:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:285:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:285:1:TC1"
+      loai: chan_doan
+      mo_ta: "Các bệnh do vi rút cự bào (CMV) tái hoạt động"
+      doan_nguyen_van: "các bệnh do vi rút cự bào (Cytomegalovirus - CMV) tái hoạt động"
+      tham_so:
+        icd_tien_to: ["B25"]
+        mo_ta_benh: "Bệnh do Cytomegalovirus (CMV)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:285:1:TC2"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Bệnh nhân ghép tạng"
+      doan_nguyen_van: "ghép tạng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Bệnh nhân ghép tạng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:285:1:TC3"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Bệnh nhân ghép tế bào gốc"
+      doan_nguyen_van: "ghép tế bào gốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Bệnh nhân ghép tế bào gốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:285:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:285:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Khớp B25 cho bệnh do CMV; tính chất tái hoạt động và phân biệt ghép tạng/ghép tế bào gốc (dùng chung Z94) cần dược sĩ đối chiếu."
+
+- dong_id: "TT-20-2022:PL1:287:1"
+  ten_hoat_chat_van_ban: "Molnupiravir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:287:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:287:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:287:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:287:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:288:1"
+  ten_hoat_chat_van_ban: "Amphotericin B"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:288:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:288:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:288:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:288:2"
+  ten_hoat_chat_van_ban: "Amphotericin B"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:288:2:TC1"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:288:2:TC2"
+              - mot_trong:
+                  - tieu_chi: "TT-20-2022:PL1:288:2:TC3"
+                  - tieu_chi: "TT-20-2022:PL1:288:2:TC4"
+                  - tieu_chi: "TT-20-2022:PL1:288:2:TC5"
+                  - tieu_chi: "TT-20-2022:PL1:288:2:TC6"
+                  - tieu_chi: "TT-20-2022:PL1:288:2:TC7"
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:288:2:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:288:2:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC1"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Candida xâm lấn nặng"
+      doan_nguyen_van: "Nhiễm nấm Candida xâm lấn nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm Candida xâm lấn nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm toàn thân nặng"
+      doan_nguyen_van: "nhiễm nấm toàn thân nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm toàn thân nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC3"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng với Amphotericin B dạng thông thường"
+      doan_nguyen_van: "không đáp ứng với Amphotericin B dạng thông thường"
+      tham_so:
+        hoat_chat_truoc: ["amphotericin_b"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC4"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng với thuốc kháng nấm toàn thân khác"
+      doan_nguyen_van: "không đáp ứng với thuốc kháng nấm toàn thân khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC5"
+      loai: chan_doan
+      mo_ta: "Bệnh nhân suy thận"
+      doan_nguyen_van: "suy thận"
+      tham_so:
+        icd_tien_to: ["N17", "N18", "N19"]
+        mo_ta_benh: "Suy thận"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC6"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Đang dùng dạng quy ước có tiến triển suy thận"
+      doan_nguyen_van: "đang dùng dạng quy ước có tiến triển suy thận"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:TC7"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Chống chỉ định khác với dạng thông thường"
+      doan_nguyen_van: "chống chỉ định khác với dạng thông thường"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:288:2:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "ICD-10 WHO không tách riêng Candida xâm lấn nặng (B37 gồm cả thể nông) và nhiễm nấm toàn thân nặng nên để TC1, TC2 may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:289:1"
+  ten_hoat_chat_van_ban: "Anidulafungin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:289:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:289:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:289:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:289:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:291:1"
+  ten_hoat_chat_van_ban: "Caspofungin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:291:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:291:1:TC2"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:291:1:TC3"
+              - mot_trong:
+                  - tieu_chi: "TT-20-2022:PL1:291:1:TC4"
+                  - tieu_chi: "TT-20-2022:PL1:291:1:TC5"
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:291:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:291:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị theo kinh nghiệm nhiễm nấm xâm lấn ở bệnh nhân nguy cơ cao có sốt, giảm bạch cầu trung tính"
+      doan_nguyen_van: "Điều trị theo kinh nghiệm nhiễm nấm xâm lấn (Candida hoặc Aspergilus) ở bệnh nhân nguy cơ cao có sốt, giảm bạch cầu trung tính"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Candida xâm lấn"
+      doan_nguyen_van: "nhiễm nấm Candida xâm lấn"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm Candida xâm lấn"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:TC3"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Aspergillus xâm lấn"
+      doan_nguyen_van: "nhiễm nấm Aspergillus xâm lấn"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm Aspergillus xâm lấn"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:TC4"
+      loai: bac_dieu_tri
+      mo_ta: "Kháng trị với các trị liệu khác"
+      doan_nguyen_van: "kháng trị"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:TC5"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp với các trị liệu khác"
+      doan_nguyen_van: "không dung nạp với các trị liệu khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:291:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "ICD-10 WHO không tách riêng thể xâm lấn cho mọi vị trí của Candida/Aspergillus (B37/B44 dùng chung); nhánh 1 là điều trị theo kinh nghiệm nên để TC1 khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:302:1"
+  ten_hoat_chat_van_ban: "Micafungin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:302:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:302:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:302:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:302:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:307:1"
+  ten_hoat_chat_van_ban: "Posaconazol"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tat_ca:
+              - mot_trong:
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC1"
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC2"
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC3"
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC4"
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC5"
+              - mot_trong:
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC6"
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC7"
+          - mot_trong:
+              - tieu_chi: "TT-20-2022:PL1:307:1:TC8"
+              - tat_ca:
+                  - tieu_chi: "TT-20-2022:PL1:307:1:TC8"
+                  - mot_trong:
+                      - tieu_chi: "TT-20-2022:PL1:307:1:TC9"
+                      - tieu_chi: "TT-20-2022:PL1:307:1:TC10"
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:307:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:307:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC1"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Fusarium"
+      doan_nguyen_van: "Nhiễm nấm Fusarium"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm Fusarium"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Zygomycetes"
+      doan_nguyen_van: "nhiễm nấm Zygomycetes"
+      tham_so:
+        icd_tien_to: ["B46"]
+        mo_ta_benh: "Nhiễm nấm Zygomycetes"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC3"
+      loai: chan_doan
+      mo_ta: "Bệnh nấm Cryptococcus"
+      doan_nguyen_van: "bệnh nấm Cryptococcus"
+      tham_so:
+        icd_tien_to: ["B45"]
+        mo_ta_benh: "Bệnh nấm Cryptococcus"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC4"
+      loai: chan_doan
+      mo_ta: "Bệnh nấm màu"
+      doan_nguyen_van: "bệnh nấm màu"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Bệnh nấm màu"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC5"
+      loai: chan_doan
+      mo_ta: "U nấm"
+      doan_nguyen_van: "u nấm"
+      tham_so:
+        icd_tien_to: ["B47"]
+        mo_ta_benh: "U nấm (Mycetoma)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC6"
+      loai: bac_dieu_tri
+      mo_ta: "Kháng trị với các thuốc khác"
+      doan_nguyen_van: "kháng trị với các thuốc khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC7"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp với các thuốc khác"
+      doan_nguyen_van: "không dung nạp với các thuốc khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC8"
+      loai: chan_doan
+      mo_ta: "Bệnh nấm Coccidioides immitis"
+      doan_nguyen_van: "Bệnh nấm Coccidioides immitis"
+      tham_so:
+        icd_tien_to: ["B38"]
+        mo_ta_benh: "Bệnh nấm Coccidioides immitis"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC9"
+      loai: bac_dieu_tri
+      mo_ta: "Đã thất bại với các thuốc chống nấm khác"
+      doan_nguyen_van: "đã thất bại"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:TC10"
+      loai: bac_dieu_tri
+      mo_ta: "Không dung nạp với các thuốc chống nấm khác"
+      doan_nguyen_van: "không dung nạp với các thuốc chống nấm khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:307:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nguyên văn nhánh 2 lặp cụm 'Bệnh nấm Coccidioides immitis, bệnh nấm Coccidioides immitis đã thất bại hoặc không dung nạp...' nên tách giữ cả 2 vế trong mot_trong; Fusarium và bệnh nấm màu không có mã ICD-10 WHO đơn nhất nên để may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:309:1"
+  ten_hoat_chat_van_ban: "Voriconazol"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:309:1:TC1"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC2"
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC3"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC4"
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC5"
+          - tat_ca:
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC6"
+              - tieu_chi: "TT-20-2022:PL1:309:1:TC7"
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:309:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:309:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC1"
+      loai: chan_doan
+      mo_ta: "Nhiễm Aspergillus nấm xâm lấn"
+      doan_nguyen_van: "Nhiễm Asperillus nấm xâm lấn"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm Aspergillus nấm xâm lấn"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm Candida huyết"
+      doan_nguyen_van: "Nhiễm Candida huyết"
+      tham_so:
+        icd_tien_to: ["B37.7"]
+        mo_ta_benh: "Nhiễm Candida huyết"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Trên bệnh nhân không giảm bạch cầu"
+      doan_nguyen_van: "không giảm bạch cầu"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC4"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm Candida xâm lấn nặng"
+      doan_nguyen_van: "Nhiễm nấm Candida xâm lấn nặng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm Candida xâm lấn nặng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC5"
+      loai: bac_dieu_tri
+      mo_ta: "Kháng fluconazol"
+      doan_nguyen_van: "kháng fluconazol"
+      tham_so:
+        hoat_chat_truoc: ["fluconazole"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC6"
+      loai: chan_doan
+      mo_ta: "Nhiễm nấm nặng do Scedosporium spp. và Fusarium spp."
+      doan_nguyen_van: "nhiễm nấm nặng gây ra bởi Scedosporium spp. và Fusarium spp."
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm nấm nặng do Scedosporium spp. và Fusarium spp."
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:TC7"
+      loai: bac_dieu_tri
+      mo_ta: "Không đáp ứng các điều trị khác"
+      doan_nguyen_van: "không đáp ứng các điều trị khác"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:309:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "'không giảm bạch cầu' là điều kiện phủ định nên để TC3 khong_may_kiem_duoc; chỉ Candida huyết khớp B37.7, các thể xâm lấn/nấm hiếm để may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:318:1"
+  ten_hoat_chat_van_ban: "Ethambutol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:318:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:318:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:319:1"
+  ten_hoat_chat_van_ban: "Isoniazid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:319:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:319:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:320:1"
+  ten_hoat_chat_van_ban: "Isoniazid + ethambutol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:320:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:320:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:321:1"
+  ten_hoat_chat_van_ban: "Pyrazinamid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:321:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:321:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:322:1"
+  ten_hoat_chat_van_ban: "Rifampicin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:322:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:322:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:323:1"
+  ten_hoat_chat_van_ban: "Rifampicin + isoniazid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:323:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:323:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:324:1"
+  ten_hoat_chat_van_ban: "Rifampicin + isoniazid + pyrazinamid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:324:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:324:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:325:1"
+  ten_hoat_chat_van_ban: "Rifampicin + isoniazid + pyrazinamid + ethambutol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:325:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:325:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:326:1"
+  ten_hoat_chat_van_ban: "Streptomycin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:326:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:326:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:327:1"
+  ten_hoat_chat_van_ban: "Amikacin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:327:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:327:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:328:1"
+  ten_hoat_chat_van_ban: "Bedaquiline"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:328:1:TC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:328:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:328:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị lao kháng thuốc"
+      doan_nguyen_van: "điều trị lao kháng thuốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Lao kháng thuốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:328:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Lao kháng thuốc cần dược sĩ đối chiếu kết quả kháng sinh đồ/chẩn đoán (chưa gắn mã ICD đơn nhất); vế cấp phát tại trạm y tế xã gắn chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:329:1"
+  ten_hoat_chat_van_ban: "Capreomycin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:329:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:329:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:330:1"
+  ten_hoat_chat_van_ban: "Clofazimine"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:330:1:TC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:330:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:330:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị lao kháng thuốc"
+      doan_nguyen_van: "điều trị lao kháng thuốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Lao kháng thuốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:330:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Lao kháng thuốc cần dược sĩ đối chiếu kết quả kháng sinh đồ/chẩn đoán (chưa gắn mã ICD đơn nhất); vế cấp phát tại trạm y tế xã gắn chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:331:1"
+  ten_hoat_chat_van_ban: "Cycloserin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:331:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:331:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:332:1"
+  ten_hoat_chat_van_ban: "Delamanid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:332:1:TC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:332:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:332:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị lao kháng thuốc"
+      doan_nguyen_van: "điều trị lao kháng thuốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Lao kháng thuốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:332:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Lao kháng thuốc cần dược sĩ đối chiếu kết quả kháng sinh đồ/chẩn đoán (chưa gắn mã ICD đơn nhất); vế cấp phát tại trạm y tế xã gắn chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:333:1"
+  ten_hoat_chat_van_ban: "Ethionamid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:333:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:333:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:334:1"
+  ten_hoat_chat_van_ban: "Kanamycin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:334:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:334:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:335:1"
+  ten_hoat_chat_van_ban: "PAS- Na"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:335:1:TC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:335:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:335:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị lao kháng thuốc"
+      doan_nguyen_van: "điều trị lao kháng thuốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Lao kháng thuốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:335:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Lao kháng thuốc cần dược sĩ đối chiếu kết quả kháng sinh đồ/chẩn đoán (chưa gắn mã ICD đơn nhất); vế cấp phát tại trạm y tế xã gắn chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:336:1"
+  ten_hoat_chat_van_ban: "Prothionamid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:336:1:TC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:336:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:336:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị lao kháng thuốc"
+      doan_nguyen_van: "điều trị lao kháng thuốc"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Lao kháng thuốc"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:336:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Lao kháng thuốc cần dược sĩ đối chiếu kết quả kháng sinh đồ/chẩn đoán (chưa gắn mã ICD đơn nhất); vế cấp phát tại trạm y tế xã gắn chi_ap_dung_tai PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:344:1"
+  ten_hoat_chat_van_ban: "Flunarizin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:344:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:344:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:344:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:344:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị dự phòng cơn đau nửa đầu"
+      doan_nguyen_van: "cơn đau nửa đầu"
+      tham_so:
+        icd_tien_to: ["G43"]
+        mo_ta_benh: "Đau nửa đầu (Migraine)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:344:1:TC2"
+      loai: bac_dieu_tri
+      mo_ta: "Các biện pháp điều trị khác không có hiệu quả"
+      doan_nguyen_van: "các biện pháp điều trị khác không có hiệu quả"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:344:1:TC3"
+      loai: bac_dieu_tri
+      mo_ta: "Kém dung nạp với các biện pháp điều trị khác"
+      doan_nguyen_van: "kém dung nạp"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "khong_dung_nap"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:347:1"
+  ten_hoat_chat_van_ban: "Bendamustine"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC3"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC4"
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC5"
+          - tieu_chi: "TT-20-2022:PL1:347:1:TC6"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh bạch cầu lymphô mạn"
+      doan_nguyen_van: "bệnh bạch cầu lymphô mạn"
+      tham_so:
+        icd_tien_to: ["C91.1"]
+        mo_ta_benh: "Bệnh bạch cầu lymphô mạn"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Giai đoạn Binet B/C"
+      doan_nguyen_van: "binet B/C"
+      tham_so:
+        mo_ta: "Giai đoạn Binet B/C"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Không phù hợp hóa trị với Fludarabin"
+      doan_nguyen_van: "không phù hợp hóa trị với Fludarabin"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC4"
+      loai: chan_doan
+      mo_ta: "U lymphô không Hodgkin"
+      doan_nguyen_van: "U lymphô không Hodgkin"
+      tham_so:
+        icd_tien_to: ["C82", "C83", "C84", "C85"]
+        mo_ta_benh: "U lymphô không Hodgkin"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC5"
+      loai: muc_do_benh
+      mo_ta: "Diễn tiến chậm"
+      doan_nguyen_van: "diễn tiến chậm"
+      tham_so:
+        mo_ta: "Diễn tiến chậm"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:347:1:TC6"
+      loai: bac_dieu_tri
+      mo_ta: "Tiến triển sau điều trị với Rituximab"
+      doan_nguyen_van: "tiến triển sau điều trị với Rituximab"
+      tham_so:
+        hoat_chat_truoc: ["rituximab"]
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:353:1"
+  ten_hoat_chat_van_ban: "Carmustin"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:360:1"
+  ten_hoat_chat_van_ban: "Decitabin"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:362:1"
+  ten_hoat_chat_van_ban: "Doxorubicin"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:362:1:TC1"
+        ty_le: 50
+      - tieu_chi: "TT-20-2022:PL1:362:1:TC2"
+        ty_le: 100
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:362:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dạng bào chế liposome"
+      doan_nguyen_van: "dạng liposome"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:362:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các dạng bào chế khác dạng liposome"
+      doan_nguyen_van: "các dạng khác"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Tỷ lệ thanh toán phụ thuộc dạng bào chế (liposome 50%, các dạng khác 100%), cần dược sĩ đối chiếu biệt dược trên y lệnh."
+
+- dong_id: "TT-20-2022:PL1:365:1"
+  ten_hoat_chat_van_ban: "Everolimus"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:365:1:TC1"
+        ty_le: 50
+      - tieu_chi: "TT-20-2022:PL1:365:1:TC2"
+        ty_le: 100
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:365:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ung thư"
+      doan_nguyen_van: "điều trị ung thư"
+      tham_so:
+        icd_tien_to: ["C"]
+        mo_ta_benh: "Ung thư"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:365:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các trường hợp khác không phải điều trị ung thư"
+      doan_nguyen_van: "các trường hợp khác"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Tỷ lệ 50% với điều trị ung thư (khớp tiền tố C), 100% với các trường hợp khác (phần bù chưa có phép phủ định nên để TC2 khong_may_kiem_duoc)."
+
+- dong_id: "TT-20-2022:PL1:373:1"
+  ten_hoat_chat_van_ban: "L-asparaginase"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:373:1:TC1"
+        ty_le: 50
+      - tieu_chi: "TT-20-2022:PL1:373:1:TC2"
+        ty_le: 100
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:373:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dạng L-asparaginase erwinia"
+      doan_nguyen_van: "dạng L-asparaginase erwinia"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:373:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các dạng bào chế khác"
+      doan_nguyen_van: "các dạng khác"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Tỷ lệ phụ thuộc dạng bào chế (L-asparaginase erwinia 50%, các dạng khác 100%), cần dược sĩ đối chiếu biệt dược trên y lệnh."
+
+- dong_id: "TT-20-2022:PL1:381:1"
+  ten_hoat_chat_van_ban: "Paclitaxel"
+  ty_le_mac_dinh: null
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:381:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:381:1:TC2"
+        ty_le: 50
+      - tieu_chi: "TT-20-2022:PL1:381:1:TC3"
+        ty_le: 100
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:381:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dạng bào chế liposome"
+      doan_nguyen_van: "dạng liposome"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:381:1:TC2"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dạng bào chế polymeric micelle"
+      doan_nguyen_van: "dạng polymeric micelle"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:381:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Các dạng bào chế khác"
+      doan_nguyen_van: "các dạng khác"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "'dạng liposome và dạng polymeric micelle' là hai dạng bào chế cùng áp mức 50% nên ghép mot_trong; các dạng khác 100%."
+
+- dong_id: "TT-20-2022:PL1:382:1"
+  ten_hoat_chat_van_ban: "Pemetrexed"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:382:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:382:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:382:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư phổi không tế bào nhỏ"
+      doan_nguyen_van: "ung thư phổi không tế bào nhỏ"
+      tham_so:
+        icd_tien_to: ["C34"]
+        mo_ta_benh: "Ung thư phổi không tế bào nhỏ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:382:1:TC2"
+      loai: chan_doan
+      mo_ta: "Ung thư trung biểu mô màng phổi ác tính"
+      doan_nguyen_van: "ung thư trung biểu mô màng phổi ác tính"
+      tham_so:
+        icd_tien_to: ["C45.0"]
+        mo_ta_benh: "Ung thư trung biểu mô màng phổi ác tính"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Khớp C34 theo vị trí ung thư phổi; thể không phải tế bào nhỏ cần dược sĩ đối chiếu mô bệnh học."
+
+- dong_id: "TT-20-2022:PL1:385:1"
+  ten_hoat_chat_van_ban: "Tegafur + gimeracil + oteracil kali"
+  ty_le_mac_dinh: 70
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:385:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:385:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:385:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư dạ dày"
+      doan_nguyen_van: "ung thư dạ dày"
+      tham_so:
+        icd_tien_to: ["C16"]
+        mo_ta_benh: "Ung thư dạ dày"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:385:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Di căn"
+      doan_nguyen_van: "di căn"
+      tham_so:
+        mo_ta: "Di căn"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:391:1"
+  ten_hoat_chat_van_ban: "Afatinib dimaleate"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:393:1"
+  ten_hoat_chat_van_ban: "Cetuximab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:393:1:TC1"
+          - tieu_chi: "TT-20-2022:PL1:393:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:393:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:393:1:TC4"
+    noi_dung:
+      hang: ["DB_I"]
+      loai_benh_vien: ["ung_buou"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:393:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư đại trực tràng"
+      doan_nguyen_van: "ung thư đại trực tràng"
+      tham_so:
+        icd_tien_to: ["C18", "C19", "C20"]
+        mo_ta_benh: "Ung thư đại trực tràng"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:393:1:TC2"
+      loai: muc_do_benh
+      mo_ta: "Di căn"
+      doan_nguyen_van: "di căn"
+      tham_so:
+        mo_ta: "Di căn"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:393:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Thuộc type RAS tự nhiên (không đột biến)"
+      doan_nguyen_van: "thuộc type RAS tự nhiên"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:393:1:TC4"
+      loai: chan_doan
+      mo_ta: "Ung thư tế bào vảy vùng đầu cổ"
+      doan_nguyen_van: "ung thư tế bào vảy vùng đầu. cổ"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Ung thư tế bào vảy vùng đầu cổ"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nơi dùng trên nút gốc: BV chuyên khoa ung bướu theo văn bản chỉ áp cho hạng II. 'type RAS tự nhiên' là dấu ấn không đột biến (wild-type) nên để TC3 khong_may_kiem_duoc; 'ung thư tế bào vảy vùng đầu. cổ' gồm nhiều vị trí và đặc hiệu mô bệnh học nên để TC4 may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:394:1"
+  ten_hoat_chat_van_ban: "Erlotinib"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:394:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:394:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:394:1:TC1"
+      loai: chan_doan
+      mo_ta: "Ung thư phổi thể không phải tế bào nhỏ"
+      doan_nguyen_van: "ung thư phổi thể không phải tế bào nhỏ (non-small cell lung cancer)"
+      tham_so:
+        icd_tien_to: ["C34"]
+        mo_ta_benh: "Ung thư phổi thể không phải tế bào nhỏ"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:394:1:TC2"
+      loai: dau_an_sinh_hoc
+      mo_ta: "EGFR dương tính"
+      doan_nguyen_van: "EGFR dương tính (epidermall growth factor receptor)"
+      tham_so:
+        ma_xet_nghiem: egfr_dot_bien
+        ket_qua: "duong_tinh"
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: egfr_dot_bien (tránh trùng mã egfr của mức lọc cầu thận). Khớp C34 theo vị trí ung thư phổi; thể không phải tế bào nhỏ cần dược sĩ đối chiếu mô bệnh học."
+
+- dong_id: "TT-20-2022:PL1:398:1"
+  ten_hoat_chat_van_ban: "Nimotuzumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:399:1"
+  ten_hoat_chat_van_ban: "Pazopanib"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50% (ty_le_mac_dinh: 50), không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:400:1"
+  ten_hoat_chat_van_ban: "Rituximab"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:400:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:400:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:400:1:TC1"
+      loai: chan_doan
+      mo_ta: "U lympho không phải Hodgkin tế bào B"
+      doan_nguyen_van: "u lympho không phải Hodgkin (non-Hodgkin lymphoma) tế bào B"
+      tham_so:
+        icd_tien_to: ["C82", "C83", "C85"]
+        mo_ta_benh: "U lympho không phải Hodgkin tế bào B"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:400:1:TC2"
+      loai: dau_an_sinh_hoc
+      mo_ta: "CD20 dương tính"
+      doan_nguyen_van: "CD20 dương tính"
+      tham_so:
+        ma_xet_nghiem: cd20
+        ket_qua: "duong_tinh"
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Mã mới: cd20. Khớp C82, C83, C85 cho NHL (trừ C84 là dòng T/NK); đặc hiệu tế bào B cần dược sĩ đối chiếu mô bệnh học."

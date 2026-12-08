@@ -90,8 +90,12 @@ def post_chat_json(
     """Gọi chat với số lượt giới hạn và báo kết quả cho bộ chọn khoá."""
     message = "Lỗi kết nối nhà cung cấp"
     rate_limited = 0
-    for attempt in range(min(len(router), 8) * 2):
-        if attempt == len(router) and rate_limited != len(router):
+    mot_khoa = len(router) == 1
+    can_nghi = False
+    for attempt in range(3 if mot_khoa else min(len(router), 8) * 2):
+        if not mot_khoa and attempt == len(router) and rate_limited != len(router):
+            break
+        if can_nghi and not router.nghi(0.5 * 2 ** (attempt - 1), han_chot_llm.get()):
             break
         number, key = router.chon(cho_toi_da_giay=cho_toi_da_giay, han_chot=han_chot_llm.get())
         on_attempt(number)
@@ -100,8 +104,10 @@ def post_chat_json(
                 url, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=timeout
             )
         except httpx.RequestError:
+            can_nghi = mot_khoa
             continue
         code = response.status_code
+        can_nghi = mot_khoa and code >= 500
         delay = None
         if code == 429:
             rate_limited += 1
@@ -132,4 +138,6 @@ def post_chat_json(
         message = f"HTTP {code}"
         if code not in (401, 403, 429) and not 500 <= code < 600:
             raise ProviderError(message, retryable=False)
+        if mot_khoa and code in (401, 403):
+            break
     raise ProviderError(message, retryable=True)

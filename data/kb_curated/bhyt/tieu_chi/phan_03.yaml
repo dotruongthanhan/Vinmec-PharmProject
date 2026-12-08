@@ -1,0 +1,1276 @@
+- dong_id: "TT-20-2022:PL1:5:1"
+  ten_hoat_chat_van_ban: "Diazepam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:5:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:5:1:TC1"
+      loai: cap_cuu
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện điều trị cấp cứu chỉ áp dụng tại phòng khám đa khoa và trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:55:1"
+  ten_hoat_chat_van_ban: "Oxycodone"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:55:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:55:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị giảm đau do ung thư"
+      doan_nguyen_van: "điều trị giảm đau do ung thư"
+      tham_so:
+        icd_tien_to: ["C"]
+        mo_ta_benh: "Ung thư (điều trị giảm đau do ung thư)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Khớp chẩn đoán ung thư theo tiền tố ICD-10 C (C00–C97); mục đích giảm đau cần dược sĩ đối chiếu lâm sàng; thanh toán 50%."
+
+- dong_id: "TT-20-2022:PL1:84:1"
+  ten_hoat_chat_van_ban: "Alpha chymotrypsin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:84:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:84:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị phù nề sau phẫu thuật, chấn thương, bỏng"
+      doan_nguyen_van: "điều trị phù nề sau phẫu thuật, chấn thương, bỏng"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Phù nề sau phẫu thuật, chấn thương hoặc bỏng không có mã ICD-10 đặc hiệu cho tình trạng phù nề sau can thiệp/biến cố, cần dược sĩ đối chiếu lâm sàng."
+
+- dong_id: "TT-20-2022:PL1:85:1"
+  ten_hoat_chat_van_ban: "Calcitonin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:85:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:85:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:85:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:85:1:TC4"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:85:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Phòng ngừa mất xương cấp tính do bất động đột ngột (như gãy xương do loãng xương)"
+      doan_nguyen_van: "Phòng ngừa mất xương cấp tính do bất động đột ngột như trường hợp bệnh nhân bị gãy xương do loãng xương"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:85:1:TC2"
+      loai: chan_doan
+      mo_ta: "Điều trị bệnh Paget xương"
+      doan_nguyen_van: "Điều trị bệnh Paget"
+      tham_so:
+        icd_tien_to: ["M88"]
+        mo_ta_benh: "Bệnh Paget xương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:85:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Không đáp ứng hoặc không phù hợp với các phương pháp điều trị khác"
+      doan_nguyen_van: "không đáp ứng các phương pháp điều trị khác hoặc không phù hợp với các phương pháp điều trị khác, như người bệnh có suy giảm chức năng thận nghiêm trọng"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:85:1:TC4"
+      loai: chan_doan
+      mo_ta: "Tăng calci máu ác tính"
+      doan_nguyen_van: "Tăng calci máu ác tính"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Tăng calci máu ác tính"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Bệnh Paget gắn M88 (bệnh Paget xương); tăng calci máu ác tính để icd_tien_to rỗng do ICD-10 E83.5 không tách riêng nguyên nhân ác tính."
+
+- dong_id: "TT-20-2022:PL1:86:1"
+  ten_hoat_chat_van_ban: "Etanercept"
+  ty_le_mac_dinh: 30
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 30%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:87:1"
+  ten_hoat_chat_van_ban: "Golimumab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:88:1"
+  ten_hoat_chat_van_ban: "Infliximab"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:93:1"
+  ten_hoat_chat_van_ban: "Zoledronic acid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:93:1:TC1"
+        noi_dung:
+          hang: ["DB_I", "II"]
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:93:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:93:1:TC3"
+        noi_dung:
+          hang: ["DB_I"]
+          loai_benh_vien: ["lao_khoa"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:93:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ung thư di căn xương"
+      doan_nguyen_van: "Điều trị ung thư di căn xương"
+      tham_so:
+        icd_tien_to: ["C79.5"]
+        mo_ta_benh: "Ung thư di căn xương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:93:1:TC2"
+      loai: chan_doan
+      mo_ta: "Điều trị loãng xương"
+      doan_nguyen_van: "Điều trị loãng xương"
+      tham_so:
+        icd_tien_to: ["M80", "M81", "M82"]
+        mo_ta_benh: "Loãng xương"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:93:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Tại BV Lão khoa Trung ương và khoa cơ xương khớp của BV hạng ĐB, hạng I"
+      doan_nguyen_van: "tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nhánh 1 (C79.5) gắn noi_dung hang DB_I, II; nhánh 2 (loãng xương) gắn hang DB_I, loai_benh_vien lao_khoa và giữ TC3 khong_may_kiem_duoc cho giới hạn BV Lão khoa TW và khoa CXK."
+
+- dong_id: "TT-20-2022:PL1:126:1"
+  ten_hoat_chat_van_ban: "Glutathion"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:126:1:TC1"
+      - tat_ca:
+          - tieu_chi: "TT-20-2022:PL1:126:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:126:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:126:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Bệnh nhân sau xạ trị"
+      doan_nguyen_van: "bệnh nhân sau xạ trị"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:126:1:TC2"
+      loai: chan_doan
+      mo_ta: "Bệnh nhân điều trị ung thư"
+      doan_nguyen_van: "ung thư"
+      tham_so:
+        icd_tien_to: ["C"]
+        mo_ta_benh: "Ung thư"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:126:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Điều trị bằng cisplatin hoặc carboplatin"
+      doan_nguyen_van: "bằng cisplatin hoặc carboplatin"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Thanh toán 50%. Nhánh 2 tách chẩn đoán ung thư (C) và điều kiện phác đồ cisplatin hoặc carboplatin (cần dược sĩ đối chiếu y lệnh hóa trị)."
+
+- dong_id: "TT-20-2022:PL1:132:1"
+  ten_hoat_chat_van_ban: "Natri nitrit"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:132:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:132:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ngộ độc cyanua"
+      doan_nguyen_van: "điều trị ngộ độc cyanua"
+      tham_so:
+        icd_tien_to: ["T65.0"]
+        mo_ta_benh: "Ngộ độc cyanua"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:142:1"
+  ten_hoat_chat_van_ban: "Silibinin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:142:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:142:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ngộ độc nấm"
+      doan_nguyen_van: "điều trị ngộ độc nấm"
+      tham_so:
+        icd_tien_to: ["T62.0"]
+        mo_ta_benh: "Ngộ độc nấm"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:143:1"
+  ten_hoat_chat_van_ban: "Succimer"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:143:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:143:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị ngộ độc chì"
+      doan_nguyen_van: "điều trị ngộ độc chì"
+      tham_so:
+        icd_tien_to: ["T56.0"]
+        mo_ta_benh: "Ngộ độc chì"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:144:1"
+  ten_hoat_chat_van_ban: "Sugammadex"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC3"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC4"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC5"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC6"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC7"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC8"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC9"
+      - tieu_chi: "TT-20-2022:PL1:144:1:TC10"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Đã tiêm thuốc giãn cơ mà không đặt được ống nội khí quản"
+      doan_nguyen_van: "Trường hợp đã tiêm thuốc giãn cơ mà không đặt được ống nội khí quản"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC2"
+      loai: chan_doan
+      mo_ta: "Bệnh phổi tắc nghẽn mạn tính (COPD)"
+      doan_nguyen_van: "bệnh phổi tắc nghẽn mạn tính (COPD)"
+      tham_so:
+        icd_tien_to: ["J44"]
+        mo_ta_benh: "Bệnh phổi tắc nghẽn mạn tính (COPD)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC3"
+      loai: chan_doan
+      mo_ta: "Hen phế quản"
+      doan_nguyen_van: "hen phế quản"
+      tham_so:
+        icd_tien_to: ["J45", "J46"]
+        mo_ta_benh: "Hen phế quản"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC4"
+      loai: chan_doan
+      mo_ta: "Suy tim"
+      doan_nguyen_van: "suy tim"
+      tham_so:
+        icd_tien_to: ["I50"]
+        mo_ta_benh: "Suy tim"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC5"
+      loai: chan_doan
+      mo_ta: "Loạn nhịp tim"
+      doan_nguyen_van: "loạn nhịp tim"
+      tham_so:
+        icd_tien_to: ["I47", "I48", "I49"]
+        mo_ta_benh: "Loạn nhịp tim"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC6"
+      loai: chan_doan
+      mo_ta: "Bệnh van tim"
+      doan_nguyen_van: "bệnh van tim"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Bệnh van tim"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC7"
+      loai: chan_doan
+      mo_ta: "Bệnh mạch vành"
+      doan_nguyen_van: "mạch vành"
+      tham_so:
+        icd_tien_to: ["I20", "I21", "I22", "I23", "I24", "I25"]
+        mo_ta_benh: "Bệnh mạch vành"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC8"
+      loai: chi_so_nguoi_benh
+      mo_ta: "Bệnh nhân béo phì (BMI > 30)"
+      doan_nguyen_van: "BMI > 30"
+      tham_so:
+        chi_so: "bmi"
+        toan_tu: ">"
+        gia_tri: 30
+      may_kiem_duoc: true
+      nguon_bang_chung: xet_nghiem
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC9"
+      loai: chan_doan
+      mo_ta: "Bệnh lý thần kinh-cơ (loạn dưỡng cơ, nhược cơ)"
+      doan_nguyen_van: "bệnh lý thần kinh-cơ (loạn dưỡng cơ, nhược cơ)"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Bệnh lý thần kinh-cơ (loạn dưỡng cơ, nhược cơ)"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:144:1:TC10"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Chống chỉ định với neostigmine và atropin"
+      doan_nguyen_van: "Bệnh nhân có chống chỉ định với neostigmine và atropin"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Bệnh van tim (có thể thuộc I05–I08, I34–I37, Q22–Q23) và bệnh lý thần kinh-cơ (rộng hơn G70–G71) để icd_tien_to rỗng để tránh thiếu mã."
+
+- dong_id: "TT-20-2022:PL1:190:1"
+  ten_hoat_chat_van_ban: "Cefpirom"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa lao và bệnh phổi."
+
+- dong_id: "TT-20-2022:PL1:194:1"
+  ten_hoat_chat_van_ban: "Ceftazidim + avibactam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:194:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:194:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:194:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:194:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:201:1"
+  ten_hoat_chat_van_ban: "Doripenem"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:201:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:201:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:201:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:201:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:202:1"
+  ten_hoat_chat_van_ban: "Ertapenem"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:202:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:202:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:202:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:202:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:203:1"
+  ten_hoat_chat_van_ban: "Imipenem + cilastatin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:203:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:203:1:HC1"
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:203:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:203:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:236:3"
+  ten_hoat_chat_van_ban: "Moxifloxacin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:236:3:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:236:3:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát theo hướng dẫn lao của Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:249:1"
+  ten_hoat_chat_van_ban: "Tigecyclin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:249:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:249:1:HC1"
+      - tieu_chi: "TT-20-2022:PL1:249:1:TC1"
+      - mot_trong:
+          - tieu_chi: "TT-20-2022:PL1:249:1:TC2"
+          - tieu_chi: "TT-20-2022:PL1:249:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:249:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:249:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:249:1:TC1"
+      loai: bac_dieu_tri
+      mo_ta: "Phác đồ sử dụng kháng sinh ban đầu không có hiệu quả"
+      doan_nguyen_van: "phác đồ sử dụng kháng sinh ban đầu không có hiệu quả"
+      tham_so:
+        hoat_chat_truoc: []
+        kieu: "that_bai"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:249:1:TC2"
+      loai: chan_doan
+      mo_ta: "Nhiễm khuẩn ổ bụng"
+      doan_nguyen_van: "nhiễm khuẩn ổ bụng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm khuẩn ổ bụng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:249:1:TC3"
+      loai: chan_doan
+      mo_ta: "Nhiễm khuẩn da, mô mềm biến chứng"
+      doan_nguyen_van: "nhiễm khuẩn da, mô mềm biến chứng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Nhiễm khuẩn da, mô mềm biến chứng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Nhiễm khuẩn ổ bụng và nhiễm khuẩn da, mô mềm biến chứng không ánh xạ một mã ICD-10 WHO duy nhất nên để icd_tien_to rỗng."
+
+- dong_id: "TT-20-2022:PL1:254:1"
+  ten_hoat_chat_van_ban: "Fosfomycin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:254:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:254:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:254:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:254:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:255:1"
+  ten_hoat_chat_van_ban: "Linezolid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:255:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:255:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:255:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:255:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:255:2"
+  ten_hoat_chat_van_ban: "Linezolid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:255:2:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:255:2:HC1"
+      - chi_ap_dung_tai:
+          hang: ["PK_TRAM"]
+        dieu_kien:
+          tieu_chi: "TT-20-2022:PL1:255:2:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:255:2:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:255:2:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:255:2:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Có dấu (*) hội chẩn; điều kiện cấp phát theo hướng dẫn lao của Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:258:1"
+  ten_hoat_chat_van_ban: "Teicoplanin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:258:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:258:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:258:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:258:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:260:1"
+  ten_hoat_chat_van_ban: "Abacavir (ABC)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:260:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:260:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:260:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:260:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:261:1"
+  ten_hoat_chat_van_ban: "Darunavir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:261:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:261:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:261:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:261:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:262:1"
+  ten_hoat_chat_van_ban: "Efavirenz (EFV hoặc EFZ)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:262:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:262:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:262:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:262:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:263:1"
+  ten_hoat_chat_van_ban: "Lamivudin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:263:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:263:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:263:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:263:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM); tại bệnh viện không giới hạn vào HIV/AIDS (còn dùng điều trị viêm gan B)."
+
+- dong_id: "TT-20-2022:PL1:264:1"
+  ten_hoat_chat_van_ban: "Nevirapin (NVP)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:264:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:264:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:264:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:264:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:265:1"
+  ten_hoat_chat_van_ban: "Raltegravir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:265:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:265:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:265:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:265:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:266:1"
+  ten_hoat_chat_van_ban: "Ritonavir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:266:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:266:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:266:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:266:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:267:1"
+  ten_hoat_chat_van_ban: "Tenofovir (TDF)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:267:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:267:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:267:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:267:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM); tại bệnh viện không giới hạn vào HIV/AIDS (còn dùng điều trị viêm gan B)."
+
+- dong_id: "TT-20-2022:PL1:268:1"
+  ten_hoat_chat_van_ban: "Zidovudin (ZDV hoặc AZT)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:268:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:268:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:268:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:268:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:269:1"
+  ten_hoat_chat_van_ban: "Lamivudin + tenofovir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:269:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:269:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:269:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:269:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:270:1"
+  ten_hoat_chat_van_ban: "Lamivudine+ zidovudin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:270:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:270:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:270:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:270:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:271:1"
+  ten_hoat_chat_van_ban: "Lopinavir + ritonavir (LPV/r)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:271:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:271:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:271:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:271:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:272:1"
+  ten_hoat_chat_van_ban: "Tenofovir + lamivudin + efavirenz"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:272:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:272:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:272:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:272:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:273:1"
+  ten_hoat_chat_van_ban: "Tenoforvir + lamivudine + dolutegravir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:273:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:273:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:273:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:273:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:274:1"
+  ten_hoat_chat_van_ban: "Zidovudin (ZDV hoặc AZT) + lamivudin + nevirapin (NVP)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:274:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:274:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:274:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị HIV/AIDS"
+      doan_nguyen_van: "điều trị HIV/AIDS"
+      tham_so:
+        icd_tien_to: ["B20", "B21", "B22", "B23", "B24"]
+        mo_ta_benh: "HIV/AIDS"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:274:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện cấp phát HIV/AIDS theo hướng dẫn Bộ Y tế chỉ áp dụng tại trạm y tế xã (PK_TRAM)."
+
+- dong_id: "TT-20-2022:PL1:275:1"
+  ten_hoat_chat_van_ban: "Daclatasvir"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:276:1"
+  ten_hoat_chat_van_ban: "Sofosbuvir"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:277:1"
+  ten_hoat_chat_van_ban: "Sofosbuvir + ledipasvir"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:278:1"
+  ten_hoat_chat_van_ban: "Sofosbuvir + velpatasvir"
+  ty_le_mac_dinh: 50
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ quy định tỷ lệ thanh toán 50%, không đặt điều kiện lâm sàng hay nơi dùng riêng."
+
+- dong_id: "TT-20-2022:PL1:279:1"
+  ten_hoat_chat_van_ban: "Pegylated interferon (peginterferon) alpha (2a hoặc 2b)"
+  ty_le_mac_dinh: 30
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:279:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:279:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:279:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:279:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị viêm gan C"
+      doan_nguyen_van: "điều trị viêm gan C"
+      tham_so:
+        icd_tien_to: ["B17.1", "B18.2"]
+        mo_ta_benh: "Viêm gan C"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:279:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:279:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Không sử dụng được các thuốc kháng vi rút trực tiếp (DAAs)"
+      doan_nguyen_van: "trong trường hợp không sử dụng được các thuốc kháng vi rút trực tiếp (Direct acting antivirals - DAAs)"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Thanh toán 30%; khớp viêm gan C theo B17.1 (cấp) và B18.2 (mạn); điều kiện không sử dụng được DAAs cần dược sĩ kiểm tra hồ sơ."
+
+- dong_id: "TT-20-2022:PL1:282:1"
+  ten_hoat_chat_van_ban: "Gancyclovir"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:282:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:282:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:282:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:282:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""

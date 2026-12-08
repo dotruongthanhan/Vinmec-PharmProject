@@ -93,7 +93,6 @@ def test_secrets_never_read_real_dotenv(
     [
         ("provider", "deep" + "seek", "chat_api"),
         ("url", "http://example.invalid", "https"),
-        ("khoa_env", ["GEMINI_API_KEY"], "GEMINI_API_KEY"),
         ("khoa_env", ["bad-name"], "khoa_env"),
         ("khoa_env", [], "khoa_env"),
     ],
@@ -118,7 +117,11 @@ def test_partial_and_missing_keys(
             monkeypatch.setenv(f"GEMINI_API_KEY_{i}", f"secret-value-{i}")
         else:
             monkeypatch.delenv(f"GEMINI_API_KEY_{i}", raising=False)
-    llm = build_llm(build_container("dev"))
+    container = build_container("dev")
+    names = [f"GEMINI_API_KEY_{i}" for i in range(1, 9)]
+    llm_settings = container.settings.llm.model_copy(update={"khoa_env": names})
+    container.settings = container.settings.model_copy(update={"llm": llm_settings})
+    llm = build_llm(container)
     assert isinstance(llm, ChatLLMClient)
     assert len(llm.router) == 5
     assert all(f"GEMINI_API_KEY_{i}" in caplog.text for i in range(6, 9))
@@ -126,4 +129,8 @@ def test_partial_and_missing_keys(
     for i in range(1, 6):
         monkeypatch.delenv(f"GEMINI_API_KEY_{i}", raising=False)
     with pytest.raises(ConfigError, match="khong_co_khoa_llm"):
-        build_llm(build_container("dev"))
+        build_llm(container)
+
+
+def test_default_config_uses_single_official_key() -> None:
+    assert load_settings("dev").llm.khoa_env == ["GEMINI_API_KEY"]

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { ExpandButton } from './expand-button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './dialog.tsx'
 import type { TrichDanTraLoi } from '../../api/types.ts'
+import { normalizeInlineListBreaks } from '../../lib/clinicalMarkdown.ts'
 import { formatClinicalText } from '../../lib/displayFormat.ts'
 
 export interface ClinicalMarkdownProps {
@@ -273,7 +274,7 @@ function limitCell(cell: string): string {
 }
 
 function parseBlocks(rawText: string): BlockItem[] {
-  const lines = rawText.split('\n')
+  const lines = normalizeInlineListBreaks(rawText).split('\n')
   const blocks: BlockItem[] = []
 
   let currentHeading = ''

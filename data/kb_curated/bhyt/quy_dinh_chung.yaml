@@ -1,0 +1,33 @@
+phien_ban: "tt37-2024-v1"
+van_ban_id: "TT-37-2024"
+so_hieu: "37/2024/TT-BYT"
+trang_thai: "cho_duoc_si_duyet"
+quy_dinh:
+  - ma: chi_dinh_bon_nguon
+    noi_dung: "Chỉ định thuốc phải phù hợp với một trong bốn tài liệu: tờ HDSD đã cấp phép, HDSD biệt dược gốc hoặc sinh phẩm tham chiếu, hướng dẫn chẩn đoán điều trị của Bộ Y tế, hoặc Dược thư Quốc gia bản mới nhất."
+    can_cu: "TT 37/2024, Điều 8, khoản 3 và điểm a khoản 2"
+    ap_dung: luu_y
+  - ma: cap_cuu_khong_thay_the
+    noi_dung: "Trường hợp cấp cứu, không có thuốc thay thế và đã hội chẩn thì được xem xét thanh toán dù chỉ định ngoài bốn tài liệu quy định."
+    can_cu: "TT 37/2024, Điều 8, khoản 4"
+    ap_dung: kiem_duoc
+  - ma: khong_thanh_toan_rieng
+    noi_dung: "Không thanh toán riêng với thuốc bị đình chỉ hoặc thu hồi, thuốc đã tính trong giá dịch vụ hoặc trọn gói, thuốc do nguồn khác chi trả, hoặc thuốc thử nghiệm lâm sàng."
+    can_cu: "TT 37/2024, Điều 8, khoản 5 (điểm a–d)"
+    ap_dung: luu_y
+  - ma: muoi_dong_phan
+    noi_dung: "Các dạng muối và đồng phân có cùng chỉ định được thanh toán; riêng khoáng chất đã ghi rõ dạng muối trong danh mục thì chỉ thanh toán đúng dạng muối đó."
+    can_cu: "TT 37/2024, Điều 10, khoản 1"
+    ap_dung: kiem_duoc
+  - ma: dau_sao_hoi_chan
+    noi_dung: "Thuốc có dấu (*) phải hội chẩn trước khi dùng, trừ trường hợp cấp cứu; kháng sinh có ký hiệu thực hiện theo quy trình quản lý sử dụng kháng sinh của Bộ Y tế."
+    can_cu: "TT 37/2024, Điều 10, khoản 5"
+    ap_dung: kiem_duoc
+  - ma: dieu_kien_co_so_cot_ghi_chu
+    noi_dung: "Thuốc có điều kiện về cơ sở khám chữa bệnh hoặc cấp chuyên môn tại cột ghi chú chỉ được thanh toán khi cơ sở đáp ứng điều kiện đó."
+    can_cu: "TT 37/2024, Điều 10, khoản 6"
+    ap_dung: kiem_duoc
+  - ma: thuoc_ung_thu
+    noi_dung: "Thuốc ung thư và điều hoà miễn dịch do bác sĩ ung bướu, y học hạt nhân hoặc huyết học kê tại cơ sở có bộ phận điều trị ung thư; dùng cho bệnh khác cần hướng dẫn của Bộ Y tế hoặc của cơ sở, không có thì phải hội chẩn."
+    can_cu: "TT 37/2024, Điều 12"
+    ap_dung: kiem_duoc

@@ -1,5 +1,6 @@
 """Điều phối bước LLM tổng hợp kèm vòng thử lại kiểm chứng và ghép phát hiện luật."""
 
+import logging
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -26,6 +27,22 @@ from app.verify.pipeline import verify_all
 
 _DATA_SPLIT_MARKER = "\n## DỮ LIỆU ĐẦU VÀO\n"
 _FALLBACK_SYSTEM_PROMPT = "Bạn là trợ lý cho dược sĩ lâm sàng thẩm định y lệnh."
+_MAX_SCHEMA_ERRORS_REPORTED = 6
+
+
+def _format_schema_errors(exc: ValidationError) -> str:
+    """Tóm tắt tối đa 6 lỗi cấu trúc JSON theo vị trí trường, không kèm dữ liệu ca."""
+    parts: list[str] = []
+    for err in exc.errors(include_input=False, include_context=False)[:_MAX_SCHEMA_ERRORS_REPORTED]:
+        loc = ".".join(str(segment) for segment in err.get("loc", ())) or "<root>"
+        err_type = str(err.get("type", "invalid"))
+        msg = str(err.get("msg", ""))[:100]
+        parts.append(f"{loc} ({err_type}: {msg})" if msg else f"{loc} ({err_type})")
+    detail = "; ".join(parts) if parts else "sai_luoc_do"
+    return (
+        f"Lần trước sai cấu trúc JSON ở các vị trí: {detail}. "
+        "Hãy trả về đúng JSON khớp lược đồ KetQuaTongHop, không thêm trường ngoài lược đồ."
+    )
 
 
 def _rule_only_findings(phat_hien: list[PhatHien]) -> list[NhanDinhCuoi]:
@@ -242,10 +259,15 @@ class Synthesizer:
 
             try:
                 tong_hop = KetQuaTongHop.model_validate(raw)
-            except ValidationError:
+            except ValidationError as exc:
                 ghi_buoc("xong", synth_step, chi_tiet="Đầu ra sai định dạng, thử lại")
                 schema_failed_last = True
-                previous_errors = "Lần trước: sai_luoc_do"
+                # Chỉ ghi loại lỗi, không ghi tên trường lạ hay giá trị do mô hình sinh ra.
+                logging.getLogger(__name__).warning(
+                    "Đầu ra tổng hợp sai lược đồ: %s",
+                    sorted({err["type"] for err in exc.errors(include_input=False)}),
+                )
+                previous_errors = _format_schema_errors(exc)
                 continue
 
             ghi_buoc("xong", synth_step)

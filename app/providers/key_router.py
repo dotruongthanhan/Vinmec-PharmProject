@@ -68,6 +68,13 @@ class KeyRouter:
                     )
             self._sleep(delay)
 
+    def nghi(self, giay: float, han_chot: float | None = None) -> bool:
+        """Nghỉ trước lượt thử lại; trả False nếu sẽ vượt hạn chót."""
+        if han_chot is not None and self._clock() + giay >= han_chot:
+            return False
+        self._sleep(giay)
+        return True
+
     def bao_ket_qua(
         self, so_thu_tu: int, ma_http: int, retry_after_giay: float | None = None
     ) -> None:
@@ -79,6 +86,12 @@ class KeyRouter:
             if ma_http == 200:
                 self._until[index] = 0
                 self._failures[index] = 0
+            elif len(self._keys) == 1:
+                # Một khoá: không nghỉ dài hay vô hiệu hẳn, vì không còn khoá nào khác để thay.
+                if ma_http == 429:
+                    hop_le = retry_after_giay is not None and math.isfinite(retry_after_giay)
+                    delay = min(60.0, max(0.0, retry_after_giay)) if hop_le else 5.0
+                    self._until[index] = self._clock() + delay
             elif ma_http == 429:
                 self._failures[index] += 1
                 delay = (

@@ -66,3 +66,15 @@ def test_wait_for_key_respects_cap_and_deadline() -> None:
     with pytest.raises(ProviderError):
         router.chon(cho_toi_da_giay=70)
     assert sleeps == [5]
+
+
+def test_single_key_rate_limit_never_rests_fifteen_minutes() -> None:
+    now = [0.0]
+    router = KeyRouter(["a"], monotonic=lambda: now[0])
+    for _ in range(4):
+        router.bao_ket_qua(1, 429)
+    now[0] = 5
+    assert router.chon()[0] == 1
+    router.bao_ket_qua(1, 429, 86400)
+    now[0] = 65
+    assert router.chon()[0] == 1

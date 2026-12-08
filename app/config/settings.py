@@ -277,8 +277,6 @@ class LLMSettings(BaseModel):
                 raise ValueError("llm.khoa_env cần ít nhất một tên biến")
         if any(not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", name) for name in self.khoa_env):
             raise ValueError("llm.khoa_env chứa tên biến không hợp lệ")
-        if "GEMINI_API_KEY" in self.khoa_env:
-            raise ValueError("llm.khoa_env không được dùng GEMINI_API_KEY")
         return self
 
 

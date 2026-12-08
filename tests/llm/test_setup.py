@@ -27,7 +27,7 @@ def test_build_llm_for_chat_api_uses_env_and_configured_settings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("GEMINI_API_KEY_1", "test-only-token")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-token")
     container = build_container("dev")
 
     llm = build_llm(container)

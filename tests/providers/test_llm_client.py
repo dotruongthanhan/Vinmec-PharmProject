@@ -399,3 +399,83 @@ def test_chat_api_retains_truncated_usage_when_retry_fails_http() -> None:
 
     assert calls == 2
     assert llm.last_usage == usage
+
+
+def test_chat_api_uses_json_schema_for_strict_schema_and_falls_back_on_400() -> None:
+    from app.llm.schema import json_schema_for_llm
+
+    captured_formats: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured_formats.append(body["response_format"])
+        if len(captured_formats) == 1:
+            return httpx.Response(400, json={"error": {"message": "Unsupported json_schema"}})
+        return httpx.Response(200, json=_ok_body('{"nhan_dinh": []}'))
+
+    llm = ChatLLMClient(
+        model="gemini-3.5-flash-lite",
+        url="https://example.invalid/chat/completions",
+        keys=["key-test-123"],
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+        max_tokens=4096,
+        max_tokens_retry=8192,
+    )
+    schema = json_schema_for_llm()
+    first = llm.complete_json([ChatMessage(role="user", content="Ca 1")], schema)
+    second = llm.complete_json([ChatMessage(role="user", content="Ca 2")], schema)
+
+    assert first == {"nhan_dinh": []}
+    assert second == {"nhan_dinh": []}
+    assert len(captured_formats) == 3
+    assert captured_formats[0]["type"] == "json_schema"
+    assert captured_formats[0]["json_schema"]["name"] == "KetQuaTongHop"
+    assert captured_formats[0]["json_schema"]["strict"] is True
+    assert captured_formats[1] == {"type": "json_object"}
+    assert captured_formats[2] == {"type": "json_object"}
+
+
+def _one_key_client(responses: list[int], sleeps: list[float], formats: list[str]) -> ChatLLMClient:
+    """Máy khách một khoá trả lần lượt các mã HTTP cho trước."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        formats.append(json.loads(request.content)["response_format"]["type"])
+        code = responses.pop(0)
+        return httpx.Response(code, json=_ok_body('{"nhan_dinh": []}') if code == 200 else {})
+
+    return ChatLLMClient(
+        model="model-test",
+        url="https://example.invalid/chat/completions",
+        keys=["key-test-123"],
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+        max_tokens=100,
+        max_tokens_retry=200,
+        sleep=sleeps.append,
+    )
+
+
+def test_single_key_retries_server_error_with_backoff() -> None:
+    sleeps: list[float] = []
+    llm = _one_key_client([503, 503, 200], sleeps, [])
+    assert llm.complete_json([ChatMessage(role="user", content="x")], {}) == {"nhan_dinh": []}
+    assert sleeps == [0.5, 1.0]
+
+
+def test_single_key_auth_error_is_not_retried_but_key_stays_usable() -> None:
+    responses = [403, 200]
+    llm = _one_key_client(responses, [], [])
+    with pytest.raises(ProviderError, match="403"):
+        llm.complete_json([ChatMessage(role="user", content="x")], {})
+    assert responses == [200]
+    assert llm.complete_json([ChatMessage(role="user", content="x")], {}) == {"nhan_dinh": []}
+
+
+def test_bad_request_in_both_modes_does_not_disable_json_schema() -> None:
+    from app.llm.schema import json_schema_for_llm
+
+    formats: list[str] = []
+    llm = _one_key_client([400, 400, 200], [], formats)
+    with pytest.raises(ProviderError, match="400"):
+        llm.complete_json([ChatMessage(role="user", content="x")], json_schema_for_llm())
+    llm.complete_json([ChatMessage(role="user", content="x")], json_schema_for_llm())
+    assert formats == ["json_schema", "json_object", "json_schema"]

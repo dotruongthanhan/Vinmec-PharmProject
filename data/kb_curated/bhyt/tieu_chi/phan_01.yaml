@@ -1,0 +1,695 @@
+- dong_id: "TT-20-2022:PL1:40:1"
+  ten_hoat_chat_van_ban: "Fentanyl"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:40:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:40:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị giảm đau do ung thư"
+      doan_nguyen_van: "điều trị giảm đau do ung thư"
+      tham_so:
+        icd_tien_to: ["C"]
+        mo_ta_benh: "Ung thư (điều trị giảm đau do ung thư)"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Khớp chẩn đoán ung thư theo tiền tố ICD-10 C (C00–C97); mục đích giảm đau cần dược sĩ đối chiếu lâm sàng."
+
+- dong_id: "TT-20-2022:PL1:50:1"
+  ten_hoat_chat_van_ban: "Morphin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:50:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:50:1:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Điều trị cấp cứu"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều trị cấp cứu không gắn mã ICD-10 cố định; chỉ áp dụng tại PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:50:2"
+  ten_hoat_chat_van_ban: "Morphin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:50:2:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:50:2:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Điều trị cấp cứu"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều trị cấp cứu không gắn mã ICD-10 cố định; chỉ áp dụng tại PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:151:2"
+  ten_hoat_chat_van_ban: "Levetiracetam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["tam_than"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa tâm thần."
+
+- dong_id: "TT-20-2022:PL1:170:1"
+  ten_hoat_chat_van_ban: "Amoxicilin + sulbactam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:170:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:170:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:170:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị viêm tai giữa"
+      doan_nguyen_van: "viêm tai giữa"
+      tham_so:
+        icd_tien_to: ["H65", "H66", "H67"]
+        mo_ta_benh: "Viêm tai giữa"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:170:1:TC2"
+      loai: chan_doan
+      mo_ta: "Điều trị viêm phổi cộng đồng"
+      doan_nguyen_van: "viêm phổi cộng đồng"
+      tham_so:
+        icd_tien_to: []
+        mo_ta_benh: "Viêm phổi cộng đồng"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "ICD-10 WHO không tách riêng viêm phổi cộng đồng (J12–J18 dùng chung) nên để TC2 may_kiem_duoc: false."
+
+- dong_id: "TT-20-2022:PL1:197:1"
+  ten_hoat_chat_van_ban: "Ceftolozan + tazobactam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:197:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:197:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:197:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:197:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:204:1"
+  ten_hoat_chat_van_ban: "Meropenem"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - mien_khi:
+          tieu_chi: "TT-20-2022:PL1:204:1:HC0"
+        thi:
+          tieu_chi: "TT-20-2022:PL1:204:1:HC1"
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:204:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:204:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:207:1"
+  ten_hoat_chat_van_ban: "Piperacilin + tazobactam"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa lao và bệnh phổi."
+
+- dong_id: "TT-20-2022:PL1:211:1"
+  ten_hoat_chat_van_ban: "Ticarcillin + acid clavulanic"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa lao và bệnh phổi."
+
+- dong_id: "TT-20-2022:PL1:234:3"
+  ten_hoat_chat_van_ban: "Levofloxacin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:234:3:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:234:3:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Không tách riêng chan_doan bệnh lao vì hướng dẫn gồm cả dự phòng; áp dụng tại PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:252:1"
+  ten_hoat_chat_van_ban: "Colistin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mien_khi:
+      tieu_chi: "TT-20-2022:PL1:252:1:HC0"
+    thi:
+      tieu_chi: "TT-20-2022:PL1:252:1:HC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:252:1:HC0"
+      loai: cap_cuu
+      mo_ta: "Trường hợp cấp cứu"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: y_lenh
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:252:1:HC1"
+      loai: hoi_chan
+      mo_ta: "Có biên bản hội chẩn trước khi dùng"
+      doan_nguyen_van: "(*)"
+      tham_so: {}
+      may_kiem_duoc: true
+      nguon_bang_chung: phieu_hoi_chan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:259:1"
+  ten_hoat_chat_van_ban: "Vancomycin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca: []
+    noi_dung:
+      hang: ["DB_I", "II"]
+      loai_benh_vien: ["lao_benh_phoi"]
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Chỉ có điều kiện nơi dùng tại BV hạng ĐB, I, II và BV chuyên khoa lao và bệnh phổi."
+
+- dong_id: "TT-20-2022:PL1:504:1"
+  ten_hoat_chat_van_ban: "Amlodipin + indapamid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:504:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:504:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:505:1"
+  ten_hoat_chat_van_ban: "Amlodipin + indapamid + perindopril"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:505:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:505:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:506:1"
+  ten_hoat_chat_van_ban: "Amlodipin + telmisartan"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:506:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:506:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:508:1"
+  ten_hoat_chat_van_ban: "Amlodipin + valsartan + hydrochlorothiazid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:508:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:508:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:553:2"
+  ten_hoat_chat_van_ban: "Digoxin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:553:2:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:553:2:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Điều trị cấp cứu"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều trị cấp cứu không gắn mã ICD-10 cố định; chỉ áp dụng tại PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:562:1"
+  ten_hoat_chat_van_ban: "Apixaban"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tat_ca:
+      - tieu_chi: "TT-20-2022:PL1:562:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:562:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:562:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị COVID-19"
+      doan_nguyen_van: "điều trị COVID-19"
+      tham_so:
+        icd_tien_to: ["U07.1", "U07.2"]
+        mo_ta_benh: "COVID-19"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:562:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:573:1"
+  ten_hoat_chat_van_ban: "Atorvastatin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:573:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:573:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:573:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị rối loạn lipid máu"
+      doan_nguyen_van: "rối loạn lipid máu"
+      tham_so:
+        icd_tien_to: ["E78"]
+        mo_ta_benh: "Rối loạn lipid máu"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:573:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:584:1"
+  ten_hoat_chat_van_ban: "Simvastatin"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:584:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:584:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:584:1:TC1"
+      loai: chan_doan
+      mo_ta: "Điều trị rối loạn lipid máu"
+      doan_nguyen_van: "rối loạn lipid máu"
+      tham_so:
+        icd_tien_to: ["E78"]
+        mo_ta_benh: "Rối loạn lipid máu"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:584:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán điều trị của Bộ Y tế"
+      doan_nguyen_van: "theo hướng dẫn chẩn đoán điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:667:1"
+  ten_hoat_chat_van_ban: "Furosemid"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tieu_chi: "TT-20-2022:PL1:667:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:667:1:TC1"
+      loai: tinh_trang_lam_sang
+      mo_ta: "Điều trị cấp cứu"
+      doan_nguyen_van: "điều trị cấp cứu"
+      tham_so:
+        icd_tien_to: []
+        mo_ta: "Điều trị cấp cứu"
+      may_kiem_duoc: false
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều trị cấp cứu không gắn mã ICD-10 cố định; chỉ áp dụng tại PK_TRAM."
+
+- dong_id: "TT-20-2022:PL1:682:1"
+  ten_hoat_chat_van_ban: "Omeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:682:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:682:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:682:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:682:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:682:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:682:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:682:2"
+  ten_hoat_chat_van_ban: "Omeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:682:2:TC1"
+      - tieu_chi: "TT-20-2022:PL1:682:2:TC2"
+      - tieu_chi: "TT-20-2022:PL1:682:2:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:682:2:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:682:2:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:682:2:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:683:1"
+  ten_hoat_chat_van_ban: "Esomeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:683:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:683:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:683:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:683:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:683:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:683:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:683:2"
+  ten_hoat_chat_van_ban: "Esomeprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:683:2:TC1"
+      - tieu_chi: "TT-20-2022:PL1:683:2:TC2"
+      - tieu_chi: "TT-20-2022:PL1:683:2:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:683:2:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:683:2:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:683:2:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:684:1"
+  ten_hoat_chat_van_ban: "Pantoprazol"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    mot_trong:
+      - tieu_chi: "TT-20-2022:PL1:684:1:TC1"
+      - tieu_chi: "TT-20-2022:PL1:684:1:TC2"
+      - tieu_chi: "TT-20-2022:PL1:684:1:TC3"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:684:1:TC1"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo chỉ định trong tờ hướng dẫn sử dụng thuốc đã cấp phép"
+      doan_nguyen_van: "theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép"
+      tham_so:
+        tai_lieu: "to_hdsd"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:684:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      doan_nguyen_van: "hướng dẫn chẩn đoán và điều trị của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:684:1:TC3"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Dự phòng loét, xuất huyết tiêu hóa do stress ở bệnh nhân hồi sức tích cực"
+      doan_nguyen_van: "chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực"
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: ""
+
+- dong_id: "TT-20-2022:PL1:749:1"
+  ten_hoat_chat_van_ban: "Dexamethason"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    tieu_chi: "TT-20-2022:PL1:749:1:TC1"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:749:1:TC1"
+      loai: khong_may_kiem_duoc
+      mo_ta: "Không thanh toán trường hợp tiêm trong dịch kính, tiêm nội nhãn"
+      doan_nguyen_van: "Quỹ bảo hiểm y tế không thanh toán trường hợp tiêm trong dịch kính, tiêm nội nhãn."
+      tham_so: {}
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Điều kiện loại trừ đường tiêm nội nhãn/trong dịch kính; cây chưa hỗ trợ phép phủ định nên để khong_may_kiem_duoc."
+
+- dong_id: "TT-20-2022:PL1:787:1"
+  ten_hoat_chat_van_ban: "Insulin analog tác dụng chậm, kéo dài (Glargine, Detemir, Degludec)"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien:
+    chi_ap_dung_tai:
+      hang: ["PK_TRAM"]
+    dieu_kien:
+      tat_ca:
+        - tieu_chi: "TT-20-2022:PL1:787:1:TC1"
+        - tieu_chi: "TT-20-2022:PL1:787:1:TC2"
+  tieu_chi:
+    - tieu_chi_id: "TT-20-2022:PL1:787:1:TC1"
+      loai: chan_doan
+      mo_ta: "Bệnh đái tháo đường"
+      doan_nguyen_van: "bệnh đái tháo đường"
+      tham_so:
+        icd_tien_to: ["E10", "E11", "E12", "E13", "E14", "O24"]
+        mo_ta_benh: "Bệnh đái tháo đường"
+      may_kiem_duoc: true
+      nguon_bang_chung: chan_doan
+      trang_thai: cho_duoc_si_duyet
+    - tieu_chi_id: "TT-20-2022:PL1:787:1:TC2"
+      loai: chi_dinh_theo_tai_lieu
+      mo_ta: "Theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      doan_nguyen_van: "theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế"
+      tham_so:
+        tai_lieu: "huong_dan_byt"
+      may_kiem_duoc: false
+      nguon_bang_chung: van_ban_tu_do
+      trang_thai: cho_duoc_si_duyet
+  ghi_chu_nguoi_duyet: "Cấp phát tại trạm y tế xã -> chi_ap_dung_tai PK_TRAM; mã ICD gồm E10–E14 và O24."
+
+- dong_id: "TT-20-2022:PL1:985:1"
+  ten_hoat_chat_van_ban: "Natri clorid + kali clorid + natri citrat + glucose khan"
+  ty_le_mac_dinh: 100
+  bieu_thuc_dieu_kien: null
+  tieu_chi: []
+  ghi_chu_nguoi_duyet: "Ghi chú chỉ mở rộng thành phần phối hợp được thanh toán (thêm công thức có kẽm), không đặt điều kiện lâm sàng lên hồ sơ ca."
