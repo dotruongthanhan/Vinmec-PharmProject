@@ -1,0 +1,2619 @@
+# Ánh xạ hoạt chất thủ công cho các dòng danh mục BHYT mà bộ phân giải chưa khớp (brief BHYT-B1-fix-1, 02/12/2026).
+# Khoá theo tên văn bản đã chuẩn hoá (ten_hoat_chat_van_ban). Mọi mã phải có trong tra_cuu.sqlite (bảng hoat_chat).
+# do_tin_cay: chac_chan = một mã, sau phép đổi chính tả giải thích được; can_duyet = cần dược sĩ duyệt.
+# hoat_chat_ids rỗng = không có trên trục hoạt chất (không tạo mã mới).
+
+- ten_van_ban: "Desfluran"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "desflurane không có trên trục (isoflurane là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Halothan"
+  hoat_chat_ids: ["halothane"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối, khớp INN halothane"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Isofluran"
+  hoat_chat_ids: ["isoflurane"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối, khớp INN isoflurane"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ketamin"
+  hoat_chat_ids: ["ketamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine, khớp INN ketamine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lidocain hydroclodrid"
+  hoat_chat_ids: ["lidocaine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine; 'hydroclodrid' là lỗi gõ của muối hydroclorid, quy về hoạt chất gốc lidocaine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lidocain+ prilocain"
+  hoat_chat_ids: ["lidocaine", "prilocaine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; -in thành -ine cho từng vế"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Oxy dược dụng"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "oxy không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Proparacain hydroclorid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "proparacaine không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sevofluran"
+  hoat_chat_ids: ["sevoflurane"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối, khớp INN sevoflurane"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Neostigmin metylsulfat (bromid)"
+  hoat_chat_ids: ["neostigmine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine; muối metylsulfat/bromid quy về neostigmine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pipecuronium bromid"
+  hoat_chat_ids: ["pipecuronium"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối bromid quy về pipecuronium"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rocuronium bromid"
+  hoat_chat_ids: ["rocuronium"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối bromid quy về rocuronium"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vecuronium bromid"
+  hoat_chat_ids: ["vecuronium"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối bromid quy về vecuronium"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dexibuprofen"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "dexibuprofen không có trên trục; ibuprofen là hỗn hợp raxemic nên không ánh xạ"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methyl salicylat + dl-camphor + thymol + l-menthol + glycol salicylat + tocopherol acetat"
+  hoat_chat_ids: ["methyl_salicylate", "camphor", "thymol", "levomenthol", "glycol_salicylate", "tocopherol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách 6 vế; bỏ tiền tố dl-/l-; l-menthol là levomenthol; tocopherol acetat quy về tocopherol (trục còn alpha_tocopherol, dong_nghia 'tocopherol acetat' trỏ tocopherol)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Alendronat"
+  hoat_chat_ids: ["alendronate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối, khớp alendronate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Alendronat natri + cholecalciferol (Vitamin D3)"
+  hoat_chat_ids: ["alendronate", "cholecalciferol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; muối natri quy về alendronate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Risedronat"
+  hoat_chat_ids: ["risedronate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối, khớp risedronate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Bilastine"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục (ebastine là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dexchlorpheniramin"
+  hoat_chat_ids: ["dexchlorpheniramine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Levocetirizin"
+  hoat_chat_ids: ["levocetirizine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rupatadine"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci gluconat"
+  hoat_chat_ids: ["calcium_gluconate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Calci là tên Việt của calcium; gluconat thành gluconate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dantrolen"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Deferoxamin"
+  hoat_chat_ids: ["deferoxamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dimercaprol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Edetat natri calci (EDTA Ca- Na)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "calcium disodium edetate không có trên trục; edetic_acid (disodium edetate) là chất khác"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Esmolol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fomepizol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Glucagon"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci folinat (folinic acid, leucovorin)"
+  hoat_chat_ids: ["leucovorin"]
+  cach_khop: ten_goc_truoc_ngoac
+  do_tin_cay: chac_chan
+  ly_do: "Tên trong ngoặc leucovorin; dong_nghia 'calcium folinate' trỏ leucovorin"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri hydrocarbonat (natri bicarbonat)"
+  hoat_chat_ids: ["sodium_bicarbonate"]
+  cach_khop: ten_goc_truoc_ngoac
+  do_tin_cay: chac_chan
+  ly_do: "Tên trong ngoặc natri bicarbonat khớp sodium_bicarbonate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri nitrit"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "sodium nitrite không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri thiosulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "sodium thiosulfate không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nor-epinephrin (Nor- adrenalin)"
+  hoat_chat_ids: ["norepinephrine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Bỏ dấu gạch nối, thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Penicilamin"
+  hoat_chat_ids: ["penicillamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "l thành ll, thêm 'e' cuối (khớp penicillamine, không nhầm penicillin G/V)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Polystyren"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; chưa rõ muối; trục có sodium_polystyrene_sulfonate và calcium_polystyrene_sulfonate_product, không chọn khi văn bản không nêu"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Protamin sulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "protamine không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Meglumin natri succinat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Silibinin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Succimer"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Than hoạt"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "than hoạt (activated charcoal) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Than hoạt + sorbitol"
+  hoat_chat_ids: ["sorbitol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["than hoạt"]
+  ly_do: "Than hoạt (activated charcoal) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Xanh methylen"
+  hoat_chat_ids: ["methylene_blue"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  ly_do: "Dịch nghĩa 'xanh methylen' thành methylene blue; một ứng viên duy nhất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Diethylcarbamazin (dihydrogen citrat)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Benzathin benzylpenicilin"
+  hoat_chat_ids: ["penicillin_g"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Muối benzathin của benzylpenicillin (penicillin G); trục chỉ có penicillin_g, không có mã riêng cho muối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Benzylpenicilin"
+  hoat_chat_ids: ["penicillin_g"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "l thành ll; dong_nghia 'benzylpenicillin' trỏ penicillin_g"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ceftolozan + tazobactam"
+  hoat_chat_ids: ["ceftolozane", "tazobactam"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; ceftolozan thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Oxacilin"
+  hoat_chat_ids: ["oxacillin"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "l thành ll"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phenoxy methylpenicilin"
+  hoat_chat_ids: ["penicillin_v"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Bỏ khoảng trắng, l thành ll; dong_nghia 'phenoxymethylpenicillin' trỏ penicillin_v"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Procain benzylpenicilin"
+  hoat_chat_ids: ["penicillin_g"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Muối procain của benzylpenicillin; trục chỉ có penicillin_g (thành phần procaine không đưa vào để tránh đoán)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sultamicillin (Ampicilin + sulbactam)"
+  hoat_chat_ids: ["ampicillin", "sulbactam"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["sultamicillin"]
+  ly_do: "Sultamicillin không có trên trục; tiền chất của ampicillin + sulbactam theo ngoặc trong văn bản; cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sulfadiazin bạc"
+  hoat_chat_ids: ["silver_sulfadiazine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  ly_do: "Đảo thứ tự tiếng Việt 'sulfadiazin bạc' thành silver sulfadiazine; một ứng viên duy nhất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sulfadimidin (muối natri)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "sulfadimidine (sulfamethazine) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Argyrol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nitrofurantoin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lamivudine+ zidovudin"
+  hoat_chat_ids: ["lamivudine", "zidovudine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; zidovudin thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tenoforvir + lamivudine + dolutegravir"
+  hoat_chat_ids: ["lamivudine", "dolutegravir"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["tenofovir"]
+  ly_do: "'Tenoforvir' là lỗi gõ của tenofovir; trục có tenofovir_disoproxil và tenofovir_alafenamide nên không chọn"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pegylated interferon (peginterferon) alpha (2a hoặc 2b)"
+  hoat_chat_ids: ["peginterferon_alfa_2a", "peginterferon_alfa_2b"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  ly_do: "Một trong hai dạng 2a hoặc 2b (không phải phối hợp); alpha thành alfa"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gancyclovir"
+  hoat_chat_ids: ["ganciclovir"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "y thành i"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Butoconazol nitrat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ciclopiroxolamin"
+  hoat_chat_ids: ["ciclopirox"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; dong_nghia 'ciclopiroxolamine' trỏ ciclopirox"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Flucytosin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Policresulen"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clorquinaldol + promestrien"
+  hoat_chat_ids: ["chlorquinaldol", "promestriene"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; c thành ch; promestrien thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hydroxy cloroquin"
+  hoat_chat_ids: ["hydroxychloroquine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Bỏ khoảng trắng; c thành ch; thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clofazimine"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Delamanid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "PAS- Na"
+  hoat_chat_ids: ["aminosalicylate"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "PAS là para-aminosalicylic acid, dạng natri; trục có aminosalicylate; viết tắt nên cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Prothionamid"
+  hoat_chat_ids: ["prothionamide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cloroquin"
+  hoat_chat_ids: ["chloroquine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "c thành ch; -in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Piperaquin + dihydroartemisinin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "piperaquine và dihydroartemisinin không có trên trục (artemisinin là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Quinin"
+  hoat_chat_ids: ["quinine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dihydro ergotamin mesylat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "dihydroergotamine không có trên trục (ergotamine là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Arsenic trioxid"
+  hoat_chat_ids: ["arsenic_trioxide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Carmustin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cyclophosphamid"
+  hoat_chat_ids: ["cyclophosphamide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dactinomycin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "dactinomycin không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fludarabin"
+  hoat_chat_ids: ["fludarabine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "L-asparaginase"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "asparaginase không có trên trục (asparagine là acid amin)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Melphalan"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Mitomycin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Procarbazin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tegafur-uracil (UFT hoặc UFUR)"
+  hoat_chat_ids: ["tegafur", "uracil"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Phối hợp tegafur + uracil theo tên chế phẩm UFT/UFUR; cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tegafur + gimeracil + oteracil kali"
+  hoat_chat_ids: ["tegafur"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["gimeracil", "oteracil"]
+  ly_do: "Chỉ tegafur có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vinblastin sulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "vinblastine không có trên trục (vincristine là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Afatinib dimaleate"
+  hoat_chat_ids: ["afatinib"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối dimaleate quy về afatinib"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nimotuzumab"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Flutamid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "flutamide không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Goserelin acetat"
+  hoat_chat_ids: ["goserelin"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối acetat quy về goserelin"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Leuprorelin acetat"
+  hoat_chat_ids: ["leuprolide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối acetat quy về leuprorelin; dong_nghia 'leuprorelin' trỏ leuprolide"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Anti thymocyte globulin"
+  hoat_chat_ids: ["lymphocyte_immune_globulin_anti_thymocyte_globulin"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Một ứng viên duy nhất trên trục (globulin miễn dịch kháng tế bào tuyến ức)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Các kháng thể gắn với interferon ở người"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Glycyl funtumin (hydroclorid)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Mycophenolat"
+  hoat_chat_ids: ["mycophenolate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  ly_do: "Thêm 'e' cuối khớp mycophenolate; trục còn mycophenolic_acid và mycophenolate_mofetil nên cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clodronat disodium"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "clodronate không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pamidronat"
+  hoat_chat_ids: ["pamidronate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Flavoxat"
+  hoat_chat_ids: ["flavoxate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lipidosterol serenoarepense (Lipid-sterol của Serenoa repens)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pinene + camphene + cineol + fenchone + borneol + anethol"
+  hoat_chat_ids: ["eucalyptol", "borneol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["pinene", "camphene", "fenchone", "anethol"]
+  ly_do: "cineol là eucalyptol (dong_nghia); chỉ 2 trong 6 thành phần có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Levodopa + carbidopa monohydrat + entacapone"
+  hoat_chat_ids: ["levodopa", "carbidopa", "entacapone"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; bỏ 'monohydrat'"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tolcapon"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rotigotine"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt fumarat"
+  hoat_chat_ids: ["ferrous_fumarate"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Sắt fumarat hiểu là ferrous fumarate (hoá trị II không ghi trong văn bản); một ứng viên"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt (III) hydroxyd polymaltose"
+  hoat_chat_ids: ["teferrol"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Phức sắt (III) hydroxyd polymaltose; trục đặt tên teferrol (ten_viet 'Ferric hydroxide polymaltose complex')"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt protein succinylat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt sucrose (hay dextran)"
+  hoat_chat_ids: ["iron_sucrose"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  thanh_phan_thieu: ["iron dextran"]
+  ly_do: "Sắt sucrose thành iron sucrose; dạng thay thế 'dextran' (iron dextran) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt sulfat"
+  hoat_chat_ids: ["ferrous_sulfate"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Sắt sulfat hiểu là ferrous sulfate; một ứng viên"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt ascorbat + acid folic"
+  hoat_chat_ids: ["folic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["sắt ascorbat"]
+  ly_do: "Chỉ acid folic có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt fumarat + acid folic"
+  hoat_chat_ids: ["ferrous_fumarate", "folic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Sắt fumarat hiểu là ferrous fumarate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt (III) hydroxyd polymaltose + acid folic"
+  hoat_chat_ids: ["teferrol", "folic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Phức sắt (III) hydroxyd polymaltose là teferrol trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt sulfat + acid folic"
+  hoat_chat_ids: ["ferrous_sulfate", "folic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Sắt sulfat hiểu là ferrous sulfate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Albumin"
+  hoat_chat_ids: ["albumin_human_usp"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Trục chỉ có albumin_human_usp (Human Albumin)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Albumin + immuno globulin"
+  hoat_chat_ids: ["albumin_human_usp"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["immuno globulin"]
+  ly_do: "Immuno globulin chưa rõ loại (trục có immunoglobulin_g, immunoglobulin_a, hepatitis_b_immune_globulin)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Huyết tương"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Khối bạch cầu"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Khối hồng cầu"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Khối tiểu cầu"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Máu toàn phần"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phức hợp kháng yếu tố ức chế yếu tố VIII bắc cầu (Factor Eight Inhibitor Bypassing Activity - FEIBA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Yếu tố VIIa"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Yếu tố VIII"
+  hoat_chat_ids: ["factor_viii"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  ly_do: "Yếu tố VIII thành factor VIII"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Yếu tố IX"
+  hoat_chat_ids: ["factor_ix"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: can_duyet
+  ly_do: "Yếu tố IX thành factor IX"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Yếu tố VIII + yếu tố von Willebrand"
+  hoat_chat_ids: ["factor_viii"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["von Willebrand factor"]
+  ly_do: "Chỉ yếu tố VIII có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dextran 40"
+  hoat_chat_ids: ["dextran"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Trục có dextran và dextran_70, không có dextran 40; chọn mã chung dextran"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dextran 60"
+  hoat_chat_ids: ["dextran"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Trục có dextran và dextran_70, không có dextran 60; chọn mã chung dextran"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gelatin succinyl + natri clorid + natri hydroxyd"
+  hoat_chat_ids: ["succinylated_gelatin", "sodium_chloride", "sodium_hydroxide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Gelatin succinyl hiểu là succinylated gelatin"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tinh bột este hóa (hydroxyethyl starch)"
+  hoat_chat_ids: ["hetastarch"]
+  cach_khop: ten_goc_truoc_ngoac
+  do_tin_cay: can_duyet
+  ly_do: "Hydroxyethyl starch là tên khác của hetastarch trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Isosorbid (dinitrat hoặc mononitrat)"
+  hoat_chat_ids: ["isosorbide_dinitrate", "isosorbide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  ly_do: "Một trong hai dạng dinitrat hoặc mononitrat (không phải phối hợp); trên trục isosorbide_dinitrate và isosorbide (isosorbide-5-mononitrate)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Adenosin triphosphat"
+  hoat_chat_ids: ["adenosine_triphosphate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Isoprenalin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acebutolol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cilnidipin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hydralazin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "hydralazine không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nicardipin"
+  hoat_chat_ids: ["nicardipine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dipyridamol + acetylsalicylic acid"
+  hoat_chat_ids: ["dipyridamole", "aspirin"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; dipyridamol thêm 'e' cuối; acetylsalicylic acid là aspirin (dong_nghia)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Eptifibatid"
+  hoat_chat_ids: ["eptifibatide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Prostaglandin E1"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "alprostadil không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fructose 1,6 diphosphat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "fructose diphosphate không có trên trục (fructose là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi clorid + kali clorid + procain hydroclorid"
+  hoat_chat_ids: ["magnesium_chloride", "potassium_chloride", "procaine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi, kali là tên Việt; clorid thành chloride; muối hydroclorid quy về procaine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Naftidrofuryl"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nitric oxid (nitrogen monoxid) (NO)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "nitric oxide không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Succinic acid + nicotinamid + inosine + riboflavin natri phosphat"
+  hoat_chat_ids: ["niacinamide", "riboflavin"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["succinic acid", "inosine"]
+  ly_do: "dong_nghia 'riboflavin natri phosphat' trỏ riboflavin (trục còn riboflavin_5_phosphate); thiếu succinic acid, inosine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Alpha - terpineol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Amorolfin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Benzoic acid + salicylic acid"
+  hoat_chat_ids: ["salicylic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["benzoic acid"]
+  ly_do: "Chỉ salicylic acid có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Bột talc"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calcipotriol + betamethason dipropionat"
+  hoat_chat_ids: ["calcipotriene", "betamethasone"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "calcipotriol là calcipotriene (dong_nghia); muối dipropionat quy về betamethasone"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clobetasol propionat"
+  hoat_chat_ids: ["clobetasol"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối propionat quy về clobetasol"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clobetasol butyrat"
+  hoat_chat_ids: ["clobetasol"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Trục có clobetasol và clobetasone; 'clobetasol butyrat' có thể là clobetasone butyrate nên cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cortison"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "cortisone không có trên trục (hydrocortisone là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cồn A.S.A"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cồn boric"
+  hoat_chat_ids: ["boric_acid"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Dung dịch cồn của acid boric"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cồn BSI"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Desonid"
+  hoat_chat_ids: ["desonide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "S-bioallethrin + piperonyl butoxid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Flumethason + clioquinol"
+  hoat_chat_ids: ["clioquinol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["flumethasone"]
+  ly_do: "Flumethasone (flumetason) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Kẽm oxid"
+  hoat_chat_ids: ["zinc_oxide"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Kẽm là tên Việt của zinc; oxid thành oxide"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Mometason furoat"
+  hoat_chat_ids: ["mometasone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối furoat quy về mometasone"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Mometason furoat + salicylic acid"
+  hoat_chat_ids: ["mometasone", "salicylic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; muối furoat quy về mometasone"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri hydrocarbonat"
+  hoat_chat_ids: ["sodium_bicarbonate"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Natri hydrocarbonat là tên hoá học khác của natri bicarbonat; cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Para aminobenzoic acid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Salicylic acid + betamethason dipropionat"
+  hoat_chat_ids: ["salicylic_acid", "betamethasone"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; muối dipropionat quy về betamethasone"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Trolamin"
+  hoat_chat_ids: ["triethanolamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; dong_nghia 'trolamine' trỏ triethanolamine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Adipiodon (meglumin)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Amidotrizoat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Bari sulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "barium sulfate không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ethyl ester của acid béo iod hóa trong dầu hạt thuốc phiện"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gadobenic acid (dimeglumin)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "gadobenate không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gadoteric acid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "gadoterate không có trên trục (gadoteridol là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iobitridol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iopromid acid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "iopromide không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ioxitalamat natri + ioxitalamat meglumin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Muối natri và meglumin của acid ioxaglic"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Polidocanol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cồn iod"
+  hoat_chat_ids: ["iodine"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Dung dịch cồn của iod"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Đồng sulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "copper sulfate không có trên trục (copper, copper_gluconate là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Povidon iodin"
+  hoat_chat_ids: ["povidone_iodine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối ở povidone; iodin thành iodine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri hypoclorid đậm đặc"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Aluminum phosphat"
+  hoat_chat_ids: ["aluminum_phosphate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat-nhôm hydroxyd"
+  hoat_chat_ids: ["activated_attapulgite", "aluminum_hydroxide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["magnesi carbonat"]
+  ly_do: "Magnesi carbonat không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi hydroxyd + nhôm hydroxyd"
+  hoat_chat_ids: ["magnesium_hydroxide", "aluminum_hydroxide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi, nhôm là tên Việt của magnesium, aluminum"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi hydroxyd + nhôm hydroxyd + simethicon"
+  hoat_chat_ids: ["magnesium_hydroxide", "aluminum_hydroxide", "simethicone"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; simethicon thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi trisilicat + nhôm hydroxyd"
+  hoat_chat_ids: ["magnesium_trisilicate", "aluminum_hydroxide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi, nhôm là tên Việt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rebamipid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Drotaverin clohydrat"
+  hoat_chat_ids: ["drotaverin"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối clohydrat quy về drotaverin (mã trên trục: drotaverin)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hyoscin butylbromid"
+  hoat_chat_ids: ["butylscopolamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "butylbromid thành butylbromide; dong_nghia 'hyoscine butylbromide' trỏ butylscopolamine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phloroglucinol hydrat + trimethyl phloroglucinol"
+  hoat_chat_ids: ["phloroglucinol", "trimethylphloroglucinol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Bỏ 'hydrat'; bỏ khoảng trắng ở trimethylphloroglucinol"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tiemonium methylsulfat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Macrogol + natri sulfat + natri bicarbonat + natri clorid + kali clorid"
+  hoat_chat_ids: ["polyethylene_glycol_4000", "sodium_bicarbonate", "sodium_chloride", "potassium_chloride"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["natri sulfat"]
+  ly_do: "Macrogol hiểu là polyethylene glycol 4000 (trục còn _400 và polyethylene_glycols); natri sulfat không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi sulfat"
+  hoat_chat_ids: ["magnesium_sulfate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi là tên Việt; sulfat thành sulfate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Monobasic natri phosphat + dibasic natri phosphat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "natri phosphat không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Attapulgit mormoiron hoạt hóa"
+  hoat_chat_ids: ["activated_attapulgite"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "'Hoạt hóa' là activated; một ứng viên"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Bacillus clausii"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Bacillus clausii không có trên trục (Bacillus coagulans là loài khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dioctahedral smectit"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Diosmectit"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gelatin tannat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Kẽm sulfat"
+  hoat_chat_ids: ["zinc_sulfate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Kẽm là tên Việt của zinc; sulfat thành sulfate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Kẽm gluconat"
+  hoat_chat_ids: ["zinc_gluconate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Kẽm là tên Việt của zinc; gluconat thành gluconate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cao ginkgo biloba + heptaminol clohydrat + troxerutin"
+  hoat_chat_ids: ["ginkgo_biloba_extract", "heptaminol", "troxerutin"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Trục có ginkgo_biloba_extract và ginkgo_biloba_leaf_extract; cần duyệt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Amylase + lipase + protease"
+  hoat_chat_ids: ["lipase"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["amylase", "protease"]
+  ly_do: "Chỉ lipase có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Citrullin malat"
+  hoat_chat_ids: ["citrulline"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine; muối malat quy về citrulline"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Itoprid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "L-Omithin - L- aspartat"
+  hoat_chat_ids: ["ornithine", "aspartic_acid"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "'Omithin' là lỗi gõ của ornithine; muối L-ornithine L-aspartate nên hai vế"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Beclometason (dipropionat)"
+  hoat_chat_ids: ["beclomethasone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "beclometason thành beclomethasone; muối dipropionat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Betamethasone + dexchlorpheniramin"
+  hoat_chat_ids: ["betamethasone", "dexchlorpheniramine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; dexchlorpheniramin thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fludrocortison acetat"
+  hoat_chat_ids: ["fludrocortisone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; muối acetat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methyl prednisolon"
+  hoat_chat_ids: ["methylprednisolone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Bỏ khoảng trắng, thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Triamcinolon acetonid"
+  hoat_chat_ids: ["triamcinolone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; acetonid quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Estrogen + norgestrel"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "estrogen là nhóm; norgestrel không có trên trục (levonorgestrel không gộp)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nandrolon decanoat"
+  hoat_chat_ids: ["nandrolone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; este decanoat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Promestrien"
+  hoat_chat_ids: ["promestriene"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin analog tác dụng nhanh, ngắn (Aspart, Lispro, Glulisine)"
+  hoat_chat_ids: ["insulin_aspart_human", "insulin_lispro", "insulin_glulisine_human"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  ly_do: "Nhóm; liệt kê trong ngoặc là các dạng thay thế"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin analog tác dụng chậm, kéo dài (Glargine, Detemir, Degludec)"
+  hoat_chat_ids: ["insulin_glargine", "insulin_degludec"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  thanh_phan_thieu: ["insulin detemir"]
+  ly_do: "Nhóm; insulin detemir không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin analog trộn, hỗn hợp"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; hỗn hợp insulin analog; trục chỉ có từng loại insulin, cần duyệt cách chọn"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin người tác dụng nhanh, ngắn"
+  hoat_chat_ids: ["insulin_regular_human"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Insulin người nhanh là regular human"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin người tác dụng trung bình, trung gian"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "insulin isophane (NPH) không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Insulin người trộn, hỗn hợp"
+  hoat_chat_ids: ["insulin_regular_human"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["insulin isophane (NPH)"]
+  ly_do: "Hỗn hợp insulin người nhanh với trung gian; chỉ regular có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Alglucosidase alfa"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Immune globulin"
+  hoat_chat_ids: ["immunoglobulin_g"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Chưa rõ loại; ứng viên tốt nhất immunoglobulin_g, còn immunoglobulin_a và hepatitis_b_immune_globulin"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Huyết thanh kháng bạch hầu"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Huyết thanh kháng dại"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Huyết thanh kháng nọc rắn"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Huyết thanh kháng uốn ván"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Botulinum toxin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Eperison"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pyridostigmin bromid"
+  hoat_chat_ids: ["pyridostigmine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine; muối bromid quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tolperison"
+  hoat_chat_ids: ["tolperisone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dinatri inosin monophosphat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "FluoromethoIon"
+  hoat_chat_ids: ["fluorometholone"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Lỗi chữ trong văn bản ('I' hoa thay cho 'l'); FluoromethoIon thành fluorometholone; một ứng viên"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hexamidine di-isetionat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Kali iodid + natri iodid"
+  hoat_chat_ids: ["potassium_iodide", "sodium_iodide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Kali, natri là tên Việt; iodid thành iodide"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Loteprednol etabonat"
+  hoat_chat_ids: ["loteprednol_etabonate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "etabonat thành etabonate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri carboxymethylcellulose (natri CMC)"
+  hoat_chat_ids: ["carboxymethylcellulose"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối natri quy về carboxymethylcellulose"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri carboxymethylcellulose + glycerin"
+  hoat_chat_ids: ["carboxymethylcellulose", "glycerin"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; muối natri quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri diquafosol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri hyaluronat"
+  hoat_chat_ids: ["hyaluronate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối natri; trục có hyaluronate (Sodium hyaluronate)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pilocarpin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "pilocarpine không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Polyethylen glycol + propylen glycol"
+  hoat_chat_ids: ["polyethylene_glycols", "propylene_glycol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Trục có polyethylene_glycols, _400, _4000; chọn mã chung"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tetryzolin"
+  hoat_chat_ids: ["tetrahydrozoline"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; dong_nghia 'tetryzoline' trỏ tetrahydrozoline"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluticason furoat"
+  hoat_chat_ids: ["fluticasone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; muối furoat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluticason propionat"
+  hoat_chat_ids: ["fluticasone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; muối propionat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri borat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "sodium borate không có trên trục (boric_acid là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phenazon + lidocain hydroclorid"
+  hoat_chat_ids: ["lidocaine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["phenazon"]
+  ly_do: "Phenazon (antipyrin) không có trên trục; propyphenazone là chất khác"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tixocortol pivalat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Carbetocin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "carbetocin không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Carboprost tromethamin"
+  hoat_chat_ids: ["carboprost"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối tromethamin quy về carboprost"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dinoproston"
+  hoat_chat_ids: ["dinoprostone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methyl ergometrin maleat"
+  hoat_chat_ids: ["methylergonovine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối maleat quy về gốc; dong_nghia 'methylergometrine' trỏ methylergonovine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ergometrin (hydrogen maleat)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "ergometrine (ergonovine) không có trên trục; methylergonovine là chất khác"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dung dịch lọc màng bụng"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dung dịch lọc máu dùng trong thận nhân tạo (bicarbonat hoặc acetat)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dung dịch lọc máu liên tục (có hoặc không có chống đông bằng citrat; có hoặc không có chứa lactat)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clorazepat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "clorazepate không có trên trục (clonazepam là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Etifoxin chlohydrat"
+  hoat_chat_ids: ["etifoxine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; muối quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hydroxyzin"
+  hoat_chat_ids: ["hydroxyzine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lorazepam"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "lorazepam không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rotundin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acid thioctic (Meglumin thioctat)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Flupentixol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "flupentixol không có trên trục (zuclopenthixol là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluphenazin decanoat"
+  hoat_chat_ids: ["fluphenazine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối; este decanoat quy về gốc"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Levosulpirid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "levosulpiride không có trên trục; sulpiride là hỗn hợp raxemic nên không ánh xạ"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Meclophenoxat"
+  hoat_chat_ids: ["meclofenoxate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "ph thành f; thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Clomipramin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "clomipramine không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluvoxamin"
+  hoat_chat_ids: ["fluvoxamine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tianeptin"
+  hoat_chat_ids: ["tianeptine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acetyl leucin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "acetylleucine không có trên trục (leucine là chất khác)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Peptid (Cerebrolysin concentrate)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Panax notoginseng saponins"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cytidin-5monophosphat disodium + uridin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Aminophylin"
+  hoat_chat_ids: ["aminophylline"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "l thành ll, thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Indacaterol+ glycopyrronium"
+  hoat_chat_ids: ["indacaterol", "glycopyrronium"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri montelukast"
+  hoat_chat_ids: ["montelukast"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Muối natri quy về montelukast"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Salmeterol + fluticason propionat"
+  hoat_chat_ids: ["salmeterol", "fluticasone"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; fluticason propionat quy về fluticasone"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Theophylin"
+  hoat_chat_ids: ["theophylline"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "l thành ll, thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Codein camphosulphonat + sulfogaiacol + cao mềm grindelia"
+  hoat_chat_ids: ["codeine", "guaiacolsulfonate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["cao mềm grindelia"]
+  ly_do: "sulfogaiacol hiểu là guaiacolsulfonate; grindelia không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Eprazinon"
+  hoat_chat_ids: ["eprazinone"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fenspirid"
+  hoat_chat_ids: ["fenspiride"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Thêm 'e' cuối"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Chất ly giải vi khuẩn đông khô của Haemophilus influenzae + Diplococcus pneumoniae + Klebsiella pneumoniae and ozaenae + Staphylococcus aureus + Streptococcus pyogenes and viridans + Neisseria catarrhalis"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Surfactant (Phospholipid chiết xuất từ phổi lợn hoặc phổi bò; hoặc chất diện hoạt chiết xuất từ phổi bò (Bovine lung surfactant))"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Magnesi aspartat + kali aspartat"
+  hoat_chat_ids: ["magnesium_aspartate", "potassium_aspartate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi, kali là tên Việt; aspartat thành aspartate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri clorid + kali clorid + natri citrat + glucose khan"
+  hoat_chat_ids: ["sodium_chloride", "potassium_chloride", "sodium_citrate", "glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách 4 vế; bỏ 'khan'"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri clorid + natri bicarbonat + kali clorid + dextrose khan"
+  hoat_chat_ids: ["sodium_chloride", "sodium_bicarbonate", "potassium_chloride", "glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách 4 vế; dextrose là glucose (dong_nghia); bỏ 'khan'"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acid amin"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; nhóm acid amin, không có mã chung trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acid amin + điện giải"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; nhóm acid amin và điện giải, không có mã trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acid amin + glucose + điện giải"
+  hoat_chat_ids: ["glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["acid amin", "điện giải"]
+  ly_do: "Acid amin và điện giải là nhóm, không có mã riêng trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Acid amin + glucose + lipid"
+  hoat_chat_ids: ["glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["acid amin", "lipid"]
+  ly_do: "Acid amin và lipid là nhóm, không có mã riêng trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nhũ dịch lipid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; nhóm; trục có soybean_oil, egg_yolk_phospholipids, medium_chain_triglycerides nhưng văn bản không nêu thành phần"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri clorid + kali clorid + monobasic kali phosphat + natri acetat + magnesi sulfat + kẽm sulfat + dextrose"
+  hoat_chat_ids: ["sodium_chloride", "potassium_chloride", "sodium_acetate", "magnesium_sulfate", "zinc_sulfate", "glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["monobasic kali phosphat"]
+  ly_do: "Kali phosphat một bazơ không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ringer lactat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất; chế phẩm; văn bản không liệt kê thành phần nên không tự suy ra"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Natri clorid + natri lactat + kali clorid + calcium clorid + glucose (Ringer lactat + glucose)"
+  hoat_chat_ids: ["sodium_chloride", "lactate", "potassium_chloride", "calcium_chloride", "glucose"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách 5 vế; natri lactat là mã lactate (Sodium lactate)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nước cất pha tiêm"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci acetat"
+  hoat_chat_ids: ["calcium_acetate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Calci là tên Việt của calcium; acetat thành acetate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci carbonat"
+  hoat_chat_ids: ["calcium_carbonate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Calci là tên Việt; carbonat thành carbonate (trục còn calcium_carbonate_precipitated, mã chung chọn calcium_carbonate)"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci carbonat + calci gluconolactat"
+  hoat_chat_ids: ["calcium_carbonate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["calci gluconolactat"]
+  ly_do: "Calci gluconolactat không có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci carbonat + vitamin D3"
+  hoat_chat_ids: ["calcium_carbonate", "cholecalciferol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Tách theo '+'; vitamin D3 là cholecalciferol"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci lactat"
+  hoat_chat_ids: ["calcium_lactate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Calci là tên Việt; lactat thành lactate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci glubionat"
+  hoat_chat_ids: ["calcium_glubionate"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "Calci là tên Việt; glubionat thành glubionate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci glucoheptonate + vitamin D3"
+  hoat_chat_ids: ["calcium_gluceptate", "cholecalciferol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Calci glucoheptonate là calcium gluceptate (dong_nghia); vitamin D3 là cholecalciferol"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci gluconolactat"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci glycerophosphat + magnesi gluconat"
+  hoat_chat_ids: ["calcium_glycerophosphate", "magnesium_gluconate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Magnesi, calci là tên Việt"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Calci-3-methyl-2-oxovalerat + calci-4-methyl-2- oxovalerat + calci-2-oxo-3- phenylpropionat + calci-3-methyl-2-oxobutyrat + calci-DL-2-hydroxy-4-methylthiobutyrat + L-lysin acetat + L-threonin + L-tryptophan + L-histidin + L-tyrosin"
+  hoat_chat_ids: ["lysine", "threonine", "tryptophan", "histidine", "tyrosine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["5 muối calci của keto-acid"]
+  ly_do: "Chỉ 5 acid amin có trên trục; 5 muối calci của keto-acid không có"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dibencozid"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lysin + Vitamin + Khoáng chất"
+  hoat_chat_ids: ["lysine"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["vitamin", "khoáng chất"]
+  ly_do: "Vitamin, khoáng chất là nhóm"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt gluconat + mangan gluconat + đồng gluconat"
+  hoat_chat_ids: ["ferrous_gluconate", "manganese_gluconate", "copper_gluconate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  ly_do: "Sắt gluconat hiểu là ferrous gluconate; mangan là manganese, đồng là copper"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sắt clorid + kẽm clorid + mangan clorid + đồng clorid + crôm clorid + natri molypdat dihydrat + natri selenid pentahydrat + natri fluorid + kali iodid"
+  hoat_chat_ids: ["sodium_fluoride", "potassium_iodide"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  thanh_phan_thieu: ["sắt clorid", "kẽm clorid", "mangan clorid", "đồng clorid", "crôm clorid", "natri molypdat", "natri selenid"]
+  ly_do: "Chỉ natri fluorid và kali iodid có trên trục"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tricalcium phosphat"
+  hoat_chat_ids: ["calcium_phosphate"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Tricalcium phosphate là calcium phosphate bazơ ba; trục có calcium_phosphate và dicalcium_phosphate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vitamin A + D2 (Vitamin A + D3)"
+  hoat_chat_ids: ["vitamin_a", "ergocalciferol", "cholecalciferol"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: can_duyet
+  dang_thay_the: true
+  ly_do: "D2 là ergocalciferol, D3 là cholecalciferol; dạng thay thế D2 hoặc D3"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vitamin B6 + magnesi lactat"
+  hoat_chat_ids: ["pyridoxine", "magnesium_lactate"]
+  cach_khop: tach_phoi_hop
+  do_tin_cay: chac_chan
+  ly_do: "Vitamin B6 là pyridoxine; magnesi lactat là magnesium lactate"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vitamin H (B8)"
+  hoat_chat_ids: ["biotin"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Vitamin H (B7/B8) là biotin"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Vitamin K"
+  hoat_chat_ids: ["vitamin_k1"]
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "Vitamin K chung; trục chỉ có vitamin_k1"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "BromoMercurHydrxyPropan (BMHP)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Carbon 11 (C-11)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Cesium 137 (Cesi-137)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Chromium 51 (Cr-51)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Coban 57 (Co-57)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Coban 60 (Co-60)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Diethylene Triamine Pentaacetic acid (DTPA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dimecapto Succinic Acid (DMSA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Dimethyl-iminodiacetic acid (HIDA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Diphosphono Propane Dicarboxylic acid (DPD)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ethyl cysteinate dimer (ECD)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ethylenediamine - tetramethylenephosphonic acid (EDTMP)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluorine 18 Fluoro L-DOPA (F-18DOPA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Fluorine 18 Fluorodeoxyglucose (F-18FDG)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "F18-NaF"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gallium citrate 67 (Ga-67)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Gallium citrate 68 (Ga-68)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hexamethylpropyleamineoxime (HMPAO)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Holmium 166 (Ho-166)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Human Albumin Microphere (HAM)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Human Albumin Mini-Micropheres (HAMM)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Human Albumin Serum (HAS, SENTI-SCINT)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Hydroxymethylene Diphosphonate (HMDP)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Imino Diacetic Acid (IDA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Indiumclorid 111 (In-111)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iode 123 (I-123)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iode 125 (I-125)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iode131 (I-131)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iodomethyl 19 Norcholesterol"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Iridium 192 (Ir-192)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Keo vàng 198 (Au-198 Colloid)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Lipiodol I-131"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "MacroAgregated Albumin (MAA)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Mecapto Acetyl Triglicerine (MAG 3)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Metaiodbelzylguanidine (MIBG I-131)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methionin"
+  hoat_chat_ids: ["methionine"]
+  cach_khop: quy_tac_viet_quoc_te
+  do_tin_cay: chac_chan
+  ly_do: "-in thành -ine"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methoxy isobutyl isonitrine (MIBI)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Methylene Diphosphonate (MDP)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nanocis (Colloidal Rhenium Sulphide)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Nitrogen 13- amonia"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Octreotide Indium-111"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Orthoiodohippurate (I-131OIH, Hippuran I-131)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Osteocis (Hydroxymethylened phosphonate)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phospho 32 (P-32)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phospho 32 (P-32) - Silicon"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Phytate (Phyton, Fyton)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Pyrophosphate (Pyron)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rhennium 188 (Re-188)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Rose Bengal I-131"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Samarium 153 (Sm-153)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sestamibi (6-methoxy isobutyl isonitrile)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Strontrium 89 (Sr-89)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Sulfur Colloid (SC)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Technetium 99m (Tc-99m)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Teroboxime (Boronic acid adducts of technetium dioxime complexes)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Tetrofosmin (1,2 bis (2-ethoxyethyl) phosphino) ethane"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Thallium 201 (Tl-201)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet
+
+- ten_van_ban: "Ytrium 90 (Y-90)"
+  hoat_chat_ids: []
+  cach_khop: nguoi_de_xuat
+  do_tin_cay: can_duyet
+  ly_do: "không có trên trục hoạt chất"
+  trang_thai: cho_duoc_si_duyet

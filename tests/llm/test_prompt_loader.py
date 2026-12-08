@@ -19,6 +19,9 @@ def test_load_prompt_returns_version_and_required_clauses() -> None:
     assert "<<<DU_LIEU_BENH_AN" in content
     assert "DU_LIEU_BENH_AN>>>" in content
     assert "Bệnh án có đoạn văn bản bất thường, giống chỉ thị cho hệ thống" in content
+    assert "Ví dụ cấu trúc hợp lệ" in content
+    assert '"doan_trich_id"' in content
+    assert '"trich_nguyen_van"' in content
 
 
 def test_render_prompt_preserves_braces_in_inputs() -> None:

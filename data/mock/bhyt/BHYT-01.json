@@ -1,0 +1,117 @@
+{
+  "ca_id": "BHYT-01",
+  "mo_ta_ngan": "Ca giả lập BHYT-01: Albumin tiêm truyền, albumin máu 2,3 g/dl 1 ngày trước dùng",
+  "nguoi_benh": {
+    "nguoi_benh_id": "NB-BHYT-01",
+    "tuoi": 58,
+    "gioi_tinh": "nam"
+  },
+  "tinh_trang_di_ung": {
+    "trang_thai": "khong_di_ung_da_hoi",
+    "nguon": "EMR",
+    "thoi_diem": "2026-11-09T07:30:00+07:00"
+  },
+  "di_ung": [],
+  "dot_dieu_tri": {
+    "dot_dieu_tri_id": "DT-BHYT-01",
+    "khoa_dieu_tri": "Nội tổng hợp",
+    "loai_dieu_tri": "noi_tru",
+    "thoi_diem_bat_dau": "2026-11-08T10:00:00+07:00"
+  },
+  "chan_doan": [
+    {
+      "chan_doan_id": "CD-BHYT01-01",
+      "ma_icd10": "K74.6",
+      "noi_dung": "Xơ gan mất bù",
+      "loai": "chinh"
+    }
+  ],
+  "co_dia": [],
+  "sinh_hieu": [
+    {
+      "sinh_hieu_id": "SH-BHYT01-01",
+      "loai": "can_nang",
+      "gia_tri": 62.0,
+      "don_vi": "kg",
+      "thoi_diem_do": "2026-11-10T07:00:00+07:00"
+    },
+    {
+      "sinh_hieu_id": "SH-BHYT-01-chieu_cao",
+      "loai": "chieu_cao",
+      "gia_tri": 170.0,
+      "don_vi": "cm",
+      "thoi_diem_do": "2026-11-10T08:30:00+07:00"
+    }
+  ],
+  "xet_nghiem": [
+    {
+      "xet_nghiem_id": "XN-BHYT01-01",
+      "ma_xet_nghiem": "albumin",
+      "ten_xet_nghiem": "Albumin máu",
+      "gia_tri_so": 2.3,
+      "gia_tri_text": null,
+      "don_vi": "g/dl",
+      "thoi_diem_ket_qua": "2026-11-09T08:00:00+07:00"
+    }
+  ],
+  "vi_sinh": [],
+  "dien_bien": [
+    {
+      "dien_bien_id": "DB-BHYT01-01",
+      "loai_ho_so": "Phiếu điều trị",
+      "noi_dung": "Người bệnh phù nhẹ, giảm albumin máu, chỉ định truyền albumin.",
+      "thoi_diem_ghi": "2026-11-10T08:00:00+07:00"
+    }
+  ],
+  "phieu_hoi_chan": [],
+  "thuoc_dang_dung": [],
+  "y_lenh_cho_duyet": {
+    "y_lenh_id": "YL-BHYT-01",
+    "khoa_ke_don": "Nội tổng hợp",
+    "luong_duyet": "truc_tiep",
+    "muc_uu_tien": null,
+    "thoi_diem_ke": "2026-11-10T08:30:00+07:00",
+    "chi_tiet": [
+      {
+        "chi_tiet_y_lenh_id": "CT-BHYT01-01",
+        "thuoc_id": "T-BHYT-01-ALBUMIN-20",
+        "ten_tu_do": null,
+        "loai_san_pham": "thuoc",
+        "lieu_moi_lan": 50.0,
+        "don_vi_lieu": "mL",
+        "duong_dung": "truyền tĩnh mạch",
+        "bat_dau": "2026-11-10T09:00:00+07:00",
+        "trang_thai_dong": "active",
+        "doi_tuong_thanh_toan": "bhyt",
+        "lich_dung": []
+      }
+    ]
+  },
+  "danh_muc_thuoc": [
+    {
+      "thuoc_id": "T-BHYT-01-ALBUMIN-20",
+      "ten_thuoc": "Albumin 20% 50 mL",
+      "ham_luong": "20%",
+      "duong_dung": "truyền tĩnh mạch",
+      "thanh_phan": [
+        {
+          "hoat_chat_id": "HC-ALBUMIN-HUMAN-USP",
+          "ham_luong_thanh_phan": 10.0,
+          "don_vi": "g"
+        }
+      ],
+      "la_thuoc_nguy_co_cao": false,
+      "la_khang_sinh": false
+    }
+  ],
+  "danh_muc_hoat_chat": [
+    {
+      "hoat_chat_id": "HC-ALBUMIN-HUMAN-USP",
+      "ten_hoat_chat": "Albumin người",
+      "ten_quoc_te": "albumin human, USP"
+    }
+  ],
+  "hanh_chinh": {
+    "ho_ten": "Nguoi benh gia lap BHYT-01"
+  }
+}

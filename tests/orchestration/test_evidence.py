@@ -108,7 +108,7 @@ def test_collector_handles_retrieval_error_without_raising() -> None:
     partial_collector = EvidenceCollector(partial_retriever, builder, names.resolve)
     chunks, warnings = partial_collector.collect(case, result)
     assert [chunk.doan_trich_id for chunk in chunks] == ["F-1"]
-    assert warnings == ["Không lấy được đoạn nguồn, AI chỉ dùng dữ liệu ca"]
+    assert warnings == ["Chỉ lấy được một phần đoạn nguồn"]
 
     failing_retriever = _FakeRetriever(fail_after=0)
     failing_collector = EvidenceCollector(failing_retriever, builder, names.resolve)
