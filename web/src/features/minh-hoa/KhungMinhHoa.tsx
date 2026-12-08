@@ -30,6 +30,8 @@ import {
 import type { GiaTriThamSo, TrangThaiDieuKhien } from './dungMoHinh'
 import { kiemDacTa } from './nguPhap'
 import type { BoDuLieu, DacTaMinhHoa, GiaTriO, ThamSoDieuKhien } from './nguPhap'
+import { HinhNhieuXetNghiem } from './HinhNhieuXetNghiem'
+import { tachNhieuXetNghiem } from './nhieuXetNghiem'
 import { VeSvg } from './VeSvg'
 
 export interface KhungMinhHoaProps {
@@ -387,16 +389,24 @@ export function KhungMinhHoa({
     return () => observer.disconnect()
   }, [])
 
+  const nhieuXetNghiem = useMemo(
+    () => (kiem.hopLe ? tachNhieuXetNghiem(kiem.dacTa, boDuLieu) : null),
+    [kiem, boDuLieu],
+  )
+
   const moHinhThuong = useMemo(
-    () => (kiem.hopLe ? dungMoHinh(kiem.dacTa, boDuLieu, trangThaiVe, { rong: chieuRong }) : null),
-    [kiem, boDuLieu, trangThaiVe, chieuRong],
+    () =>
+      kiem.hopLe && !nhieuXetNghiem
+        ? dungMoHinh(kiem.dacTa, boDuLieu, trangThaiVe, { rong: chieuRong })
+        : null,
+    [kiem, nhieuXetNghiem, boDuLieu, trangThaiVe, chieuRong],
   )
   const moHinhToanMan = useMemo(
     () =>
-      kiem.hopLe && moToanMan
+      kiem.hopLe && !nhieuXetNghiem && moToanMan
         ? dungMoHinh(kiem.dacTa, boDuLieu, trangThaiVe, { rong: Math.max(880, chieuRong) })
         : null,
-    [kiem, boDuLieu, trangThaiVe, moToanMan, chieuRong],
+    [kiem, nhieuXetNghiem, boDuLieu, trangThaiVe, moToanMan, chieuRong],
   )
 
   const handleCapNhat = (ma: string, value: GiaTriThamSo) => {
@@ -453,6 +463,7 @@ export function KhungMinhHoa({
   }
 
   const dacTaHopLe = kiem.dacTa
+  const tieuDeHienThi = nhieuXetNghiem ? nhieuXetNghiem.tieuDe : dacTaHopLe.tieu_de
   const chuoiCongThuc = dacTaHopLe.cong_thuc ? congThucHienThi?.[dacTaHopLe.cong_thuc] : undefined
 
   const renderNoiDungTuongTac = (moHinh: NonNullable<typeof moHinhThuong>) => (
@@ -509,7 +520,7 @@ export function KhungMinhHoa({
 
   return (
     <section
-      aria-label={dacTaHopLe.tieu_de}
+      aria-label={tieuDeHienThi}
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-md border border-line bg-surface p-4 shadow-xs',
         className,
@@ -519,7 +530,7 @@ export function KhungMinhHoa({
       <div className="flex min-w-0 flex-col gap-0.5 border-b border-line pb-3">
         <div className="flex min-w-0 items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h2 className="min-w-0 text-md font-semibold text-fg break-words">{dacTaHopLe.tieu_de}</h2>
+            <h2 className="min-w-0 text-md font-semibold text-fg break-words">{tieuDeHienThi}</h2>
             {giaLap ? (
               <Badge tone="warning" variant="soft">
                 Dữ liệu giả lập
@@ -547,13 +558,17 @@ export function KhungMinhHoa({
             </DialogTrigger>
             <DialogContent variant="fullscreen" aria-describedby={undefined}>
               <DialogHeader>
-                <DialogTitle>{dacTaHopLe.tieu_de}</DialogTitle>
+                <DialogTitle>{tieuDeHienThi}</DialogTitle>
                 {moHinhThuong?.phuDe ? (
                   <p className="text-sm text-fg-muted tabular-nums">{moHinhThuong.phuDe}</p>
                 ) : null}
               </DialogHeader>
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-                {moHinhToanMan ? renderNoiDungTuongTac(moHinhToanMan) : null}
+                {nhieuXetNghiem ? (
+                  <HinhNhieuXetNghiem moHinh={nhieuXetNghiem} toanMan />
+                ) : moHinhToanMan ? (
+                  renderNoiDungTuongTac(moHinhToanMan)
+                ) : null}
                 <div className="mt-4">
                   <BangDuLieuGoc boDuLieu={boDuLieu} />
                 </div>
@@ -575,6 +590,8 @@ export function KhungMinhHoa({
       <div ref={containerRef} className="min-w-0 w-full">
         {xemBang ? (
           <BangDuLieuGoc boDuLieu={boDuLieu} />
+        ) : nhieuXetNghiem ? (
+          <HinhNhieuXetNghiem moHinh={nhieuXetNghiem} chieuRong={chieuRong} />
         ) : moHinhThuong ? (
           renderNoiDungTuongTac(moHinhThuong)
         ) : null}

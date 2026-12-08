@@ -70,6 +70,16 @@
   --color-neutral-line: #D4D4CD;
   --color-neutral-solid: #6C6B64;
 
+  /* Màu chuỗi biểu đồ nhiều xét nghiệm (1..8) */
+  --color-chuoi-1: #257de0;
+  --color-chuoi-2: #f47230;
+  --color-chuoi-3: #00b894;
+  --color-chuoi-4: #f2a600;
+  --color-chuoi-5: #ee7fac;
+  --color-chuoi-6: #008a17;
+  --color-chuoi-7: #6a4ce2;
+  --color-chuoi-8: #ec4647;
+
   /* Phông chữ Google Fonts (đồng bộ toàn hệ thống sang Plus Jakarta Sans + JetBrains Mono) */
   --font-sans: 'Plus Jakarta Sans', 'Inter Variable', system-ui, 'Segoe UI', sans-serif;
   --font-sans--font-feature-settings: 'cv11', 'ss01';
@@ -163,6 +173,14 @@
   --color-neutral-bg: #272724;
   --color-neutral-line: #464640;
   --color-neutral-solid: #96958E;
+  --color-chuoi-1: #338ced;
+  --color-chuoi-2: #e76624;
+  --color-chuoi-3: #00a888;
+  --color-chuoi-4: #d28e05;
+  --color-chuoi-5: #e24d8b;
+  --color-chuoi-6: #0aac23;
+  --color-chuoi-7: #9887ef;
+  --color-chuoi-8: #eb6263;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.14);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.24);
   --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.36);

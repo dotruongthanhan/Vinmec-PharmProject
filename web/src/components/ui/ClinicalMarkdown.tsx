@@ -3,7 +3,11 @@ import { flushSync } from 'react-dom'
 import { ExpandButton } from './expand-button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './dialog.tsx'
 import type { TrichDanTraLoi } from '../../api/types.ts'
-import { normalizeInlineListBreaks } from '../../lib/clinicalMarkdown.ts'
+import {
+  isValidInlineMath,
+  normalizeInlineListBreaks,
+  stripInvalidInlineMathDelimiters,
+} from '../../lib/clinicalMarkdown.ts'
 import { formatClinicalText } from '../../lib/displayFormat.ts'
 
 export interface ClinicalMarkdownProps {
@@ -47,8 +51,15 @@ export function SafeMathFormula({
     .replace(/\\approx\b/g, '≈')
     .replace(/\\neq\b/g, '≠')
     .replace(/\\mu\b/g, 'µ')
+    .replace(/\\beta\b/g, 'β')
     .replace(/\\cdot\b/g, '·')
     .replace(/\\infty\b/g, '∞')
+    .replace(/\\rightarrow\b/g, '→')
+    .replace(/\\to\b/g, '→')
+    .replace(/\\leftarrow\b/g, '←')
+    .replace(/\\uparrow\b/g, '↑')
+    .replace(/\\downarrow\b/g, '↓')
+    .replace(/\\Rightarrow\b/g, '⇒')
     .replace(/\\text\{([^}]+)\}/g, '$1')
 
   // Phân tích phân số \frac{A}{B}
@@ -139,6 +150,8 @@ function renderInlineTokens(
 ): React.ReactNode[] {
   if (!rawText) return []
 
+  const safeText = stripInvalidInlineMathDelimiters(rawText)
+
   // Token regex nhận diện:
   // 1. Math display $$...$$ hoặc math inline $...$
   // 2. Inline code `...`
@@ -149,15 +162,15 @@ function renderInlineTokens(
   // 7. Mức độ cảnh báo: nghiem_trong/can_xem, can_luu_y/can_xem, v.v.
   // 8. API endpoints và commands: /api/..., uv run ...
   const TOKEN_REGEX =
-    /(\$\$[\s\S]+?\$\$|\$(?!\$)[\s\S]+?\$|`[^`]+`|\[\d+\]|\*\*[^*]+?\*\*|\*[^*]+?\*|\b(?:DEMO-\d+|YL-[A-Z0-9-]+|NB-[A-Z0-9-]+|T-[A-Z0-9-]+|DT-[A-Z0-9-]+|TL-[A-Z0-9-]+)\b|\b(?:CrCl|eGFR|BMI|BSA)\s*=\s*\d+(?:[.,]\d+)?\s*(?:mL\/min|mL\/phút|kg\/m[²2]|m[²2])?\b|\b(?:nghiem_trong|can_luu_y|thieu_du_lieu|dat)(?:\/(?:can_xem|ngoai_hdsd))?\b|\/api\/[a-zA-Z0-9_/-]+|\b(?:uv|npm|python)\s+run\s+[a-zA-Z0-9_.: -]+)/g
+    /(\$\$[\s\S]+?\$\$|\$(?!\$)[^\n$]+?\$|`[^`]+`|\[\d+\]|\*\*[^*]+?\*\*|\*[^*]+?\*|\b(?:DEMO-\d+|YL-[A-Z0-9-]+|NB-[A-Z0-9-]+|T-[A-Z0-9-]+|DT-[A-Z0-9-]+|TL-[A-Z0-9-]+)\b|\b(?:CrCl|eGFR|BMI|BSA)\s*=\s*\d+(?:[.,]\d+)?\s*(?:mL\/min|mL\/phút|kg\/m[²2]|m[²2])?\b|\b(?:nghiem_trong|can_luu_y|thieu_du_lieu|dat)(?:\/(?:can_xem|ngoai_hdsd))?\b|\/api\/[a-zA-Z0-9_/-]+|\b(?:uv|npm|python)\s+run\s+[a-zA-Z0-9_.: -]+)/g
 
   const nodes: React.ReactNode[] = []
   let lastIndex = 0
-  let match: RegExpExecArray | null = TOKEN_REGEX.exec(rawText)
+  let match: RegExpExecArray | null = TOKEN_REGEX.exec(safeText)
 
   while (match !== null) {
     if (match.index > lastIndex) {
-      const plainChunk = rawText.slice(lastIndex, match.index)
+      const plainChunk = safeText.slice(lastIndex, match.index)
       nodes.push(
         <span key={`${keyPrefix}-p-${lastIndex}`}>
           {formatClinicalText(plainChunk)}
@@ -174,10 +187,16 @@ function renderInlineTokens(
         <SafeMathFormula key={`${keyPrefix}-m-${idx}`} rawMath={mathContent} display />,
       )
     } else if (token.startsWith('$') && token.endsWith('$')) {
-      const mathContent = token.slice(1, -1).trim()
-      nodes.push(
-        <SafeMathFormula key={`${keyPrefix}-m-${idx}`} rawMath={mathContent} />,
-      )
+      const mathContent = token.slice(1, -1)
+      if (isValidInlineMath(mathContent)) {
+        nodes.push(
+          <SafeMathFormula key={`${keyPrefix}-m-${idx}`} rawMath={mathContent} />,
+        )
+      } else {
+        nodes.push(
+          ...renderInlineTokens(mathContent, citationsMap, onCitationClick, `${keyPrefix}-m-${idx}`),
+        )
+      }
     } else if (token.startsWith('`') && token.endsWith('`')) {
       const codeContent = token.slice(1, -1)
       nodes.push(
@@ -232,11 +251,11 @@ function renderInlineTokens(
     }
 
     lastIndex = idx + token.length
-    match = TOKEN_REGEX.exec(rawText)
+    match = TOKEN_REGEX.exec(safeText)
   }
 
-  if (lastIndex < rawText.length) {
-    const trailingChunk = rawText.slice(lastIndex)
+  if (lastIndex < safeText.length) {
+    const trailingChunk = safeText.slice(lastIndex)
     nodes.push(
       <span key={`${keyPrefix}-p-${lastIndex}`}>
         {formatClinicalText(trailingChunk)}

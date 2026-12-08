@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { KhoiMinhHoa } from '@/api/types'
+import { tachNhieuXetNghiem } from '@/features/minh-hoa/nhieuXetNghiem'
 
 const KhungMinhHoa = lazy(() => import('@/features/minh-hoa/KhungMinhHoa').then((m) => ({ default: m.KhungMinhHoa })))
 
@@ -20,7 +21,12 @@ export function MinhHoaChat({ khoi, cu }: { khoi: KhoiMinhHoa; cu: boolean }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  const title = typeof khoi.dac_ta?.tieu_de === 'string' ? khoi.dac_ta.tieu_de : 'Hình minh hoạ'
+  const tieuDeNhieuXn = useMemo(
+    () => tachNhieuXetNghiem(khoi.dac_ta, khoi.bo_du_lieu)?.tieuDe ?? null,
+    [khoi.dac_ta, khoi.bo_du_lieu],
+  )
+  const title =
+    tieuDeNhieuXn ?? (typeof khoi.dac_ta?.tieu_de === 'string' ? khoi.dac_ta.tieu_de : 'Hình minh hoạ')
   return (
     <div ref={ref} className="min-w-0 w-full">
       {cu && !mo ? (

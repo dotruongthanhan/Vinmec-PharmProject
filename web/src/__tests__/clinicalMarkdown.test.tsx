@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup as renderMarkup } from 'react-dom/server'
 import { TooltipProvider } from '../components/ui/tooltip'
 import { createElement, type ReactNode } from 'react'
-import { ClinicalMarkdown } from '../components/ui/ClinicalMarkdown.tsx'
+import { ClinicalMarkdown, SafeMathFormula } from '../components/ui/ClinicalMarkdown.tsx'
+import { repairLatexEscapes } from '../lib/clinicalMarkdown.ts'
 import type { TrichDanTraLoi } from '../api/types.ts'
 
 const renderToStaticMarkup = (node: ReactNode) => renderMarkup(createElement(TooltipProvider, null, node))
@@ -152,5 +153,55 @@ $$\\frac{A}{B}$$`
     expect(mixedHtml).toContain('14,5')
     expect(mixedHtml).toContain('49,3')
     expect(mixedHtml).toContain('7,3 Vancomycin')
+  })
+
+  it('sửa $\\rightarrow$ bị hỏng thành CR thật và bản LF cũ, giữ $3,5 - 5,1$ là công thức và không bọc câu chữ', () => {
+    const withCr =
+      'Kali máu ở mức 4,5 mmol/L [XN-PILOT-01-2-02] $\rightarrow$ 4,6 mmol/L [XN-PILOT-01-2-10] $\rightarrow$ 4,7 mmol/L (nằm trong giới hạn tham khảo $3,5 - 5,1$ mmol/L)'
+    const withLf =
+      'Kali máu ở mức 4,5 mmol/L [XN-PILOT-01-2-02] $\nightarrow$ 4,6 mmol/L [XN-PILOT-01-2-10] $\nightarrow$ 4,7 mmol/L (nằm trong giới hạn tham khảo $3,5 - 5,1$ mmol/L)'
+
+    for (const text of [withCr, withLf]) {
+      const html = renderToStaticMarkup(createElement(ClinicalMarkdown, { text }))
+      expect(html).toContain('→')
+      expect(html).not.toContain('ightarrow')
+      expect(html).not.toContain('$')
+      // Chỉ có đúng 1 ô công thức cho $3,5 - 5,1$, câu chữ không nằm trong ô công thức
+      expect(html).toContain('3,5 - 5,1')
+      const mathBoxMatches = html.match(/bg-surface-muted font-mono text-xs font-semibold text-primary select-all/g) ?? []
+      expect(mathBoxMatches).toHaveLength(1)
+      expect(html).toContain('Kali máu ở mức 4,5 mmol/L [XN-PILOT-01-2-02] → 4,6 mmol/L [XN-PILOT-01-2-10] → 4,7 mmol/L (nằm trong giới hạn tham khảo ')
+    }
+  })
+
+  it('khôi phục các ký tự điều khiển LaTeX khác, mũi tên không có $ và bỏ dấu $ lẻ không hợp lệ', () => {
+    const bs = String.fromCharCode(8)
+    expect(repairLatexEscapes('$\text{CrCl} = \frac{A}{B} \times 2$')).toBe('$\\text{CrCl} = \\frac{A}{B} \\times 2$')
+    expect(repairLatexEscapes(`$${bs}eta$-blocker`)).toBe('$\\beta$-blocker')
+    expect(repairLatexEscapes('$x \neq 0$')).toBe('$x \\neq 0$')
+    expect(repairLatexEscapes('Dòng 1\neq không phải công thức')).toBe('Dòng 1\neq không phải công thức')
+    expect(repairLatexEscapes('A \\to B \\leftarrow C \\uparrow D \\downarrow E \\Rightarrow F')).toBe(
+      'A → B ← C ↑ D ↓ E ⇒ F',
+    )
+
+    // Dấu $ bọc câu chữ / mã bản ghi không thành ô công thức, vẫn giữ in đậm và trích dẫn
+    const invalidMathText =
+      'Kết quả $nằm trong **giới hạn** tham khảo [1] và [XN-01]$ nhưng khoảng $3,5 - 5,1$ vẫn hợp lệ.'
+    const html = renderToStaticMarkup(
+      createElement(ClinicalMarkdown, { text: invalidMathText, citations: sampleCitations }),
+    )
+    expect(html).not.toContain('$')
+    expect(html).toContain('<strong')
+    expect(html).toContain('giới hạn')
+    expect(html).toContain('Mở trích dẫn [1]')
+    expect(html).toContain('3,5 - 5,1')
+    const mathBoxes = html.match(/bg-surface-muted font-mono text-xs font-semibold text-primary select-all/g) ?? []
+    expect(mathBoxes).toHaveLength(1)
+
+    // SafeMathFormula hỗ trợ các mũi tên
+    const arrowFormulaHtml = renderToStaticMarkup(
+      createElement(SafeMathFormula, { rawMath: 'A \\rightarrow B \\leftarrow C \\uparrow D \\downarrow E \\Rightarrow F' }),
+    )
+    expect(arrowFormulaHtml).toContain('A → B ← C ↑ D ↓ E ⇒ F')
   })
 })
